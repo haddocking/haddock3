@@ -29,7 +29,6 @@ class HaddockModule(BaseCNSModule):
     """HADDOCK3 module for CG to AA conversion."""
 
     name = RECIPE_PATH.name
-
     def __init__(
         self, order: int, path: Path, initial_params: FilePath = DEFAULT_CONFIG
     ) -> None:
@@ -70,6 +69,7 @@ class HaddockModule(BaseCNSModule):
                 " decrease the sampling_factor."
             )
 
+        cns_params = self.cns_params()
         idx = 1
         for model in models_to_refine:
             for s_ind in range(sampling_factor):
@@ -80,7 +80,7 @@ class HaddockModule(BaseCNSModule):
                     model,
                     self.path,
                     self.recipe_str,
-                    self.params,
+                    cns_params,
                     self.name,
                     native_segid=True,
                     debug=self.params["debug"],

@@ -206,7 +206,7 @@ class Scheduler:
         log.info(f"{self.num_tasks} tasks finished")
 
     def _collect_results(self, workers: dict[Connection, Worker]) -> list:
-        results = []
+        results_by_worker = {}
         # A worker can exit before it is able to send a result or traceback.
         sentinels = {worker.sentinel: reader for reader, worker in workers.items()}
         while workers:
@@ -216,8 +216,13 @@ class Scheduler:
                 if worker is None:
                     continue  # Both the pipe and the worker's exit can be ready.
                 del sentinels[worker.sentinel]
-                results.extend(self._receive_results(reader, worker))
-        return results
+                results_by_worker[worker] = self._receive_results(reader, worker)
+        # Pipe readiness follows completion, while callers need submission order.
+        return [
+            result
+            for worker in self.worker_list
+            for result in results_by_worker[worker]
+        ]
 
     @staticmethod
     def _receive_results(reader: Connection, worker: Worker) -> list:

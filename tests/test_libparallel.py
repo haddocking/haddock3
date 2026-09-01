@@ -1,3 +1,4 @@
+import time
 import uuid
 from multiprocessing import Pipe, get_context
 from os import _exit
@@ -357,3 +358,31 @@ def test_generic_task_run_with_complex_args():
 @pytest.mark.skip("WIP")
 def test_scheduler_terminate(scheduler_files):
     pass
+
+
+class DelayedTask(Task):
+    """Task that lets a later worker finish before the first one."""
+
+    def __init__(self, input, delay):
+        super().__init__(input)
+        self.delay = delay
+
+    def run(self) -> int:
+        time.sleep(self.delay)
+        return super().run()
+
+
+def test_scheduler_returns_results_in_submission_order_despite_worker_skew():
+    scheduler = Scheduler(
+        ncores=2,
+        tasks=[
+            DelayedTask(0, 0.1),
+            DelayedTask(1, 0.1),
+            DelayedTask(2, 0),
+            DelayedTask(3, 0),
+        ],
+    )
+
+    scheduler.run()
+
+    assert scheduler.results == [1, 2, 3, 4]

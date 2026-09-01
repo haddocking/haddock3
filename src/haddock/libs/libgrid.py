@@ -16,6 +16,7 @@ from typing import Optional, Tuple, Union
 
 from haddock import log
 from haddock.core.defaults import cns_exec_linux as CNS_EXEC
+from haddock.libs.libcnsoutput import normalize_cns_pdb, normalize_cns_psf
 from haddock.libs.libsubprocess import CNSJob
 from haddock.libs.libutil import parse_ncores
 
@@ -377,7 +378,15 @@ class GridInterface(ABC):
             if not src.exists():
                 continue
             dst = Path(self.wd / f"{output_f}")
-            shutil.copy(src, dst)
+            temporary = dst.with_name(f".{dst.name}.retrieve-{uuid.uuid4().hex}")
+            try:
+                shutil.copy(src, temporary)
+                if not temporary.is_file() or temporary.stat().st_size == 0:
+                    raise RuntimeError(f"GRID returned incomplete output: {src}")
+                self._normalize_output(temporary, logical_name=dst.name)
+                os.replace(temporary, dst)
+            finally:
+                temporary.unlink(missing_ok=True)
 
     def clean_timings(self) -> None:
         """Clean the timings dictionary."""
@@ -386,6 +395,18 @@ class GridInterface(ABC):
     def clean(self) -> None:
         """Clean up the temporary directory where the job lives."""
         shutil.rmtree(self.loc)
+
+    @staticmethod
+    def _normalize_output(path: Path, logical_name: Optional[str] = None) -> None:
+        """Normalize CNS output artifacts copied back from the grid."""
+        name = logical_name or path.name
+        if name.endswith(".gz"):
+            name = name[:-3]
+        suffix = Path(name).suffix.lower()
+        if suffix == ".pdb":
+            normalize_cns_pdb(path)
+        elif suffix == ".psf":
+            normalize_cns_psf(path)
 
     @staticmethod
     def parse_output(output_str: str) -> dict[str, str]:
@@ -654,7 +675,7 @@ class GRIDScheduler:
             log.debug(f"+ Checking status of {len(jobs_to_check)} payload(s)...")
             self.update_statuses(jobs_to_check)
             with ThreadPoolExecutor(max_workers=self.ncores) as executor:
-                executor.map(self.process_job, jobs_to_check)
+                list(executor.map(self.process_job, jobs_to_check))
 
     @staticmethod
     def update_statuses(jobs: list[CompositeGridJob]) -> None:
@@ -683,10 +704,10 @@ class GRIDScheduler:
         """Submit jobs to the GRID in parallel."""
         log.info(f"++ Submitting {len(self.workload)} payloads to the grid...")
         with ThreadPoolExecutor(max_workers=self.ncores) as executor:
-            executor.map(lambda job: job.package(), self.workload)
+            list(executor.map(lambda job: job.package(), self.workload))
 
         with ThreadPoolExecutor(max_workers=self.ncores) as executor:
-            executor.map(lambda job: job.submit(), self.workload)
+            list(executor.map(lambda job: job.submit(), self.workload))
 
     @staticmethod
     def process_job(job: GridJob) -> None:

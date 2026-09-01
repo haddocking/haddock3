@@ -92,7 +92,7 @@ class HaddockModule(BaseCNSModule):
                 ambig_fname = self.params["ambig_fname"]
             model_idx += 1
 
-            for s_ind in range(self.params["sampling_factor"]):
+            for s_ind in range(sampling_factor):
                 # offset the seed per sampling_factor
                 # so that each refinement with same staring point
                 # gets different seed and produce different end models

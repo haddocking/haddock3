@@ -31,6 +31,7 @@ from cachesuite.corpus import (  # noqa: E402
     assert_same_filesystem,
     corpus_root,
     freeze,
+    shared_scratch,
     work_root,
 )
 from cachesuite.generate import find_other_filesystem  # noqa: E402
@@ -301,7 +302,7 @@ def micro(tmp_path_factory, other_filesystem) -> dict:
     derived["readonly"] = readonly
 
     if other_filesystem is not None:
-        elsewhere = other_filesystem / "haddock3-cache-phase0"
+        elsewhere = shared_scratch(other_filesystem, "haddock3-cache-phase0")
         if elsewhere.exists():
             shutil.rmtree(elsewhere, ignore_errors=True)
         derived["crossfs"] = damage.copy_run(base, elsewhere)

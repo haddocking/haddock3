@@ -19,7 +19,15 @@ from pathlib import Path
 from typing import Callable
 
 from . import damage, record_format
-from .corpus import CorpusNotBuilt, Fixture, Manifest, corpus_root, freeze, thaw
+from .corpus import (
+    CorpusNotBuilt,
+    Fixture,
+    Manifest,
+    corpus_root,
+    freeze,
+    shared_scratch,
+    thaw,
+)
 from .harness import cacheable_artifacts, haddock3_executable, run_haddock3
 from .systems import BASE_RUNS, SYSTEMS, build_config
 
@@ -290,6 +298,28 @@ def build_damaged(root: Path, manifest: Manifest, skip=None) -> list[Fixture]:
     return fixtures
 
 
+CROSSFS_AXES = "Axes 1.8 and 12.12"
+CROSSFS_HOLE = f"COVERAGE HOLE: {CROSSFS_AXES} are unvalidated"
+
+
+def crossfs_dir(other_fs: Path) -> Path:
+    """Where the cross-filesystem fixture goes on ``other_fs``."""
+    return shared_scratch(other_fs, "haddock3-cache-suite") / "crossfs"
+
+
+def crossfs_hole(manifest: Manifest, reason: str | None) -> None:
+    """Record -- or, with ``reason`` of ``None``, retract -- the coverage hole.
+
+    A note kept from an earlier build describes that build, not this one, so
+    the note is rewritten on every build rather than appended to.  The axis
+    numbers, not the wording, identify the note to replace: a resumed build
+    must be able to retract a hole that an older wording recorded.
+    """
+    manifest.notes = [note for note in manifest.notes if CROSSFS_AXES not in note]
+    if reason is not None:
+        manifest.notes.append(f"{CROSSFS_HOLE}: {reason}.")
+
+
 def build_relocated(
     root: Path, manifest: Manifest, other_fs: Path | None
 ) -> list[Fixture]:
@@ -315,13 +345,21 @@ def build_relocated(
     )
 
     if other_fs is not None:
-        elsewhere = other_fs / "haddock3-cache-suite" / "crossfs"
-        if elsewhere.exists():
-            thaw(elsewhere)
-        log(f"relocated fixture crossfs on {other_fs}")
-        elsewhere.parent.mkdir(parents=True, exist_ok=True)
-        damage.copy_run(base_fixture.run_dir(root), elsewhere)
-        freeze(elsewhere)
+        elsewhere = crossfs_dir(other_fs)
+        try:
+            if elsewhere.exists():
+                thaw(elsewhere)
+            log(f"relocated fixture crossfs on {other_fs}")
+            elsewhere.parent.mkdir(parents=True, exist_ok=True)
+            damage.copy_run(base_fixture.run_dir(root), elsewhere)
+            freeze(elsewhere)
+        except OSError as error:
+            # The only fixture that lives outside a directory this build owns,
+            # so the only one whose location can be denied us. That costs two
+            # axes, not the eight hours of CNS already in the corpus.
+            crossfs_hole(manifest, f"{elsewhere} could not be built ({error})")
+            return fixtures
+        crossfs_hole(manifest, None)
         fixtures.append(
             Fixture(
                 name="crossfs",
@@ -615,12 +653,7 @@ def build(
             manifest.write(root)
         other_fs = find_other_filesystem(root)
         if other_fs is None:
-            note = (
-                "COVERAGE HOLE: no second filesystem found; Axes 1.8 and 12.12 "
-                "are unvalidated."
-            )
-            if note not in manifest.notes:
-                manifest.notes.append(note)
+            crossfs_hole(manifest, "no second filesystem was found")
         for fixture in build_relocated(root, manifest, other_fs):
             manifest.fixtures[fixture.name] = fixture
             manifest.write(root)

@@ -47,6 +47,20 @@ def work_root() -> Path:
     return Path(os.environ.get("HADDOCK3_CACHE_WORK", default)).resolve()
 
 
+def shared_scratch(other_fs: Path, name: str) -> Path:
+    """A directory of ours under a shared filesystem such as ``/dev/shm``.
+
+    The second filesystem the suite borrows for its cross-filesystem fixtures
+    is world-writable and sticky, so a fixed name in it is first-account-wins:
+    the account that builds first owns the directory, and every other account
+    on the host is then locked out -- it can neither chmod the frozen tree nor
+    write beside it, and the build dies on ``EPERM`` at the very end, after
+    the expensive fixtures are already paid for.  The owning uid is part of
+    the name so that two accounts sharing a machine get two directories.
+    """
+    return other_fs / f"{name}-{os.getuid()}"
+
+
 def assert_same_filesystem(work: Path, corpus: Path) -> None:
     """Fail loudly rather than reporting every hit as a miss."""
     work.mkdir(parents=True, exist_ok=True)

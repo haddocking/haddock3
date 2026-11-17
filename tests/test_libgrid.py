@@ -136,6 +136,8 @@ def test_grid_completion_propagates_worker_exceptions(mocker):
     scheduler = object.__new__(GRIDScheduler)
     scheduler.ncores = 1
     scheduler.workload = [mocker.Mock(status=JobStatus.RUNNING)]
+    mocker.patch.object(scheduler, "update_statuses")
+    mocker.patch("haddock.libs.libgrid.time.sleep")
     mocker.patch.object(
         scheduler,
         "process_job",

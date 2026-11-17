@@ -23,15 +23,15 @@
 [pins]
 canonical-input-1.pdb <- e2aP_1F3G_haddock.pdb  d2c5082f8d461803a84c3ecc9b02f25948fff8dddf25d98690f93b023313c240
 module/patch-bb-cg.cns  2e713b6a19d28b46fd62dbe78a4d6b1ceebbca83eaa79204b675f0ed19748a20
-module/patch-breaks-cg-dna-rna.cns  754f47a661d895a4375f609855a552130ebda0b8d0d4eea4ccb85671fabb9a2f
+module/patch-breaks-cg-dna-rna.cns  d1c51be598511ba1e38e76e07e2e52293e7771be1669a41c9db24e7f9ce85960
 module/patch-types-cg-hbond-dna-rna.cns  c88c98b97bca3e988f9add39aa81d22c5e2aa13c54fe7a5d0d7f4140607c34a5
 module/patch-types-cg.cns  b5a02024108c08e82365558f9dbc5f388e8ddbb3e664275651eb39271d830b50
 module/prot_break.cns  0d9caaf320c3df27e72f481f586098bfa84430d709f6d72b655df857ed8c6dd7
 toppar/dna-rna-CG-MARTINI-2-1p.link  485ffd0c35108152263bfc210a3a29f24226c38a310266a2a73b6267635e07df
-toppar/dna-rna-CG-MARTINI-2-1p.param  95a46c3d71a64ebff2244896cfd7faa705fa6780445d6b56e0f04c00d877854b
-toppar/dna-rna-CG-MARTINI-2-1p.top  8b48e573090ddd1d6684dee37372292eec78b66562b5532163cdd9d2191a10f3
+toppar/dna-rna-CG-MARTINI-2-1p.param  e6505baeeb8269bcae5748d89a519beb419e5ecbe9c12bc8af4e5a8fae2ca6bc
+toppar/dna-rna-CG-MARTINI-2-1p.top  924e71dea3e5d7a64378f8ade2128b2df35589874a184eabab325f374b13862f
 toppar/protein-CG-Martini-2-2.link  47e246c6e8a301b8e9ab92f68a48e5da09d0fefaf1fd12f9299bdbf336bbf054
-toppar/protein-CG-Martini-2-2.param  4ec92ffa79d3a5a1a7315485fdaa3ff18d4efe1dba6e2368b2ffe760955a48cf
+toppar/protein-CG-Martini-2-2.param  44b7dfe5d1b77ba71eec589d87edd736f137056855f43a9b256ae69fc771d1d1
 toppar/protein-CG-Martini-2-2.top  3ed2bd919489da8f4682cff556f845d0c0b4e95c661be40fcef3efefb35b4946
 toppar/shape.param  dcdb35ed2e1247a5aa5cbaba854d7ec9bd520d59782f58b8a397a3b001cb8185
 toppar/shape.top  7b8577dbf235defb4d3c67492e2856821fa558dcc548a296374267b1c81d64d4

@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-11-17: Rebased reproducible CNS jobs onto the November release; retain replica seeding in CG-to-AA with job-derived seeds and refresh canonical recipe checksums.
 - 2026-09-01: Restored per-model `tolerance` handling for concatenated batch CNS jobs and made CNS stderr, stdout error markers, and non-zero exit statuses fail explicitly.
 - 2026-09-01: Published CNS PDB/PSF outputs only after complete-set validation and normalization, using same-filesystem atomic replacement on local, batch, and grid paths.
 - 2026-09-01: Removed run-volatile CNS provenance headers (`REMARK FILENAME=`, `REMARK DATE:`, `REMARK HADDOCK stats for`, and `REMARK initial structure`) from published PDB files, and volatile filename/date title lines from PSF files.

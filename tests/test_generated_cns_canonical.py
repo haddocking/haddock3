@@ -34,7 +34,7 @@ SOURCE_GOLDEN_DATA = Path(golden_data).resolve()
 GOLDEN_DIR = SOURCE_GOLDEN_DATA / "cns_canonical"
 #: The shapes whose recipes read ``$seed``.
 SEEDED_SHAPES = frozenset(
-    {"rigidbody", "flexref", "emref", "mdref", "mdscoring"}
+    {"rigidbody", "flexref", "emref", "mdref", "mdscoring", "cgtoaa"}
 )
 GENERIC_MODULES = {
     "rigidbody": Rigidbody,

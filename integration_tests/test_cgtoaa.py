@@ -3,6 +3,7 @@ import shutil
 from pathlib import Path
 
 from haddock.libs.libaa2cg import martinize
+from haddock.libs.libcns import derive_seed
 from haddock.libs.libontology import PDBFile, TopologyFile
 from haddock.modules.refinement.cgtoaa import DEFAULT_CONFIG as DEFAULT_CGTOAA_CONFIG
 from haddock.modules.refinement.cgtoaa import HaddockModule as CgtoaaModule
@@ -91,6 +92,7 @@ def test_cgtoaa_backmapping_restraints_are_read(tmp_path):
         cg_to_aa_tbl=cg_to_aa_tbl,
     )
     cgtoaa.params["debug"] = True
+    cgtoaa.params["sampling_factor"] = 2
     cgtoaa.run()
 
     # Check output was generated
@@ -108,3 +110,13 @@ def test_cgtoaa_backmapping_restraints_are_read(tmp_path):
     assert _MARKER in cns_output, (
         "Marker comment not found in CNS output, backmapping restraints were NOT read"
     )
+
+    # Main seeds CG-to-AA in CNS; preserve that behavior with job-derived
+    # seeds instead of inheriting a seed from the upstream schedule.
+    model = cgtoaa.previous_io.retrieve_models()[0]
+    expected_seeds = [derive_seed(cgtoaa.params["iniseed"], model, i) for i in range(2)]
+    assert len(set(expected_seeds)) == 2
+    assert [model.seed for model in cgtoaa.output_models] == expected_seeds
+    for index, seed in enumerate(expected_seeds, start=1):
+        with gzip.open(cgtoaa_dir / f"cgtoaa_{index}.out.gz", "rt") as fh:
+            assert f"eval ($seed={seed})" in fh.read()

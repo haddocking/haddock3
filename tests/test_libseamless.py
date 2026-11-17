@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 
 from haddock.libs.libseamless import (
-    canonical_mapping_for_job,
     build_canonical_mapping,
+    canonical_mapping_for_job,
     compression_transparent_checksum,
 )
 from haddock.libs.libsubprocess import CNSJob

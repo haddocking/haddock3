@@ -22,9 +22,11 @@ from haddock.core.typing import (
     SupportsRunT,
     Union,
 )
-from haddock.libs.libseamless import precompute_invariant_checksums_for_jobs, write_cns_dependencies
+from haddock.libs.libseamless import (
+    precompute_invariant_checksums_for_jobs,
+    write_cns_dependencies,
+)
 from haddock.libs.libutil import parse_ncores
-
 
 _CACHE_WRITER_POLL_SECONDS = 0.05
 _CACHE_WRITER_CHECKSUM_THREADS = 8

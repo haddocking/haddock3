@@ -158,8 +158,7 @@ def is_normalized_cns_artifact(
     "nothing to check".
     """
     name = logical_name if logical_name is not None else Path(path).name
-    if name.endswith(".gz"):
-        name = name[:-3]
+    name = name.removesuffix(".gz")
     suffix = Path(name).suffix.lower()
     if suffix == ".pdb":
         return is_normalized_cns_pdb(path)

@@ -48,7 +48,6 @@ class CNSRunningError(HaddockTaskExecutionError):
 class CachedCNSFailure(HaddockError):
     """Control-flow signal for a CNS job already known to fail from cache."""
 
-    pass
 
 class KnownCNSError(CNSRunningError):
     """Detected CNS output error."""

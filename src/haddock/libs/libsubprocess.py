@@ -14,6 +14,8 @@ from haddock.core.exceptions import (
     CNSRunningError,
     JobRunningError,
 )
+from haddock.core.typing import Any, FilePath, Iterable, Optional, ParamDict
+from haddock.gear.known_cns_errors import KNOWN_ERRORS as KNOWN_CNS_ERRORS
 from haddock.libs.libcache import (
     append_cache_record,
     append_debug_command,
@@ -21,8 +23,6 @@ from haddock.libs.libcache import (
     source_cache_has_pdb_path,
     verify_and_restore,
 )
-from haddock.core.typing import Any, FilePath, Iterable, Optional, ParamDict
-from haddock.gear.known_cns_errors import KNOWN_ERRORS as KNOWN_CNS_ERRORS
 from haddock.libs.libcnsoutput import normalize_cns_pdb, normalize_cns_psf
 from haddock.libs.libio import gzip_files
 from haddock.libs.libseamless import (

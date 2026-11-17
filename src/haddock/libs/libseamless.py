@@ -16,11 +16,13 @@ from seamless.checksum.calculate_checksum import (
     calculate_file_checksum,
 )
 from seamless_transformer.cmd.bash_transformation import prepare_bash_transformation
-from seamless_transformer.compression_utils import decompress_bytes, strip_compression_suffix
+from seamless_transformer.compression_utils import (
+    decompress_bytes,
+    strip_compression_suffix,
+)
 
 from haddock import log
 from haddock.core.typing import Optional, Sequence, Union
-
 
 #: What the ``canonical-cns`` pin is bound to.
 #:

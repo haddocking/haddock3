@@ -6,10 +6,10 @@ does not import Seamless; checksum construction remains in ``libseamless``.
 
 from __future__ import annotations
 
-import re
-import os
 import errno
 import gzip
+import os
+import re
 import shlex
 import shutil
 import uuid
@@ -19,7 +19,6 @@ from pathlib import Path
 from haddock.core.exceptions import ConfigurationError
 from haddock.core.typing import ArgumentParser
 from haddock.libs.libcnsoutput import is_normalized_cns_artifact
-
 
 _CHECKSUM = re.compile(r"^[0-9a-f]{64}$")
 _FAILED = "FAILED"
@@ -150,7 +149,7 @@ def append_cache_record(
     _validate_record(record, 0)
     payload = (
         f"{record.job_checksum}\t{record.result_checksum}\t{record.pdb_path}\t{record.psf_path}\n"
-    ).encode("utf-8")
+    ).encode()
     cache_file = context.current_run / "CACHE"
     descriptor = os.open(cache_file, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o644)
     try:

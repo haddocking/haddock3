@@ -1,17 +1,15 @@
-import pytest
-import pytest_mock  # noqa : F401
 import random
 import tempfile
-
 from pathlib import Path
 from typing import Generator
+
+import pytest
+import pytest_mock  # noqa : F401
 
 from haddock.core.exceptions import CNSRunningError
 from haddock.gear.known_cns_errors import KNOWN_ERRORS
 from haddock.libs.libsubprocess import CNSJob
-
-from integration_tests import GOLDEN_DATA, CNS_EXEC
-
+from integration_tests import CNS_EXEC, GOLDEN_DATA
 
 
 @pytest.fixture

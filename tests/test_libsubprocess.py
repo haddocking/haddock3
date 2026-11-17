@@ -1,11 +1,13 @@
-import pytest
 import itertools
 import os
-from pathlib import Path
-import tempfile
 import shlex
+import tempfile
+from pathlib import Path
 from unittest.mock import MagicMock
-from haddock.libs.libsubprocess import BaseJob, Job, CNSJob
+
+import pytest
+
+from haddock.libs.libsubprocess import BaseJob, CNSJob, Job
 
 
 @pytest.fixture

@@ -25,22 +25,21 @@ from pathlib import Path
 from haddock.core.defaults import MODULE_DEFAULT_YAML, cns_exec
 from haddock.core.typing import FilePath, Optional, ParamDict, ParamMap, Union
 from haddock.libs import libpdb
+from haddock.libs.libaa2cg import (
+    gen_cg_filename,
+    gen_cg_tbl_backmapping_fname,
+    martinize,
+)
 from haddock.libs.libcns import (
     generate_default_header,
     load_workflow_params,
     prepare_output,
     prepare_single_input,
 )
-from haddock.libs.libaa2cg import (
-    martinize,
-    gen_cg_filename,
-    gen_cg_tbl_backmapping_fname,
-)
 from haddock.libs.libontology import Format, PDBFile, TopologyFile
 from haddock.libs.libsubprocess import CNSJob
 from haddock.modules import get_engine
 from haddock.modules.base_cns_module import BaseCNSModule
-
 
 RECIPE_PATH = Path(__file__).resolve().parent
 DEFAULT_CONFIG = Path(RECIPE_PATH, MODULE_DEFAULT_YAML)

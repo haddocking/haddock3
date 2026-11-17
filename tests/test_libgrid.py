@@ -6,12 +6,11 @@ from unittest.mock import patch
 import pytest
 
 from haddock.libs.libgrid import (
-    GRIDScheduler,
-    GridJob,
+    MAX_RETRIES,
     CompositeGridJob,
+    GridJob,
     GRIDScheduler,
     JobStatus,
-    MAX_RETRIES,
     ping_dirac,
     validate_dirac,
 )

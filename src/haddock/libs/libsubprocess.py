@@ -17,7 +17,6 @@ from haddock.gear.known_cns_errors import KNOWN_ERRORS as KNOWN_CNS_ERRORS
 from haddock.libs.libcnsoutput import normalize_cns_pdb, normalize_cns_psf
 from haddock.libs.libio import gzip_files
 
-
 CNS_DENORMAL_STDERR = (
     b"Note: The following floating-point exceptions are signalling: IEEE_DENORMAL\n"
 )

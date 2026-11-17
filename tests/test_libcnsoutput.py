@@ -15,18 +15,13 @@ from haddock.libs.libsubprocess import CNSJob
 def test_normalize_cns_pdb_removes_run_volatile_remarks(tmp_path):
     pdb = tmp_path / "model.pdb"
     pdb.write_text(
-        "\n".join(
-            [
-                "REMARK FILENAME= /tmp/run_1/model.pdb",
-                "REMARK initial structure 1 - ../run_1/input.pdb",
-                "REMARK DATE: 27-Jun-2026 12:34:56",
-                "REMARK HADDOCK stats for rigidbody_1.pdb",
-                "REMARK score: 1.23",
-                "ATOM      1  CA  ALA A   1       0.000   0.000   0.000",
-                "END",
-            ]
-        )
-        + "\n",
+        "REMARK FILENAME= /tmp/run_1/model.pdb\n"
+        "REMARK initial structure 1 - ../run_1/input.pdb\n"
+        "REMARK DATE: 27-Jun-2026 12:34:56\n"
+        "REMARK HADDOCK stats for rigidbody_1.pdb\n"
+        "REMARK score: 1.23\n"
+        "ATOM      1  CA  ALA A   1       0.000   0.000   0.000\n"
+        "END\n",
         encoding="utf-8",
     )
 
@@ -201,8 +196,10 @@ def test_cnsjob_ignores_only_the_benign_denormal_stderr(tmp_path, monkeypatch):
     popen = _mock_popen(monkeypatch)
     popen.return_value.communicate.return_value = (
         b"normal output",
-        b"Note: The following floating-point exceptions are signalling: "
-        b"IEEE_DENORMAL\n",
+        (
+            b"Note: The following floating-point exceptions are signalling: "
+            b"IEEE_DENORMAL\n"
+        ),
     )
     popen.return_value.returncode = 0
 

@@ -13,7 +13,6 @@ from haddock.core.typing import Any, Container, FilePath, Optional
 from haddock.gear.yaml2cfg import read_from_yaml_config
 from haddock.libs.libsubprocess import CNSJob
 
-
 STATE_REGEX = r"JobState=(\w*)"
 
 JOB_STATUS_DIC = {

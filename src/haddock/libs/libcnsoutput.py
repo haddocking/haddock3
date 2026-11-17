@@ -7,7 +7,6 @@ from pathlib import Path
 
 from haddock.core.typing import FilePath
 
-
 CNS_PDB_VOLATILE_PREFIXES = (
     b"REMARK FILENAME=",
     b"REMARK initial structure ",

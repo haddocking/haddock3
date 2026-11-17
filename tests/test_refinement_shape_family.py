@@ -28,7 +28,6 @@ import pytest
 from haddock.libs import libcns
 from haddock.modules.refinement import emref, flexref, mdref
 
-
 REFINEMENT_FAMILY = (flexref, emref, mdref)
 
 

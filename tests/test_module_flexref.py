@@ -1,14 +1,13 @@
 """Test the flexref module."""
 
-import tempfile
 import shutil
+import tempfile
 from pathlib import Path
 
 import pytest
 
 from haddock.libs.libio import extract_files_flat
-from haddock.modules.refinement.flexref import \
-    DEFAULT_CONFIG as DEFAULT_FLEXREF_PARAMS
+from haddock.modules.refinement.flexref import DEFAULT_CONFIG as DEFAULT_FLEXREF_PARAMS
 from haddock.modules.refinement.flexref import HaddockModule as Flexref
 
 from . import golden_data

@@ -14,7 +14,6 @@ from haddock.gear.expandable_parameters import populate_mol_parameters_in_module
 from haddock.libs.libio import working_directory
 from haddock.modules import BaseHaddockModule
 
-
 _CNS_VARIABLE_PATTERN = re.compile(r"\$([A-Za-z0-9_]+)")
 _CNS_SPLICED_VARIABLE_PREFIX_PATTERN = re.compile(r"\$([A-Za-z][A-Za-z0-9_]*?)(?=\$)")
 

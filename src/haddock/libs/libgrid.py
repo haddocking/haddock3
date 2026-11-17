@@ -400,8 +400,7 @@ class GridInterface(ABC):
     def _normalize_output(path: Path, logical_name: Optional[str] = None) -> None:
         """Normalize CNS output artifacts copied back from the grid."""
         name = logical_name or path.name
-        if name.endswith(".gz"):
-            name = name[:-3]
+        name = name.removesuffix(".gz")
         suffix = Path(name).suffix.lower()
         if suffix == ".pdb":
             normalize_cns_pdb(path)

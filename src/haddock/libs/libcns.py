@@ -18,7 +18,6 @@ from haddock.libs.libontology import PDBFile, Persistent
 from haddock.libs.libpdb import check_combination_chains
 from haddock.libs.libutil import transform_to_list
 
-
 #: Ceiling for a derived CNS seed.
 #:
 #: CNS holds numbers as double-precision floats, so an integer above 2**53

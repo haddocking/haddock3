@@ -8,7 +8,6 @@ from haddock.modules.refinement.cgtoaa import DEFAULT_CONFIG as DEFAULT_CGTOAA_C
 from haddock.modules.refinement.cgtoaa import HaddockModule as CgtoaaModule
 from haddock.modules.topology.topoaa import DEFAULT_CONFIG as DEFAULT_TOPOAA_CONFIG
 from haddock.modules.topology.topoaa import HaddockModule as TopoaaModule
-
 from integration_tests import GOLDEN_DATA
 
 

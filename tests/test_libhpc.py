@@ -1,22 +1,21 @@
 """Test libhpc."""
 
 import os
-import pytest
-import pytest_mock  # noqa : F401
-
 from pathlib import Path
 from subprocess import CompletedProcess
 
+import pytest
+import pytest_mock  # noqa : F401
+
+from haddock.core.exceptions import CNSRunningError
 from haddock.libs.libhpc import (
+    JOB_STATUS_DIC,
     HPCScheduler,
     HPCWorker,
     extract_slurm_status,
-    JOB_STATUS_DIC,
     to_torque_time,
 )
-
 from haddock.libs.libsubprocess import CNSJob
-from haddock.core.exceptions import CNSRunningError
 
 
 def test_to_torque_time():

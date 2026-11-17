@@ -18,7 +18,6 @@ from pathlib import Path
 
 from haddock.core.typing import Optional, Sequence, Union
 
-
 _ASSIGNMENT_PATTERNS = (
     re.compile(
         r"eval(?:uate)?\s*\(\s*\$(?P<name>[A-Za-z0-9_]+)\s*=\s*"

@@ -64,7 +64,6 @@ class HaddockModule(CNSScoringModule):
                 self.name,
                 native_segid=True,
                 debug=self.params["debug"],
-                seed=model.seed if isinstance(model, PDBFile) else None,
             )
 
             scoring_out = f"{self.name}_{model_num}.out"
@@ -92,7 +91,7 @@ class HaddockModule(CNSScoringModule):
 
         # Update the score attributes for each output pdb
         output_haddock_models = self.update_pdb_scores(interface_combinations)
-    
+
         # Set output filename
         output_fname = f"{self.name}.tsv"
         # Process per-interface analysis

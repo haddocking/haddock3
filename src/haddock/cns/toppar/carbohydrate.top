@@ -2888,6 +2888,8 @@ PRESidue A23 {alpha(2,3) link for NANA}
  ADD DIHEdral  +C3  +O3  -C2  -C3 
  ADD DIHEdral  +O3  -C2  -C1  -O1A
  
+ IMPRoper -C1 +O3 -C3 -O6    ! alpha-anomer C2, as in SIA with O2 replaced by +O3
+
 END
 
 PRESidue A26 {alpha(2,6) link for NANA}
@@ -2933,7 +2935,7 @@ PRESidue A26S {alpha(2,6) link for SIA}
  ADD DIHEdral  +C6  +O6  -C2  -C3  
  ADD DIHEdral  +O6  -C2  -C1  -O1A
  
- IMPRoper -C1 +O6 -O5 -C2    ! alpha-anomer definition using non-hydrogen atoms
+ IMPRoper -C1 +O6 -C3 -O6    ! alpha-anomer C2, as in SIA with O2 replaced by +O6
 
 END
 
@@ -2958,7 +2960,7 @@ PRESidue A28S {alpha(2,8) link for SIA}
  ADD DIHEdral  +C8  +O8  -C2  -C3  
  ADD DIHEdral  +O8  -C2  -C1  -O1A
  
- IMPRoper -C1 +O8 -O5 -C2    ! alpha-anomer definition using non-hydrogen atoms
+ IMPRoper -C1 +O8 -C3 -O6    ! alpha-anomer C2, as in SIA with O2 replaced by +O8
 
 END
 

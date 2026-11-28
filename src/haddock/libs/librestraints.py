@@ -8,7 +8,6 @@ import os
 from typing import Generator
 
 from Bio.PDB import PDBParser, NeighborSearch
-from freesasa import Classifier, structureFromBioPDB, calc
 
 # Scaling factors for relative ASA
 # Calculated using extended ALA-X-ALA peptides
@@ -56,6 +55,14 @@ REL_ASA = {
         "PTR": 212.76,
         "TYS": 212.76,
         "PNS": 116.50,
+        "CHX": 199.48,  # as PHE
+        "CIR": 238.76,  # as ARG
+        "HLY": 200.81,  # as LYS
+        "HY3": 136.13,  # as PRO
+        "MSE": 194.15,  # as MET
+        "PCA": 178.50,  # as GLN
+        "QSR": 178.50,  # as GLN
+        "SEC": 116.50,  # as SER
     },
     "bb": {
         "ALA": 38.54,
@@ -99,6 +106,14 @@ REL_ASA = {
         "PTR": 35.38,
         "TYS": 35.38,
         "PNS": 38.40,
+        "CHX": 35.37,  # as PHE
+        "CIR": 37.51,  # as ARG
+        "HLY": 37.51,  # as LYS
+        "HY3": 16.23,  # as PRO
+        "MSE": 37.51,  # as MET
+        "PCA": 37.51,  # as GLN
+        "QSR": 37.51,  # as GLN
+        "SEC": 38.40,  # as SER
     },
     "sc": {
         "ALA": 69.41,
@@ -142,75 +157,37 @@ REL_ASA = {
         "PTR": 177.38,
         "TYS": 177.38,
         "PNS": 78.11,
+        "CHX": 164.11,  # as PHE
+        "CIR": 201.25,  # as ARG
+        "HLY": 163.30,  # as LYS
+        "HY3": 119.90,  # as PRO
+        "MSE": 156.64,  # as MET
+        "PCA": 140.99,  # as GLN
+        "QSR": 140.99,  # as GLN
+        "SEC": 78.11,  # as SER
     },
 }
 DEFAULT_PROBE_RADIUS = 1.4
 
 
-def get_surface_resids(structure, cutoff=15):
+def get_surface_resids(structure, chain_id=None, cutoff=15):
+    """Return the surface residue numbers of a PDB file.
+
+    A residue is at the surface when its relative side-chain or main-chain
+    accessibility is at least `cutoff` (%), computed with
+    `calc_accessibility.get_accessibility`.
     """
-    Calls freesasa using its Python API and returns
-    per-residue accessibilities.
-    """
-    asa_data, rsa_data, rel_main_chain, rel_side_chain = {}, {}, {}, {}
-    _rsa = REL_ASA["total"]
-    _rsa_bb = REL_ASA["bb"]
-    _rsa_sc = REL_ASA["sc"]
+    # imported here, calc_accessibility imports this module
+    from haddock.clis.restraints.calc_accessibility import get_accessibility
 
-    # classifier = Classifier(config_path)
-    classifier = Classifier()
-
-    struct = structureFromBioPDB(
-        structure,
-        classifier,
-    )
-    result = calc(struct)
-
-    # iterate over all atoms to get SASA and residue name
-    for idx in range(struct.nAtoms()):
-        atname = struct.atomName(idx).strip()
-        resname = struct.residueName(idx)
-        resid = int(struct.residueNumber(idx))
-        chain = struct.chainLabel(idx)
-        at_uid = (chain, resname, resid, atname)
-        res_uid = (chain, resname, resid)
-
-        asa = result.atomArea(idx)
-        asa_data[at_uid] = asa
-        # add asa to residue
-        rsa_data[res_uid] = rsa_data.get(res_uid, 0) + asa
-
-        if atname in ("C", "N", "O"):
-            rel_main_chain[res_uid] = rel_main_chain.get(res_uid, 0) + asa
-        else:
-            rel_side_chain[res_uid] = rel_side_chain.get(res_uid, 0) + asa
-
-    # convert total asa ro relative asa
-    rsa_data.update(
-        (res_uid, asa / _rsa[res_uid[1]]) for res_uid, asa in rsa_data.items()
-    )
-    rel_main_chain.update(
-        (res_uid, asa / _rsa_bb[res_uid[1]] * 100)
-        for res_uid, asa in rel_main_chain.items()
-    )
-    rel_side_chain.update(
-        (res_uid, asa / _rsa_sc[res_uid[1]] * 100)
-        for res_uid, asa in rel_side_chain.items()
-    )
-
-    # We format to fit the pipeline
-    resid_access = {}
-    for res_uid, access in rel_main_chain.items():
-        resid_access[res_uid[2]] = {
-            "side_chain_rel": rel_side_chain.get(res_uid),
-            "main_chain_rel": access,
-        }
-    surface_resids = [
-        r
-        for r, v in resid_access.items()
-        if v["side_chain_rel"] >= cutoff or v["main_chain_rel"] >= cutoff
+    access = get_accessibility(structure)
+    chains = [chain_id] if chain_id else list(access)
+    return [
+        resid
+        for chain in chains
+        for resid, rel in access.get(chain, {}).items()
+        if rel["side_chain_rel"] >= cutoff or rel["main_chain_rel"] >= cutoff
     ]
-    return surface_resids
 
 
 def parse_actpass_file(actpass_file):
@@ -814,7 +791,7 @@ def passive_from_active_raw(structure, active, chain_id=None, surface=None, radi
 
     try:
         if not surface:
-            surface = get_surface_resids(s)
+            surface = get_surface_resids(structure, chain_id)
     except Exception as e:
         raise Exception(
             "There was an error while calculating surface residues: {}".format(e)

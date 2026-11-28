@@ -662,6 +662,7 @@ SIA_STEREO = [
     (("C1", "O1A", "O1B", "C2"), 0.0),
     (("N5", "C10", "C5", "HN5"), 0.0),
     (("C10", "C11", "N5", "O10"), 0.0),
+    (("C5", "N5", "C10", "C11"), 180.0),  # trans N-acetyl amide
 ]
 
 
@@ -673,6 +674,10 @@ def assert_stereo(coords, checks, label):
         if target == 0.0:
             assert abs(value) < 12.0, (
                 f"{label} {' '.join(atoms)} should be planar, is {value:.1f} deg"
+            )
+        elif target == 180.0:
+            assert abs(value) > 168.0, (
+                f"{label} {' '.join(atoms)} should be trans, is {value:.1f} deg"
             )
         else:
             assert value * target < 0 and 40.0 < abs(value) < 95.0, (

@@ -171,5 +171,7 @@ def test_main_skips_topology(tmp_path, monkeypatch, caplog):
     Path("run", "0_topoaa").mkdir(parents=True)
     main("run", [], 5, format=None, scale=None, is_cleaned=True, inter=False)
     assert not Path("run", "analysis", "0_topoaa_analysis").exists()
-    assert not any(r.levelname == "WARNING" and "0_topoaa" in r.getMessage()
-                   for r in caplog.records)
+    assert not any(
+        r.levelname == "WARNING" and "0_topoaa" in r.getMessage()
+        for r in caplog.records
+    )

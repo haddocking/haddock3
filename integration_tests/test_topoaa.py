@@ -1,6 +1,7 @@
 import copy
 import gzip
 import math
+import re
 import shutil
 import tempfile
 from pathlib import Path
@@ -744,6 +745,15 @@ def test_topoaa_sialyl_GalNAc(topoaa_module, pdb, patch, acceptor_oh):
     with gzip.open(expected_gz, mode="rt", encoding="utf-8", errors="replace") as f:
         log = f.read()
     assert f"{patch} link added" in log, f"{patch} was not applied"
+
+    # the SIA C2 chirality improper keeps the glycosidic O in place of O2 (#1716)
+    mtf = expected_psf.read_text()
+    ids = {
+        (r, n): i
+        for i, r, n in re.findall(r"^(\d+) 'A' '(\d)' '\w+' '(\w+)'", mtf, re.M)
+    }
+    keys = [("2", "C1"), ("1", acceptor_oh[1:]), ("2", "C3"), ("2", "O6")]
+    assert f"\n{' '.join(ids[k] for k in keys)}\n" in mtf, "SIA C2 improper missing"
 
     sia = residue_coords(expected_pdb, "SIA", 2)
     a2g = residue_coords(expected_pdb, "A2G", 1)

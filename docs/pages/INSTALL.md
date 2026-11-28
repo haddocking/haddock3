@@ -50,6 +50,15 @@ pip install 'haddock3[deeprank-gnn-esm]'
 > `pip install torch --extra-index-url https://download.pytorch.org/whl/cpu`.
 > At its first use, the ESM model (about 2.5 GB) is downloaded into `~/.cache/torch/hub/checkpoints`.
 
+## (Optional) Install image export dependencies
+
+`haddock3-analyse` produces HTML plots. Exporting them as images (`--format png`, `pdf`, `svg`, ...) needs `kaleido` and Google Chrome or Chromium:
+
+```bash
+pip install 'kaleido>=1'
+plotly_get_chrome   # only if neither Chrome nor Chromium is installed
+```
+
 ## Troubleshooting the CNS executable
 
 Depending on your architecture, the CNS executable coming with the `pip install` command (see above), might give errors because of some missing libraries.

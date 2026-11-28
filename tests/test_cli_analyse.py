@@ -163,3 +163,13 @@ def test_main_offline(example_capri_ss, example_capri_clt, tmp_path):
     assert (run_dir / "data/ui/molstar.js").is_file()
     assert (run_dir / "data/ui/molstar.css").is_file()
     assert (ana_dir / "2_caprieval_analysis/plotly_bundle.js").is_file()
+
+
+def test_main_skips_topology(tmp_path, monkeypatch, caplog):
+    """Test topology steps are skipped without a warning (#1758)."""
+    monkeypatch.chdir(tmp_path)
+    Path("run", "0_topoaa").mkdir(parents=True)
+    main("run", [], 5, format=None, scale=None, is_cleaned=True, inter=False)
+    assert not Path("run", "analysis", "0_topoaa_analysis").exists()
+    assert not any(r.levelname == "WARNING" and "0_topoaa" in r.getMessage()
+                   for r in caplog.records)

@@ -56,7 +56,7 @@ from haddock.libs.libplots import (
     scatter_plot_handler,
     SUPPORTED_OUTPUT_FORMATS,
     )
-from haddock.modules import get_module_steps_folders
+from haddock.modules import get_module_steps_folders, modules_category
 from haddock.modules.analysis.caprieval import (
     DEFAULT_CONFIG as caprieval_params,
     )
@@ -673,7 +673,9 @@ def validate_format(_format: Optional[ImgFormat]) -> Optional[ImgFormat]:
             raise ImportError(
                 f"Exporting with format {format} requires the use of `kaleido`"
                 f" package, that seems not to be installed. {os.linesep}"
-                "Please install it with: `pip install kaleido==0.2.*`"
+                "Please install it with: `pip install 'kaleido>=1'`. "
+                "Kaleido also needs Google Chrome or Chromium; if neither is "
+                "installed, run `plotly_get_chrome`."
                 )
         # At this stage, everything should go smooth with the export format
         else:
@@ -766,6 +768,11 @@ def main(
             st for st in sel_steps
             if not st.endswith(INTERACTIVE_RE_SUFFIX)
             ]
+    # topology steps only hold the input molecules, nothing to analyse
+    sel_steps = [
+        st for st in sel_steps
+        if modules_category.get(st.split("_")[1]) != "topology"
+        ]
     log.info(f"selected steps: {', '.join(sel_steps)}")
 
     # analysis

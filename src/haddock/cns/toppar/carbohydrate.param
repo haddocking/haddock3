@@ -208,6 +208,7 @@ IMPRoper  HAS OES  OH1  CCS    500.00    0  67.6
 IMPRoper  HAS OH1  OES  CCS    500.00    0  67.7 !beta-D C1
 IMPRoper  C   OH1  OES  CCS    500.00    0  67.7 !SIA alpha-L C2
 IMPRoper  C   OH1  CCS  OES    500.00    0  67.7 !SIA alpha-L C2
+IMPRoper  C   OAS  CCS  OES    500.00    0  67.7 !SIA alpha-L C2, linked (A23, A26S, A28S)
 IMPRoper  OH1 C    CCS  OES    500.00    0  67.7 !SIA beta-L C2
 IMPRoper  HAS OH1  CCA  CCS    500.00    0  66.8 !MAN,FUC C2
 IMPRoper  HAS OH1  CCE  CCS    500.00    0  66.8

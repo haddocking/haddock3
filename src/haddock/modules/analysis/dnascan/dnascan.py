@@ -643,8 +643,11 @@ class InterfaceScanner(_BaseInterfaceScanner):
         # Keep track of base pairs already scheduled so that a pair is not
         # scanned twice (once from each of its two nucleotides).
         scheduled_pairs = set()
-        for chain, residues in interface.items():
-            for res in residues:
+        # Iterate in sorted order: the interface comes from a set of contacts,
+        # so its order changes between runs. Sorting names each base pair from
+        # its lowest (chain, resid) nucleotide in every run.
+        for chain, residues in sorted(interface.items()):
+            for res in sorted(residues):
                 ori_resname = resname_dict[f"{chain}-{res}"]
                 # Only scan DNA nucleotides, skip protein/other residues
                 if ori_resname not in DNA_RESIDUES:

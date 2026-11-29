@@ -304,7 +304,7 @@ def test_interface_scanner_double_mutations(mocker, interface_scanner):
         assert job.ori_resname != job.target_resname
         assert job.partner_target_resname == COMPLEMENT[job.target_resname]
     # B7 and B32 form a single base pair: it must be scanned only once, from
-    # the first-encountered nucleotide (B7). B32 must never be a primary.
+    # the lowest-numbered nucleotide (B7). B32 must never be a primary.
     assert 32 not in {job.resid for job in mutation_jobs}
     # base pair B2:B37 -> 3 jobs (DG to DA/DC/DT); base pair B7:B32 -> 3 jobs
     assert len(mutation_jobs) == 6
@@ -312,6 +312,20 @@ def test_interface_scanner_double_mutations(mocker, interface_scanner):
     b2_targets = {j.target_resname for j in mutation_jobs if j.resid == 2}
     assert b2_targets == {"DA", "DC", "DT"}
     assert all(j.partner_resid == 37 for j in mutation_jobs if j.resid == 2)
+
+
+def test_iter_mutations_order_independent():
+    """A base pair is named the same whatever the interface order (#1791)."""
+    resname_dict = {"B-4": "DA", "B-35": "DT"}
+    base_pairs = {("B", 4): ("B", 35, "DT"), ("B", 35): ("B", 4, "DA")}
+    mutations = [
+        list(InterfaceScanner._iter_mutations(
+            interface, resname_dict, base_pairs, DEFAULT_SCAN_BASES
+        ))
+        for interface in ({"B": [4, 35]}, {"B": [35, 4]})
+    ]
+    assert mutations[0] == mutations[1]
+    assert {mut[:2] for mut in mutations[0]} == {("B", 4)}
 
 
 def test_interface_scanner_skips_unpaired(mocker, dna_model_list, params):

@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-11-29: haddock3-analyse no longer fails on unclustered caprieval steps whose models have no energy terms - Issue #1787
 - 2026-11-28: haddock3-restraints passive_from_active and calc_accessibility support all modified residues of the topology; passive_from_active uses the accessibility of the selected chain - Issues #1776, #1796
 - 2026-11-26: Added support for N6-succinyl-lysine (SLL, PDB atom names, charge -1) - Issue #1740
 - 2026-11-28: Fixed the missing C2 chirality improper of sialic acid in the alpha(2,3), (2,6) and (2,8) linkage patches - Issue #1716

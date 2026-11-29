@@ -319,9 +319,11 @@ def test_iter_mutations_order_independent():
     resname_dict = {"B-4": "DA", "B-35": "DT"}
     base_pairs = {("B", 4): ("B", 35, "DT"), ("B", 35): ("B", 4, "DA")}
     mutations = [
-        list(InterfaceScanner._iter_mutations(
-            interface, resname_dict, base_pairs, DEFAULT_SCAN_BASES
-        ))
+        list(
+            InterfaceScanner._iter_mutations(
+                interface, resname_dict, base_pairs, DEFAULT_SCAN_BASES
+            )
+        )
         for interface in ({"B": [4, 35]}, {"B": [35, 4]})
     ]
     assert mutations[0] == mutations[1]

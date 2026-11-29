@@ -16,6 +16,7 @@ Usage:
 
 import logging
 import os
+import tempfile
 from pathlib import Path
 from freesasa import Structure
 
@@ -102,6 +103,7 @@ MODIFIED_AA = [
     "ASH",
     "CFE",
     "CHX",
+    "CIR",
     "CSP",
     "CTN",
     "CYC",
@@ -111,14 +113,19 @@ MODIFIED_AA = [
     "DUM",
     "GLH",
     "HLY",
+    "HY3",
     "HYP",
     "M3L",
     "MLY",
     "MLZ",
     "MSE",
     "NEP",
+    "NME",
+    "PCA",
     "PNS",
     "PTR",
+    "QSR",
+    "SEC",
     "SEP",
     "SLL",
     "TOP",
@@ -163,6 +170,16 @@ VALID_IONS = [
 ]
 
 
+def _is_hydrogen_or_dummy(line: str) -> bool:
+    """Tell whether a PDB line is a hydrogen or a dummy particle (DUM)."""
+    if not line.startswith(("ATOM", "HETATM")):
+        return False
+    element = line[76:78].strip()
+    if not element:
+        element = line[12:16].lstrip(" 0123456789")[:1]
+    return element in ("H", "D") or line[17:20] == "DUM"
+
+
 def get_accessibility(
     pdb_f: Union[Path, str],
     probe_radius: float = DEFAULT_PROBE_RADIUS,
@@ -182,7 +199,7 @@ def get_accessibility(
     resid_access : dict[str, dict[int, dict[str, float]]]
         Dictionary containing a list of accessible residues for each chain(s).
     """
-    naccess_unsupported_aa = ["HEC", "TIP", "ACE", "THP", "HEB", "CTN"]
+    naccess_unsupported_aa = ["HEC", "TIP", "ACE", "THP", "HEB", "CTN", "NME"]
     logging.info("Calculate accessibility...")
     try:
         from freesasa import Classifier, calc, Parameters
@@ -211,7 +228,16 @@ def get_accessibility(
     config_path = _script_path + "/naccess.config"
     classifier = Classifier(config_path)
 
-    struct = Structure(pdb_f, classifier, options={})
+    # Leave out hydrogens, which HADDOCK files do not flag with an element,
+    # and dummy particles (DUM), which have no radius and must not hide atoms
+    pdb_lines = Path(pdb_f).read_text().splitlines(keepends=True)
+    kept = [ln for ln in pdb_lines if not _is_hydrogen_or_dummy(ln)]
+    with tempfile.NamedTemporaryFile("w", suffix=".pdb") as filtered:
+        if len(kept) < len(pdb_lines):
+            filtered.write("".join(kept))
+            filtered.flush()
+            pdb_f = filtered.name
+        struct = Structure(str(pdb_f), classifier, options={})
     struct.setRadiiWithClassifier(classifier)
     # if the probe_radius is different from the default value
     # we need to redefine the parameters

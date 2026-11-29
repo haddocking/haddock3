@@ -940,7 +940,9 @@ def clt_table_handler(
     # If unclustered, we only want to show the top 10 structures in a table.
     if is_unclustered:
         structs_df = structs_df[:unclustered_topX]
-        cols2keep = ["caprieval_rank", "model"] + list(AXIS_NAMES.keys())
+        cols2keep = ["caprieval_rank", "model"] + [
+            col for col in AXIS_NAMES if col in structs_df.columns
+        ]
         structs_df = structs_df[cols2keep]
         # model has ../../01_rigidbody/rigidbody_62.pdb.gz
         # add id column with 62 as value

@@ -2766,66 +2766,6 @@ end
 
 !----------------------------------------------------------------------
 
-residue CHX  !! ADDED BY MN
-  group
-    ATOM N   TYPE=NH1 CHARge=-0.360 end
-    ATOM HN  TYPE=H   CHARge= 0.260 end
-    ATOM CA  TYPE=CH1E  CHARge= 0.000 end
-    ATOM HA  TYPE=HA  CHARge= 0.100 end
-    ATOM CB  TYPE=CH2E  CHARge=-0.200 end
-    ATOM HB1 TYPE=HA  CHARge= 0.100 end
-    ATOM HB2 TYPE=HA  CHARge= 0.100 end
-    ATOM CG  TYPE=CH1E  CHARge=-0.200 end
-    ATOM HG  TYPE=HA  CHARge= 0.100 end
-    ATOM CD1  TYPE=CH2E  CHARge=-0.200 end
-    ATOM HD11 TYPE=HA  CHARge= 0.100 end
-    ATOM HD12 TYPE=HA  CHARge= 0.100 end
-    ATOM CD2  TYPE=CH2E  CHARge=-0.200 end
-    ATOM HD21 TYPE=HA  CHARge= 0.100 end
-    ATOM HD22 TYPE=HA  CHARge= 0.100 end
-    ATOM CE1  TYPE=CH2E  CHARge=-0.200 end
-    ATOM HE11 TYPE=HA  CHARge= 0.100 end
-    ATOM HE12 TYPE=HA  CHARge= 0.100 end
-    ATOM CE2  TYPE=CH2E  CHARge=-0.200 end
-    ATOM HE21 TYPE=HA  CHARge= 0.100 end
-    ATOM HE22 TYPE=HA  CHARge= 0.100 end
-    ATOM CZ  TYPE=CH2E  CHARge=-0.200 end
-    ATOM HZ1 TYPE=HA  CHARge= 0.100 end
-    ATOM HZ2 TYPE=HA  CHARge= 0.100 end
-    ATOM C   TYPE=C   CHARge= 0.480 end
-    ATOM O   TYPE=O   CHARge=-0.480 end
-
-  BOND N  HN
-  BOND N  CA     BOND CA HA
-  BOND CA CB     BOND CB HB1     BOND CB HB2
-  BOND CB CG     BOND CG CD1     BOND CG CD2     BOND CG HG    
-  BOND CD1 CE1   BOND CD1 HD11    BOND CD1 HD12   
-  BOND CD2 CE2   BOND CD2 HD21    BOND CD2 HD22
-  BOND CE1 CZ    BOND CE1 HE11    BOND CE1 HE12
-  BOND CE2 CZ    BOND CE2 HE21    BOND CE2 HE22
-  BOND CZ HZ1    BOND CZ  HZ2
-  BOND CA C
-  BOND C  O
-
-  IMPRoper HA N C CB          !chirality CA
-  IMPRoper HB1 HB2 CA CG  !stereo CB
-  IMPRoper HG CB CD1 CD2      !stereo CG
-  IMPRoper HD11 HD12 CG CE1      !stereo CD1
-  IMPRoper HD21 HD22 CG CE2      !stereo CD2
-  IMPRoper HE11 HE12 CE1 CZ      !stereo CE1
-  IMPRoper HE21 HE22 CE2 CZ      !stereo CE2
-  IMPRoper HZ1 HZ2 CE1 CE2  !stereo CZ
-
-  DIHEdral CG  CB  CA  N
-  DIHEdral CD1  CG  CB  CA
-
-  DONO HN   N
-  ACCE O    C
-end
-
-
-!----------------------------------------------------------------------
-
 residue ACE
   group
     ATOM CA  TYPE=CH3E CHARge= 0.000 end
@@ -3026,7 +2966,7 @@ RESIdue QSR ! Added by Rodrigo Honorato / Alexandre Bonvin 06/01/2021
     ANGLe CSE3   CSZ3   OSZ3  
     ANGLe CSE3   CSZ3   CSH2  
     ANGLe OSZ3   CSZ3   CSH2  
-    ANGLe CSZ3   OSZ3   HO1  
+    ANGLe CSZ3   OSZ3   HSZ3 
     ANGLe CSZ3   CSH2   HSH2  
     ANGLe CSZ3   CSH2   CSZ2  
     ANGLe HSH2   CSH2   CSZ2  

@@ -146,7 +146,7 @@ If this does not work, check the [troubleshooting section](#troubleshooting) bel
 
 haddock3 comes with CNS executables for four architectures, in the `haddock/cns/bin/` directory of the installation:
 `x86_64-linux.bin`, `aarch64-linux.bin`, `x86_64-darwin.bin` and `arm64-darwin.bin`
-(built from [haddocking/cns](https://github.com/haddocking/cns), where they can also be downloaded from the releases page).
+(built from the HADDOCK-patched CNS sources).
 The one matching your system is always used.
 
 If there is no executable for your architecture, set the `CNS_EXEC` environment variable to the path of the executable

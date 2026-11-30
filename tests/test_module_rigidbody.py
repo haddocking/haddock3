@@ -48,6 +48,10 @@ def test_rigidbody_make_cns_jobs(rigidbody_module):
 
     rigidbody_module.output_models = []
     rigidbody_module.envvars = {}
+    custom_cns = Path("custom-cns")
+    custom_cns.write_text("#!/bin/sh\n", encoding="utf-8")
+    custom_cns.chmod(0o755)
+    rigidbody_module.params["cns_exec"] = custom_cns
 
     cns_input_file = Path("rigidbody.inp")
     cns_output_file = "rigidbody_1.out"
@@ -78,6 +82,7 @@ def test_rigidbody_make_cns_jobs(rigidbody_module):
     assert isinstance(observed_jobs[0], CNSJob)
     assert observed_jobs[0].input_file == cns_input_file
     assert observed_jobs[0].output_file == str(cns_output_file)
+    assert observed_jobs[0].cns_exec == custom_cns
     assert rigidbody_module.output_models[0].restr_fname == ambig_fname
     assert rigidbody_module.output_models[0].file_name == output_pdb_name
     assert rigidbody_module.output_models[0].topology == [topology, topology]

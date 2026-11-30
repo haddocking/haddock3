@@ -48,7 +48,7 @@ from copy import deepcopy
 from functools import partial
 from pathlib import Path
 
-from haddock.core.defaults import MODULE_DEFAULT_YAML, cns_exec
+from haddock.core.defaults import MODULE_DEFAULT_YAML
 from haddock.core.typing import FilePath, Optional, ParamDict, ParamMap, Union
 from haddock.libs import libligand, libpdb
 from haddock.libs.libcns import (
@@ -439,12 +439,11 @@ class HaddockModule(BaseCNSModule):
                 # Add new job to the pool
                 output_filename = Path(f"{model.stem}.{Format.CNS_OUTPUT}")
                 err_fname = f"{model.stem}.cnserr"
-                job = CNSJob(
+                job = self.make_cns_job(
                     topoaa_input,
                     output_filename,
                     err_fname,
                     envvars=self.envvars,
-                    cns_exec=cns_exec,
                 )
 
                 jobs.append(job)

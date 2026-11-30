@@ -124,7 +124,9 @@ class HaddockModule(BaseCNSModule):
                     expected_pdb.ori_name = None
                 self.output_models.append(expected_pdb)
 
-                job = CNSJob(emref_input, out_file, err_fname, envvars=self.envvars)
+                job = self.make_cns_job(
+                    emref_input, out_file, err_fname, envvars=self.envvars
+                )
 
                 jobs.append(job)
 

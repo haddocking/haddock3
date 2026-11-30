@@ -79,7 +79,9 @@ class HaddockModule(CNSScoringModule):
 
             self.output_models.append(expected_pdb)
 
-            job = CNSJob(scoring_input, scoring_out, err_fname, envvars=self.envvars)
+            job = self.make_cns_job(
+                scoring_input, scoring_out, err_fname, envvars=self.envvars
+            )
 
             jobs.append(job)
 
@@ -92,7 +94,7 @@ class HaddockModule(CNSScoringModule):
 
         # Update the score attributes for each output pdb
         output_haddock_models = self.update_pdb_scores(interface_combinations)
-    
+
         # Set output filename
         output_fname = f"{self.name}.tsv"
         # Process per-interface analysis

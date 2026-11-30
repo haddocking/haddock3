@@ -82,12 +82,14 @@ class HaddockModule(BaseCNSModule):
             # Create a model for the expected output
             model = prepare_expected_pdb(combination, idx, ".", self.name)
             # Set additional attributes
-            model.restr_fname=str(ambig_fname)
+            model.restr_fname = str(ambig_fname)
             model.seed = seed
 
             self.output_models.append(model)
 
-            job = CNSJob(cns_input, log_fname, err_fname, envvars=self.envvars)
+            job = self.make_cns_job(
+                cns_input, log_fname, err_fname, envvars=self.envvars
+            )
             jobs.append(job)
         return jobs
 

@@ -8,9 +8,10 @@ from pathlib import Path
 from haddock import log
 from haddock import toppar_path as global_toppar
 from haddock.core.defaults import cns_exec as global_cns_exec
-from haddock.core.typing import Any, FilePath, Optional, Union
+from haddock.core.typing import Any, FilePath, Optional, ParamDict, Union
 from haddock.gear.expandable_parameters import populate_mol_parameters_in_module
 from haddock.libs.libio import working_directory
+from haddock.libs.libsubprocess import CNSJob
 from haddock.modules import BaseHaddockModule
 
 
@@ -73,6 +74,22 @@ class BaseCNSModule(BaseHaddockModule):
         }
 
         return default_envvars
+
+    def make_cns_job(
+        self,
+        input_file: FilePath,
+        output_file: Optional[FilePath] = None,
+        error_file: Optional[FilePath] = None,
+        envvars: Optional[ParamDict] = None,
+    ) -> CNSJob:
+        """Create a CNS job with the module's configured executable."""
+        return CNSJob(
+            input_file,
+            output_file,
+            error_file,
+            envvars=envvars,
+            cns_exec=self.params["cns_exec"],
+        )
 
     def save_envvars(self, filename: FilePath = "envvars") -> None:
         """Save envvars needed for CNS to a file in the module's folder."""

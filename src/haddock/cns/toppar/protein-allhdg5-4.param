@@ -810,6 +810,7 @@ eval ($pd_v=$pd_x*   640.0) ANGLE  HHAD  NH_Y  HHAB $pd_v 109.500
  IMPRoper  C    CH1E HA   HA        500.00 {sd=     0.031}    0    -70.4072
  IMPRoper  C    CH1E OC   OC        500.00 {sd=     0.031}    0      0.0210
  IMPRoper  C    CH2E HA   HA        500.00 {sd=     0.031}    0    -70.4459
+ IMPRoper  HA   HA   C    CH2E      500.00 {sd=     0.031}    0    -70.4459 ! for SLL
  IMPRoper  HA   HA   C    HA        500.00 {sd=     0.031}    0    -70.4459 !EAB
  IMPRoper  C    CH1E O    NH2       500.00 {sd=     0.031}    0      0.0124
  IMPRoper  C    CH2E O    NH2       500.00 {sd=     0.031}    0      0.0124

@@ -55,8 +55,6 @@ class BaseCNSModule(BaseHaddockModule):
             )
 
         self.add_parent_to_paths()
-        if self.params["cns_exec"]:
-            self.params["cns_exec"] = Path(self.params["cns_exec"]).resolve()
         self.envvars = self.default_envvars()
 
         if self.params["self_contained"]:

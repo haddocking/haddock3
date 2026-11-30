@@ -9,6 +9,7 @@ import pytest
 from haddock.core.exceptions import ConfigurationError
 from haddock.core.typing import Union
 from haddock.gear.prepare_run import (
+    absolutize_cns_exec,
     check_if_path_exists,
     check_insertion_codes,
     copy_molecules_to_topology,
@@ -599,3 +600,14 @@ def test_check_insertion_codes():
         ConfigurationError, match=r"broken.pdb: ALA \(chain A, residue 27A\)"
     ):
         check_insertion_codes([corrected_pdb, broken_pdb])
+
+
+def test_absolutize_cns_exec(tmp_path, monkeypatch):
+    """A relative cns_exec is anchored to the launch directory."""
+    monkeypatch.chdir(tmp_path)
+    general = {"cns_exec": Path("bin/cns")}
+    modules = {"rigidbody.1": {"cns_exec": Path("bin/other")}, "topoaa.1": {}}
+    absolutize_cns_exec(general, modules)
+    assert general["cns_exec"] == tmp_path / "bin" / "cns"
+    assert modules["rigidbody.1"]["cns_exec"] == tmp_path / "bin" / "other"
+    assert "cns_exec" not in modules["topoaa.1"]

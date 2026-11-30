@@ -426,6 +426,7 @@ def setup_run(
         )
 
     validate_modules_params(modules_params, max_mols)
+    absolutize_cns_exec(general_params, modules_params)
 
     # create datadir
     data_dir = create_data_dir(general_params[RUNDIR])
@@ -1170,6 +1171,13 @@ def inject_in_modules(modules_params: ParamMap, key: Any, value: Any) -> None:
         if key in params:
             raise ValueError(f"key {key!r} already in module parameters. Can't inject.")
         params[key] = value
+
+
+def absolutize_cns_exec(general_params: ParamMap, modules_params: ParamMap) -> None:
+    """Make ``cns_exec`` absolute before the workflow changes directory."""
+    for params in (general_params, *modules_params.values()):
+        if params.get("cns_exec"):
+            params["cns_exec"] = Path(params["cns_exec"]).absolute()
 
 
 def validate_module_names_are_not_misspelled(params: ParamMap) -> None:

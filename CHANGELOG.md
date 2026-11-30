@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-11-30: Added missing dihedral parameters for HY3 followed by PRO or HYP, fixed a QSR angle on an undefined atom and removed the unusable CHX residue - Issue #1819
 - 2026-11-30: Fixed protein impropers without parameters (SLL, HLY, HY3, CHX, QSR), a CHX improper on the wrong hydrogen and a TYS improper on undefined atoms - Issues #1814, #1815
 - 2026-11-30: Removed the `cns_exec` parameter, which had no effect: the bundled CNS executable is always used, or `CNS_EXEC`
   when there is none for the architecture; `cns_exec` in older configuration files is ignored with a warning - Issue #1809

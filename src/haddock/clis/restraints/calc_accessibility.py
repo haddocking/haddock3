@@ -102,7 +102,6 @@ MODIFIED_AA = [
     "ALY",
     "ASH",
     "CFE",
-    "CHX",
     "CIR",
     "CSP",
     "CTN",

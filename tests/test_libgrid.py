@@ -25,6 +25,25 @@ def dummy_paths(tmp_path):
     return toppar, module
 
 
+def test_grid_uses_configured_cns(tmp_path, dummy_paths):
+    toppar, module = dummy_paths
+    cns = tmp_path / "custom-cns"
+    cns.write_bytes(b"custom executable")
+    task = SimpleNamespace(
+        envvars={"TOPPAR": toppar, "MODULE": module},
+        input_file="stop\n",
+    )
+    scheduler = GRIDScheduler([task], {"ncores": 1, "cns_exec": cns})
+    scheduler.create_batches()
+    job = scheduler.workload[0]
+    try:
+        job.prepare_payload(module, toppar)
+        with zipfile.ZipFile(job.loc / "payload.zip") as payload:
+            assert payload.read("cns") == b"custom executable"
+    finally:
+        job.clean()
+
+
 def test_gridjob_create_jdl_and_job_script(dummy_paths):
     toppar, module = dummy_paths
     job = GridJob(input="input", toppar_path=toppar, module_path=module)

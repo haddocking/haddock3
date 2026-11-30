@@ -120,6 +120,7 @@ class GridInterface(ABC):
         input: Union[Path, str, list[str]],
         toppar_path: Path,
         module_path: Path,
+        cns_exec: Path = CNS_EXEC,
     ) -> None:
         # Common attributes for all grid jobs can be defined here
         # Unique name for the job
@@ -158,6 +159,7 @@ class GridInterface(ABC):
         self.module_path = module_path
         # `toppar_path` is the path to the TOPPAR files`
         self.toppar_path = toppar_path
+        self.cns_exec = cns_exec
         # Indicator if this job has been packaged
         self.packaged = False
 
@@ -269,7 +271,7 @@ class GridInterface(ABC):
         with zipfile.ZipFile(f"{self.loc}/payload.zip", "w") as z:
             #  It must contain the CNS executable and the input file,
             # z.write(self.input_f, arcname=f"{self.input_f.name}")
-            z.write(CNS_EXEC, arcname="cns")
+            z.write(self.cns_exec, arcname="cns")
             arcnames = {"cns"}
             for f in set(self.payload_fnames):
                 # NOTE: Preserve the relative path structure from `toppar_path`!
@@ -511,11 +513,13 @@ class CompositeGridJob(GridInterface):
         input: list[str],
         toppar_path: Path,
         module_path: Path,
+        cns_exec: Path = CNS_EXEC,
     ) -> None:
         super().__init__(
             input=input,
             toppar_path=toppar_path,
             module_path=module_path,
+            cns_exec=cns_exec,
         )  # initialize the base class
 
     def create_job_script(self) -> None:
@@ -597,6 +601,7 @@ class GRIDScheduler:
         self.tasks = tasks
         self.workload: list[CompositeGridJob] = []
 
+        self.cns_exec = params.get("cns_exec") or CNS_EXEC
         # Modules run inside their step folder, named `<step>_<module>`
         module = Path.cwd().name.split("_", 1)[-1]
         self.batch_size = MODELS_PER_JOB.get(module, 1)
@@ -630,6 +635,7 @@ class GRIDScheduler:
                 input=inputs[i : i + self.batch_size],
                 toppar_path=toppar_path,
                 module_path=module_path,
+                cns_exec=self.cns_exec,
             )
             for i in range(0, len(inputs), self.batch_size)
         ]

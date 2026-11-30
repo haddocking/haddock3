@@ -48,6 +48,7 @@ def test_rigidbody_make_cns_jobs(rigidbody_module):
 
     rigidbody_module.output_models = []
     rigidbody_module.envvars = {}
+    rigidbody_module.params["cns_exec"] = Path("/bin/echo")
 
     cns_input_file = Path("rigidbody.inp")
     cns_output_file = "rigidbody_1.out"
@@ -76,6 +77,7 @@ def test_rigidbody_make_cns_jobs(rigidbody_module):
     observed_jobs = rigidbody_module.make_cns_jobs(inp_list)
 
     assert isinstance(observed_jobs[0], CNSJob)
+    assert observed_jobs[0].cns_exec == Path("/bin/echo")
     assert observed_jobs[0].input_file == cns_input_file
     assert observed_jobs[0].output_file == str(cns_output_file)
     assert rigidbody_module.output_models[0].restr_fname == ambig_fname

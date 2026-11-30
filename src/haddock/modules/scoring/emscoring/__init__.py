@@ -79,7 +79,13 @@ class HaddockModule(CNSScoringModule):
 
             self.output_models.append(expected_pdb)
 
-            job = CNSJob(scoring_input, scoring_out, err_fname, envvars=self.envvars)
+            job = CNSJob(
+                scoring_input,
+                scoring_out,
+                err_fname,
+                envvars=self.envvars,
+                cns_exec=self.params["cns_exec"],
+            )
 
             jobs.append(job)
 

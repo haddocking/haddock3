@@ -8,6 +8,7 @@ from pathlib import Path
 from haddock import log
 from haddock import toppar_path as global_toppar
 from haddock.core.defaults import cns_exec as global_cns_exec
+from haddock.core.defaults import cns_exec_linux
 from haddock.core.typing import Any, FilePath, Optional, Union
 from haddock.gear.expandable_parameters import populate_mol_parameters_in_module
 from haddock.libs.libio import working_directory
@@ -54,6 +55,8 @@ class BaseCNSModule(BaseHaddockModule):
             )
 
         self.add_parent_to_paths()
+        if self.params["cns_exec"]:
+            self.params["cns_exec"] = Path(self.params["cns_exec"]).resolve()
         self.envvars = self.default_envvars()
 
         if self.params["self_contained"]:
@@ -108,12 +111,15 @@ class BaseCNSModule(BaseHaddockModule):
         self.envvars = self.default_envvars()
         self.save_envvars()
 
-        _cns_exec = self.params["cns_exec"] or global_cns_exec
+        default_cns = (
+            cns_exec_linux if self.params["mode"] == "grid" else global_cns_exec
+        )
+        _cns_exec = self.params["cns_exec"] or default_cns
         new_cns = Path(".", Path(_cns_exec).name)
         if not new_cns.exists():
             shutil.copyfile(_cns_exec, new_cns)
             shutil.copystat(_cns_exec, new_cns)
-            self.params["cns_exec"] = Path("..", Path(_cns_exec).name)
+        self.params["cns_exec"] = Path("..", Path(_cns_exec).name)
 
     def get_ambig_fnames(
         self, prev_ambig_fnames: list[Union[None, FilePath]]

@@ -93,7 +93,13 @@ class HaddockModule(BaseCNSModule):
                 # Build CNS Job
                 out_file = f"{self.name}_{idx}.out"
                 err_fname = f"{self.name}_{idx}.cnserr"
-                job = CNSJob(cgtoaa_input, out_file, err_fname, envvars=self.envvars)
+                job = CNSJob(
+                    cgtoaa_input,
+                    out_file,
+                    err_fname,
+                    envvars=self.envvars,
+                    cns_exec=self.params["cns_exec"],
+                )
                 jobs.append(job)
 
                 # create the expected PDBobject

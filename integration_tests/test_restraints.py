@@ -108,3 +108,4 @@ def test_restraints_rigidbody(rigidbody_module):
     assert "NOEPRI: RMS diff. class DIST" in file_content
     assert "NOEPRI: RMS diff. class HBON" in file_content
     assert "NOEPRI: RMS diff. class LOGN" in file_content
+    assert "%NOE-ERR" not in file_content

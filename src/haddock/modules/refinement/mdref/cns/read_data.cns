@@ -76,6 +76,7 @@ noe
     averaging  logn sum
     scale      logn 1.0
     sqexponent logn 2
+    sigmamin   $logn_sigmin
 end
 
 !dihedral restraints:

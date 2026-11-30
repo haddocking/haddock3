@@ -58,6 +58,20 @@ logn_fname:
   long: Filename of the log normal distance restraints file. All restraints in that file will be used.
   group: 'distance restraints'
   explevel: easy
+logn_sigmin:
+  default: 1.0
+  type: float
+  min: 0.01
+  max: 100
+  precision: 2
+  title: Minimum sigma of the log normal restraints
+  short: Minimum value of sigma used to scale the log normal distance restraints.
+  long: The force constant of each log normal restraint is divided by sigma, taken from the lower (distance
+    shorter than the target) or upper (distance longer than the target) bound correction of the restraint.
+    Sigma is at least logn_sigmin, so that restraints with a zero correction (e.g. 2.0 2.0 0.0) are not
+    weighted up to the ceiling of the force constant. Set to 0.01 for the behaviour of earlier versions.
+  group: 'distance restraints'
+  explevel: expert
 hbond_fname:
   default: ''
   type: file

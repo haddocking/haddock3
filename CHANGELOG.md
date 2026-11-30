@@ -2,6 +2,7 @@
 
 - 2026-11-30: Removed the `cns_exec` parameter, which had no effect: the bundled CNS executable is always used, or `CNS_EXEC`
   when there is none for the architecture; `cns_exec` in older configuration files is ignored with a warning - Issue #1809
+- 2026-11-30: gdock and lightdock record generated models relative to their module step directories - Issue #1800
 - 2026-11-29: haddock3-analyse no longer fails on unclustered caprieval steps whose models have no energy terms - Issue #1787
 - 2026-11-28: haddock3-restraints passive_from_active and calc_accessibility support all modified residues of the topology; passive_from_active uses the accessibility of the selected chain - Issues #1776, #1796
 - 2026-11-26: Added support for N6-succinyl-lysine (SLL, PDB atom names, charge -1) - Issue #1740

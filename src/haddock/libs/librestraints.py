@@ -56,7 +56,7 @@ REL_ASA = {
         "TYS": 212.76,
         "PNS": 116.50,
         "CIR": 238.76,  # as ARG
-        "HLY": 200.81,  # as LYS
+        "LYZ": 200.81,  # as LYS
         "HY3": 136.13,  # as PRO
         "MSE": 194.15,  # as MET
         "PCA": 178.50,  # as GLN
@@ -106,7 +106,7 @@ REL_ASA = {
         "TYS": 35.38,
         "PNS": 38.40,
         "CIR": 37.51,  # as ARG
-        "HLY": 37.51,  # as LYS
+        "LYZ": 37.51,  # as LYS
         "HY3": 16.23,  # as PRO
         "MSE": 37.51,  # as MET
         "PCA": 37.51,  # as GLN
@@ -156,7 +156,7 @@ REL_ASA = {
         "TYS": 177.38,
         "PNS": 78.11,
         "CIR": 201.25,  # as ARG
-        "HLY": 163.30,  # as LYS
+        "LYZ": 163.30,  # as LYS
         "HY3": 119.90,  # as PRO
         "MSE": 156.64,  # as MET
         "PCA": 140.99,  # as GLN

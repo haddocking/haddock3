@@ -1145,7 +1145,7 @@ end
 
 !----------------------------------------------------------------------
 
-residue HLY ! hydroxyproline
+residue LYZ ! 5-hydroxylysine, (2S,5R), PDB atom names
   group
     ATOM N   TYPE=NH1    CHARge=-0.570 end
     ATOM HN  TYPE=H      CHARge= 0.370 end
@@ -1157,13 +1157,13 @@ residue HLY ! hydroxyproline
     ATOM CG  TYPE=CH2E   CHARge= 0.000 end
     ATOM HG1 TYPE=HA     CHARge= 0.000 end
     ATOM HG2 TYPE=HA     CHARge= 0.000 end
-    ATOM CD  TYPE=CH2E   CHARge= 0.000 end
-    ATOM HD1 TYPE=HA     CHARge= 0.000 end
-    ATOM HD2 TYPE=HA     CHARge= 0.000 end
-    ATOM CE  TYPE=CH1E   CHARge= 0.475 end
+    ATOM CD  TYPE=CH1E   CHARge= 0.265 end
+    ATOM HD  TYPE=HA     CHARge= 0.000 end
+    ATOM OH  TYPE=OH1    CHARge=-0.700 end
+    ATOM HH  TYPE=H      CHARge= 0.435 end
+    ATOM CE  TYPE=CH2E   CHARge= 0.310 end
     ATOM HE1 TYPE=HA     CHARge= 0.000 end
-    ATOM OZ  TYPE=OH1    CHARge=-0.600 end
-    ATOM HOZ TYPE=H      CHARge= 0.435 end
+    ATOM HE2 TYPE=HA     CHARge= 0.000 end
     ATOM NZ  TYPE=NH3    CHARge=-0.300 end
     ATOM HZ1 TYPE=HC     CHARge= 0.330 end
     ATOM HZ2 TYPE=HC     CHARge= 0.330 end
@@ -1175,8 +1175,8 @@ residue HLY ! hydroxyproline
   BOND N  CA     BOND CA HA
   BOND CA CB     BOND CB HB1     BOND CB HB2
   BOND CB CG     BOND CG HG1     BOND CG HG2
-  BOND CG CD     BOND CD HD1     BOND CD HD2
-  BOND CD CE     BOND CE HE1     BOND CE OZ     BOND OZ HOZ
+  BOND CG CD     BOND CD HD      BOND CD OH     BOND OH HH
+  BOND CD CE     BOND CE HE1     BOND CE HE2
   BOND CE NZ     BOND NZ HZ1     BOND NZ HZ2    BOND NZ HZ3
   BOND CA C
   BOND C  O
@@ -1184,21 +1184,22 @@ residue HLY ! hydroxyproline
   IMPRoper HA N C CB      !chirality CA
   IMPRoper HB1 HB2 CA CG  !stereo CB
   IMPRoper HG1 HG2 CB CD  !stereo CG
-  IMPRoper HD1 HD2 CG CE  !stereo CD
-  IMPRoper HE1 OZ  CD NZ  !stereo CE
+  IMPRoper HD OH CG CE    !chirality CD (5R)
+  IMPRoper HE1 HE2 CD NZ  !stereo CE
   IMPRoper HZ1 HZ2 CE HZ3 !methyl NZ
 
   DIHEdral CG  CB  CA  N
   DIHEdral CD  CG  CB  CA
   DIHEdral CE  CD  CG  CB
   DIHEdral NZ  CE  CD  CG
-  DIHEdral OZ  CE  CD  CG
+  DIHEdral HZ1 NZ  CE  CD ! UCL stagger NH3 group 12-MAR-00
 
   DONO HN   N
   DONO HZ1  NZ
   DONO HZ2  NZ
   DONO HZ3  NZ
-  DONO HOZ  OZ
+  DONO HH   OH
+  ACCE OH  " "
   ACCE O    C
 end
 

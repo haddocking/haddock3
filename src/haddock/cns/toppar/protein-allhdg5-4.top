@@ -2617,7 +2617,7 @@ residue TYS
   IMPRoper CZ  CE2 CD2 CG
   IMPRoper CE2 CD2 CG  CD1
   IMPRoper CD2 CG  CD1 CE1
-  IMPRoper OH P O3P O1P ! chirality IMPRoper   -37.36
+  !IMPRoper OH P O3P O1P ! chirality IMPRoper   -37.36
      
   DIHEdral CG  CB  CA  N
   DIHEdral CD1 CG  CB  CA
@@ -2813,7 +2813,7 @@ residue CHX  !! ADDED BY MN
   IMPRoper HD11 HD12 CG CE1      !stereo CD1
   IMPRoper HD21 HD22 CG CE2      !stereo CD2
   IMPRoper HE11 HE12 CE1 CZ      !stereo CE1
-  IMPRoper HE11 HE22 CE2 CZ      !stereo CE2
+  IMPRoper HE21 HE22 CE2 CZ      !stereo CE2
   IMPRoper HZ1 HZ2 CE1 CE2  !stereo CZ
 
   DIHEdral CG  CB  CA  N

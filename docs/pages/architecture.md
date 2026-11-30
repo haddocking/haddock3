@@ -328,7 +328,7 @@ for anyone reworking the engine, caching, or determinism:
     `molecules`, `preprocess`, `postprocess`, `gen_archive`);
   - non-mandatory general params in
     [modules/defaults.yaml](https://github.com/haddocking/haddock3/blob/main/src/haddock/modules/defaults.yaml) (`ncores`,
-    `mode`, `cns_exec`, `clean`, `self_contained`, …) which can be set globally
+    `mode`, `clean`, `self_contained`, …) which can be set globally
     and overridden per module.
 - **Precedence**: module-local value > global value > module default. This is
   applied by `recursive_dict_update` in `update_params`

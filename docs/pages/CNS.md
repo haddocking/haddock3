@@ -142,16 +142,25 @@ If this does not work, check the [troubleshooting section](#troubleshooting) bel
 
 > **Note:** If you want to use CNS as standalone application, you should first source the `cns_solve_env` file (csh) or `.cns_solve_env_sh` file (bash). CNS will then be defined in you path and can be simply started using `cns` as command. If using bash, make sure to first edit the `cns_solve_env` variable in the `.cns_solve_env_sh` file to define the installation directory as described above.
 
-## 5. Installing the created CNS executable into haddock3
+## 5. Using the created CNS executable with haddock3
 
-You can find the freshly compiled CNS executable a newly created directory in the CNS installation directory named after the architecture of your system. E.g. for a M1/2/3/ Mac Arm processor it will be `mac-arm64-darwin`. In the `source` directory in that directory you can find the compiled CNS executable.
+haddock3 comes with CNS executables for four architectures, in the `haddock/cns/bin/` directory of the installation:
+`x86_64-linux.bin`, `aarch64-linux.bin`, `x86_64-darwin.bin` and `arm64-darwin.bin`
+(built from [haddocking/cns](https://github.com/haddocking/cns), where they can also be downloaded from the releases page).
+The one matching your system is always used.
+
+If there is no executable for your architecture, set the `CNS_EXEC` environment variable to the path of the executable
+you compiled, e.g.:
 
 ```bash
-ls mac-arm64-darwin/source/*exe
-> mac-arm64-darwin/source/cns_solve-2405221019.exe
+export CNS_EXEC=~/software/cns_solve_1.3/<your-architecture>/source/cns_solve-XXXXXXX.exe
 ```
 
-You can then copy this executable into the `haddock3/bin` directory, renaming it simply to `cns`.
+`CNS_EXEC` is only used when haddock3 has no executable for the current architecture. To use your own build on one of
+the four architectures above, replace the corresponding `haddock/cns/bin/<architecture>.bin` file (see
+[Troubleshooting the CNS executable](INSTALL.md#troubleshooting-the-cns-executable)).
+
+> **Note:** The `grid` execution mode always sends the `x86_64-linux.bin` executable to the grid nodes.
 
 ## Troubleshooting
 

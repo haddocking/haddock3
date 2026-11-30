@@ -79,11 +79,15 @@ Location: /home/testuser/.venv/lib/python3.10/site-packages
 ...
 ```
 
-2. Copy your CNS executable to the haddock3 installation:
+2. Replace the executable for your architecture (`x86_64-linux.bin`, `aarch64-linux.bin`, `x86_64-darwin.bin` or
+   `arm64-darwin.bin`) in the haddock3 installation:
 
 ```bash
-> cp <my-cns-binary> /home/testuser/.venv/lib/python3.10/site-packages/haddock/bin/cns
+> cp <my-cns-binary> /home/testuser/.venv/lib/python3.10/site-packages/haddock/cns/bin/x86_64-linux.bin
 ```
+
+If haddock3 has no executable for your architecture, set instead the `CNS_EXEC` environment variable to the path of
+your executable (see [`CNS.md`](CNS.md)). `CNS_EXEC` is not used when an executable for the architecture is present.
 
 ## (Optional) Install web service dependencies if you intend to run HADDOCK3 restraints web service
 

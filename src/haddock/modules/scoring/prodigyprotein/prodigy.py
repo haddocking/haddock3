@@ -50,8 +50,8 @@ class ProdigyProtein(ProdigyWorker):
         """
         from prodigy_prot.modules.prodigy import Prodigy
         from prodigy_prot.modules.parsers import parse_structure
-        structure, _n_chains, _n_res = parse_structure(self.model)
-        prodigy = Prodigy(structure, self.chains, self.temperature)
+        models, _n_chains, _n_res = parse_structure(self.model)
+        prodigy = Prodigy(models[0], selection=self.chains, temp=self.temperature)
         prodigy.predict(
             distance_cutoff=self.dist_cutoff,
             acc_threshold=self.acc_cutoff,

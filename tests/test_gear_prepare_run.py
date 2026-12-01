@@ -20,7 +20,7 @@ from haddock.gear.prepare_run import (
     validate_general_params_values,
     validate_module_names_are_not_misspelled,
     validate_module_params_values,
-    validate_modules_params,
+    check_disvis_molecules,
     validate_ncs_params,
     validate_param_range,
     validate_param_type,
@@ -532,11 +532,17 @@ def test_general_params_in_module_section_error(key, value):
         validate_module_params_values("topoaa", {key: value})
 
 
-@pytest.mark.parametrize("max_mols", [1, 3])
-def test_disvis_requires_two_molecules(max_mols):
+@pytest.mark.parametrize("num_molecules", [1, 3])
+def test_disvis_requires_two_molecules(num_molecules):
     """disvis is rejected at setup unless exactly two molecules are given."""
     with pytest.raises(ConfigurationError, match="exactly 2 molecules"):
-        validate_modules_params({"disvis.1": {}}, max_mols)
+        check_disvis_molecules({"topoaa.1": {}, "disvis.1": {}}, num_molecules)
+
+
+def test_disvis_two_molecules_ok():
+    """disvis with exactly two molecules passes, as does a workflow without it."""
+    check_disvis_molecules({"topoaa.1": {}, "disvis.1": {}}, 2)
+    check_disvis_molecules({"topoaa.1": {}, "rigidbody.1": {}}, 3)
 
 
 ###################################

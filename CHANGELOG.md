@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-01: dnascan scores every base-pair mutation in two CNS steps and compares all of them with the same two-pass wild-type baseline, so the native score in `scan_*.tsv` no longer changes between runs; same-ring-type delta scores change (by up to 4 a.u. in the example) - Issue #1807
 - 2026-12-01: Updated prodigy-prot to 2.5.1 and adapted the prodigyprotein module to its new API - Issue #1826
 - 2026-11-30: Replaced the HLY residue, which had its hydroxyl on CE, by 5-hydroxylysine (LYZ, PDB atom names, OH on CD) - Issue #1817
 - 2026-11-30: Added missing dihedral parameters for HY3 followed by PRO or HYP, fixed a QSR angle on an undefined atom and removed the unusable CHX residue - Issue #1819

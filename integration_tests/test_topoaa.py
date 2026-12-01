@@ -508,6 +508,35 @@ def test_topoaa_SERglycosylation(topoaa_module):
     assert "detected" in file_content
 
 
+@pytest.mark.parametrize(
+    "pdb,patch,resname,og",
+    [
+        ("a2g-thr-glycosylation.pdb", "A1T", "THR", "OG1"),  # Tn antigen
+        ("a2g-ser-glycosylation.pdb", "A1S", "SER", "OG"),
+    ],
+)
+def test_topoaa_alpha_O_glycosylation(topoaa_module, pdb, patch, resname, og):
+    """Topoaa links alpha-GalNAc to Thr/Ser with the alpha patch (#1718)."""
+    topoaa_module.params["molecules"] = [Path(GOLDEN_DATA, pdb)]
+    topoaa_module.params["cns_exec"] = CNS_EXEC
+    topoaa_module.params["debug"] = True
+
+    topoaa_module.run()
+
+    stem = pdb.removesuffix(".pdb")
+    expected_pdb = Path(topoaa_module.path, f"{stem}_haddock.pdb")
+    with gzip.open(
+        Path(topoaa_module.path, f"{stem}.out.gz"), mode="rt", errors="replace"
+    ) as f:
+        assert f"{patch} link added" in f.read(), f"{patch} was not applied"
+    assert f"{resname}-glycosylation detected" in expected_pdb.read_text()
+
+    a2g = residue_coords(expected_pdb, "A2G", 1)
+    assert "O1" not in a2g, "A2G O1 should have been deleted by the patch"
+    a2g[og] = residue_coords(expected_pdb, resname, 7)[og]
+    assert_stereo(a2g, [(("H1", "O5", og, "C2"), 67.6)], "A2G alpha anomer")
+
+
 def test_topoaa_GalNAcOMe(topoaa_module):
     """Test the topoaa module with 1-O-methyl-2-N-Acetyl-beta-D-glucopyranose."""
     topoaa_module.params["molecules"] = [

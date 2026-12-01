@@ -602,6 +602,10 @@ def validate_modules_params(modules_params: ParamMap, max_mols: int) -> None:
     """
     for module_name, args in modules_params.items():
         module_name = get_module_name(module_name)
+        if module_name == "disvis" and max_mols != 2:
+            raise ConfigurationError(
+                f"[disvis] docks exactly 2 molecules, {max_mols} were given."
+            )
         defaults = _read_defaults(module_name)
         if not defaults:
             continue

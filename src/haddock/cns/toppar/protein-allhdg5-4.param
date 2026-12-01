@@ -493,6 +493,7 @@ eval ($pd_v=$pd_x* 17900.0) BOND  NH_Y  HHAB $pd_v   1.000
  ANGLe  CH2E NH3  HC       500.00 {sd=     0.031}    109.4693
  ANGLe  CH2E OH1  H        500.00 {sd=     0.031}    109.4969
  ANGLe  CH2E OAS  CCE      500.00 {sd=     0.031}    109.4969 ! for O-linked Serine
+ ANGLe  CH2E OAS  CCA      500.00 {sd=     0.031}    116.0000 ! for alpha O-linked Serine, CHARMM36 SGPA thermalized IC 115.7
  ANGLe  CH2E OH1C H        500.00 {sd=     0.031}    109.4969 ! for covalent Serine (SEC)
  ANGLe  CH2E S    S        500.00 {sd=     0.031}    103.7998
  ANGLe  CH2E SH1E H        500.00 {sd=     0.031}    107.9769
@@ -1181,6 +1182,8 @@ eval ($pd_v=$pd_x*   400.0) IMPR  NH_Y  CHA   HHAD  HHAC $pd_v 0  35.264
  DIHEdral  CH3E CH1E CH1E OH1    2.00     3  0.0000
  DIHEdral  CH1E CH1E OAS  CCE    2.00     3  0.0000 !for THR-linked glycans
  DIHEdral  CH1E CH2E OAS  CCE    2.00     3  0.0000 !for SER-linked glycans
+ DIHEdral  CH1E CH1E OAS  CCA    2.00     3  0.0000 !for alpha THR-linked glycans
+ DIHEdral  CH1E CH2E OAS  CCA    2.00     3  0.0000 !for alpha SER-linked glycans
  DIHEdral  CH2E CH2E CH1E OH1    2.00     3  0.0000
  DIHEdral  CH3E CH1E CH2E CH1E   2.00     3  0.0000
  DIHEdral  NH1  CH1E CH2E C      2.00     3  0.0000

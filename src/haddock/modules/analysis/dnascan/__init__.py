@@ -64,24 +64,22 @@ When applying a mutation, the deoxyribose-phosphate backbone is always kept for
 both nucleotides of the pair. For mutations between bases of the same ring type
 (purine <-> purine, i.e. DA <-> DG, or pyrimidine <-> pyrimidine, i.e.
 DC <-> DT), the shared base ring atoms are also kept so that the base
-orientation is preserved and CNS only rebuilds the differing substituents; the
-whole base pair is then scored in a single CNS call. For cross-type mutations,
-the two nucleotides swap ring type (one purine -> pyrimidine and its partner
-pyrimidine -> purine). Rebuilding a whole purine ring from its three anchor
-atoms in the same pass as the partner mutation is unreliable, so such a base pair
-is
-mutated in two sequential, CNS-regularised steps: first the purine ->
-pyrimidine mutation is applied and energy-minimised by CNS, then the
-pyrimidine -> purine mutation is applied to that minimised intermediate and
-scored by CNS. The score and energies of the second (final) CNS call are the
-ones reported and plotted. In both cases the glycosidic-region anchor atoms are
-kept and, for cross-type mutations, renamed to their counterpart in the target
-ring system (pyrimidine N1/C2/C6 <-> purine N9/C4/C8).
+orientation is preserved and CNS only rebuilds the differing substituents. For
+cross-type mutations, the two nucleotides swap ring type (one purine ->
+pyrimidine and its partner pyrimidine -> purine). Rebuilding a whole purine ring
+from its three anchor atoms in the same pass as the partner mutation is
+unreliable. Every base pair is therefore mutated in two sequential,
+CNS-regularised steps: first one nucleotide (the purine for cross-type
+mutations) is mutated and energy-minimised by CNS, then its partner is mutated
+in that minimised intermediate and scored by CNS. The score and energies of the
+second (final) CNS call are the ones reported and plotted. In both cases the
+glycosidic-region anchor atoms are kept and, for cross-type mutations, renamed
+to their counterpart in the target ring system (pyrimidine N1/C2/C6 <-> purine
+N9/C4/C8).
 
-To keep the delta_score comparison consistent, each mutant is compared against a
-wild-type baseline that went through the same number of CNS minimisation passes:
-a one-pass baseline for same-ring-type mutants and a two-pass baseline (the wild
-type minimised and then re-scored) for cross-ring-type mutants.
+To keep the delta_score comparison consistent, all mutants are compared against
+a wild-type baseline that went through the same two CNS minimisation passes
+(the wild type minimised and then re-scored).
 """
 
 from collections import defaultdict

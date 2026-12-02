@@ -453,6 +453,7 @@ eval ($pd_v=$pd_x* 17900.0) BOND  NH_Y  HHAB $pd_v   1.000
  ANGLe  CH2E C5W  CW       500.00 {sd=     0.031}    126.8167
  ANGLe  CH2E CF   CR1E     500.00 {sd=     0.031}    120.6527
  ANGLe  CH2E CH1E CH3E     500.00 {sd=     0.031}    110.6376
+ ANGLe  CH2E CH1E CH2E     500.00 {sd=     0.031}    110.6376 ! for LYZ
  ANGLe  CH2E CH1E HA       500.00 {sd=     0.031}    109.2487
  ANGLe  CH2E CH1E N        500.00 {sd=     0.031}    103.0552
  ANGLe  CH1P CH1E N        500.00 {sd=     0.031}    103.0552
@@ -462,6 +463,7 @@ eval ($pd_v=$pd_x* 17900.0) BOND  NH_Y  HHAB $pd_v   1.000
  ANGLe  CH2E CH2E HA       500.00 {sd=     0.031}    108.7236
  ANGLe  CH2E CH2E NH1      500.00 {sd=     0.031}    111.9978
  ANGLe  CH2E CH2E NH3      500.00 {sd=     0.031}    111.8939
+ ANGLe  CH1E CH2E NH3      500.00 {sd=     0.031}    111.8939 ! for LYZ
  ANGLe  CH2E CH2E SM       500.00 {sd=     0.031}    112.6822
  ANGLe  CH2E CH2E SE       500.00 {sd=     0.031}    112.6822 ! for MSE
  ANGLe  CH2E CH2P CP       500.00 {sd=     0.031}    103.8000 ! for PCA - AB
@@ -491,6 +493,7 @@ eval ($pd_v=$pd_x* 17900.0) BOND  NH_Y  HHAB $pd_v   1.000
  ANGLe  CH2E NH3  HC       500.00 {sd=     0.031}    109.4693
  ANGLe  CH2E OH1  H        500.00 {sd=     0.031}    109.4969
  ANGLe  CH2E OAS  CCE      500.00 {sd=     0.031}    109.4969 ! for O-linked Serine
+ ANGLe  CH2E OAS  CCA      500.00 {sd=     0.031}    116.0000 ! for alpha O-linked Serine, CHARMM36 SGPA thermalized IC 115.7
  ANGLe  CH2E OH1C H        500.00 {sd=     0.031}    109.4969 ! for covalent Serine (SEC)
  ANGLe  CH2E S    S        500.00 {sd=     0.031}    103.7998
  ANGLe  CH2E SH1E H        500.00 {sd=     0.031}    107.9769
@@ -810,9 +813,11 @@ eval ($pd_v=$pd_x*   640.0) ANGLE  HHAD  NH_Y  HHAB $pd_v 109.500
  IMPRoper  C    CH1E HA   HA        500.00 {sd=     0.031}    0    -70.4072
  IMPRoper  C    CH1E OC   OC        500.00 {sd=     0.031}    0      0.0210
  IMPRoper  C    CH2E HA   HA        500.00 {sd=     0.031}    0    -70.4459
+ IMPRoper  HA   HA   C    CH2E      500.00 {sd=     0.031}    0    -70.4459 ! for SLL
  IMPRoper  HA   HA   C    HA        500.00 {sd=     0.031}    0    -70.4459 !EAB
  IMPRoper  C    CH1E O    NH2       500.00 {sd=     0.031}    0      0.0124
  IMPRoper  C    CH2E O    NH2       500.00 {sd=     0.031}    0      0.0124
+ IMPRoper  C    CH2E O    NH1       500.00 {sd=     0.031}    0      0.0124 ! for QSR
  IMPRoper  C    CH3E O    NH2       500.00 {sd=     0.031}    0      0.0124
  IMPRoper  C    CH2E OC   OC        500.00 {sd=     0.031}    0     -0.0137
  IMPRoper  C    CH2E OC   OH1       500.00 {sd=     0.031}    0     -0.0137
@@ -897,8 +902,10 @@ eval ($pd_v=$pd_x*   640.0) ANGLE  HHAD  NH_Y  HHAB $pd_v 109.500
  IMPRoper  CH2P CH1E HA   HA        500.00 {sd=     0.031}    0    -70.0781
  IMPRoper  CH2P CH2E HA   OHP       500.00 {sd=     0.031}    0    -65.9907
  IMPRoper  CH2P CH2E HA   OH1       500.00 {sd=     0.031}    0    -65.9907
+ IMPRoper  CH2P CH1E HA   OH1       500.00 {sd=     0.031}    0    -65.9907 ! for HY3
  IMPRoper  CH2P CH2E HA   OHP       500.00 {sd=     0.031}    0    -65.9907
  IMPRoper  CH2E CH2E HA   HA        500.00 {sd=     0.031}    0    -70.7825
+ IMPRoper  CH1E CH2E HA   HA        500.00 {sd=     0.031}    0    -70.7825 ! for LYZ
  IMPRoper  CH2P CH2E HA   HA        500.00 {sd=     0.031}    0    -70.7825
  IMPRoper  CP   CH2E HA   HA        500.00 {sd=     0.031}    0    -70.7825 ! for PCA - AB
  IMPRoper  CH2E CH1P HA   HA        500.00 {sd=     0.031}    0    -70.0781
@@ -912,6 +919,7 @@ eval ($pd_v=$pd_x*   640.0) ANGLE  HHAD  NH_Y  HHAB $pd_v 109.500
  IMPRoper  CH2P CH1E HA   HA        500.00 {sd=     0.031}    0    -71.9385
  IMPRoper  CH2P CH1E HC   HC        500.00 {sd=     0.031}    0    -70.7727
  IMPRoper  CH2P CH2E HA   HA        500.00 {sd=     0.031}    0    -71.8986
+ IMPRoper  CH2P CH1P HA   HA        500.00 {sd=     0.031}    0    -71.8986 ! for HY3
  IMPRoper  CH3E C    NH1  H         500.00 {sd=     0.031}    0     65.9907
  IMPRoper  CH3E C    NH1  HA        500.00 {sd=     0.031}    0     65.9907
  IMPRoper  CH3E NH1  C    HA        500.00 {sd=     0.031}    0     65.9907 !d-amino acid
@@ -1020,6 +1028,8 @@ eval ($pd_v=$pd_x*   640.0) ANGLE  HHAD  NH_Y  HHAB $pd_v 109.500
  IMPRoper  HA   HA   CH1E SE        500.00 {sd=     0.031}    0    -72.0234 ! for MSE
  IMPRoper  HA   HA   CH2E NH1       500.00 {sd=     0.031}    0    -70.1253
  IMPRoper  HA   HA   CH2E NH3       500.00 {sd=     0.031}    0    -70.4126
+ IMPRoper  HA   HA   CH1E NH3       500.00 {sd=     0.031}    0    -70.4126 ! for LYZ
+ IMPRoper  HA   OH1  CH2E CH2E      500.00 {sd=     0.031}    0     65.9907 ! for LYZ (CD R)
  IMPRoper  HA   HA   CH2E SM        500.00 {sd=     0.031}    0    -72.4655
  IMPRoper  HA   HA   CH2E SE        500.00 {sd=     0.031}    0    -72.4655 ! for MSE
  IMPRoper  HA   HA   CH2P N         500.00 {sd=     0.031}    0    -72.1561
@@ -1151,14 +1161,18 @@ eval ($pd_v=$pd_x*   400.0) IMPR  NH_Y  CHA   HHAD  HHAC $pd_v 0  35.264
 ! CR3-CR3 sidechain dihedrals
 
  DIHEdral  C    CH2E CH2E CH1E   2.00     3  0.0000
+ DIHEdral  C    CH2E CH2E C      2.00     3  0.0000 ! for SLL
  DIHEdral  CH1E CH1E CH2E CH3E   2.00     3  0.0000
  DIHEdral  CH1E CH2E CH2E CH2E   2.00     3  0.0000
+ DIHEdral  CH1E CH2E CH2E CH1E   2.00     3  0.0000 ! for LYZ
+ DIHEdral  CH2E CH1E CH2E CH2E   2.00     3  0.0000 ! for LYZ
  DIHEdral  CH1E CH2E CH2E SM     2.00     3  0.0000
  DIHEdral  CH1E CH2E CH2E SE     2.00     3  0.0000 ! for MSE
  DIHEdral  CH2E CH1E CH1E NH1    2.00     3  0.0000
  DIHEdral  CH2E CH2E CH2E CH2E   2.00     3  0.0000
  DIHEdral  NH1  CH2E CH2E CH2E   2.00     3  0.0000 
  DIHEdral  NH3  CH2E CH2E CH2E   2.00     3  0.0000 
+ DIHEdral  NH3  CH2E CH1E CH2E   2.00     3  0.0000 ! for LYZ
  DIHEdral  CH2E CH2E CH2E NH1    2.00     3  0.0000
  DIHEdral  C    CH2E SM   CH2E   2.00     3  0.0000
  DIHEdral  CH1E CH2E SM   CH2E   2.00     3  0.0000
@@ -1168,6 +1182,8 @@ eval ($pd_v=$pd_x*   400.0) IMPR  NH_Y  CHA   HHAD  HHAC $pd_v 0  35.264
  DIHEdral  CH3E CH1E CH1E OH1    2.00     3  0.0000
  DIHEdral  CH1E CH1E OAS  CCE    2.00     3  0.0000 !for THR-linked glycans
  DIHEdral  CH1E CH2E OAS  CCE    2.00     3  0.0000 !for SER-linked glycans
+ DIHEdral  CH1E CH1E OAS  CCA    2.00     3  0.0000 !for alpha THR-linked glycans
+ DIHEdral  CH1E CH2E OAS  CCA    2.00     3  0.0000 !for alpha SER-linked glycans
  DIHEdral  CH2E CH2E CH1E OH1    2.00     3  0.0000
  DIHEdral  CH3E CH1E CH2E CH1E   2.00     3  0.0000
  DIHEdral  NH1  CH1E CH2E C      2.00     3  0.0000
@@ -1234,6 +1250,7 @@ eval ($pd_v=$pd_x*   400.0) IMPR  NH_Y  CHA   HHAD  HHAC $pd_v 0  35.264
 ! sidechain CH3 and NH3 groups (added 12-MAR-00)
 
  DIHEdral  HC   NH3  CH2E CH2E   1.00     3  0.0000 !Lys 
+ DIHEdral  HC   NH3  CH2E CH1E   1.00     3  0.0000 ! for LYZ
  DIHEdral  H    NH1  CH2E CH2E   1.00     3  0.0000 !Lys 
  DIHEdral  HA   CH3E CH1E C      1.00     3  0.0000 !Ala 
  DIHEdral  HA   CH3E CH2E CH1E   1.00     3  0.0000 !Ile 
@@ -1289,6 +1306,7 @@ eval ($pd_v=$pd_x*   400.0) IMPR  NH_Y  CHA   HHAD  HHAC $pd_v 0  35.264
 
 ! backbone psi related due to O & CB (not active with usual topology file added 07-JUL-01)
  DIHEdral CH2E   CH1E   CCIS   O      MULT 6   0.375  1 0.0000 0.3  2 0.0000  0.225  3 0.0000  0.15  4 0.0000  0.075  5 0.0000  0.0375  6 0.0000 !aaa-aaa
+ DIHEdral CH1P   CH1E   CCIS   O      MULT 6   0.375  1 0.0000 0.3  2 0.0000  0.225  3 0.0000  0.15  4 0.0000  0.075  5 0.0000  0.0375  6 0.0000 !aaa-aaa ! for HY3
  DIHEdral CH3E   CH1E   CCIS   O      MULT 6   0.375  1 0.0000 0.3  2 0.0000  0.225  3 0.0000  0.15  4 0.0000  0.075  5 0.0000  0.0375  6 0.0000 !ala-aaa
  DIHEdral CH1E   CH1E   CCIS   O      MULT 6   0.375  1 0.0000 0.3  2 0.0000  0.225  3 0.0000  0.15  4 0.0000  0.075  5 0.0000  0.0375  6 0.0000 !(ile,thr,val)-aaa
 
@@ -1299,21 +1317,26 @@ eval ($pd_v=$pd_x*   400.0) IMPR  NH_Y  CHA   HHAD  HHAC $pd_v 0  35.264
  DIHEdral CH3E   CH1E   C      NH1    MULT 6   0.5   1 0.0000 0.4  2 0.0000  0.3   3 0.0000  0.2  4 0.0000  0.1   5 0.0000  0.05   6 0.0000 !ala-aaa
  DIHEdral CH1E   CH1E   C      NH1    MULT 6   0.5   1 0.0000 0.4  2 0.0000  0.3   3 0.0000  0.2  4 0.0000  0.1   5 0.0000  0.05   6 0.0000 !(ile,thr,val)-aaa
  DIHEdral CH2E   CH1E   CCIS   NH1    MULT 6   0.5   1 0.0000 0.4  2 0.0000  0.3   3 0.0000  0.2  4 0.0000  0.1   5 0.0000  0.05   6 0.0000 !aaa-aaa
+ DIHEdral CH1P   CH1E   CCIS   NH1    MULT 6   0.5   1 0.0000 0.4  2 0.0000  0.3   3 0.0000  0.2  4 0.0000  0.1   5 0.0000  0.05   6 0.0000 !aaa-aaa ! for HY3
  DIHEdral CH3E   CH1E   CCIS   NH1    MULT 6   0.5   1 0.0000 0.4  2 0.0000  0.3   3 0.0000  0.2  4 0.0000  0.1   5 0.0000  0.05   6 0.0000 !ala-aaa
  DIHEdral CH1E   CH1E   CCIS   NH1    MULT 6   0.5   1 0.0000 0.4  2 0.0000  0.3   3 0.0000  0.2  4 0.0000  0.1   5 0.0000  0.05   6 0.0000 !(ile,thr,val)-aaa
  DIHEdral CH2E   CH1E   C      NH2    MULT 6   0.5   1 0.0000 0.4  2 0.0000  0.3   3 0.0000  0.2  4 0.0000  0.1   5 0.0000  0.05   6 0.0000 !aaa-aaa
+ DIHEdral CH1P   CH1E   C      NH2    MULT 6   0.5   1 0.0000 0.4  2 0.0000  0.3   3 0.0000  0.2  4 0.0000  0.1   5 0.0000  0.05   6 0.0000 !aaa-aaa ! for HY3
  DIHEdral CH2E   CH2E   C      NH2    MULT 6   0.5   1 0.0000 0.4  2 0.0000  0.3   3 0.0000  0.2  4 0.0000  0.1   5 0.0000  0.05   6 0.0000 !aaa-aaa
  DIHEdral CH3E   CH1E   C      NH2    MULT 6   0.5   1 0.0000 0.4  2 0.0000  0.3   3 0.0000  0.2  4 0.0000  0.1   5 0.0000  0.05   6 0.0000 !ala-aaa
  DIHEdral CH1E   CH1E   C      NH2    MULT 6   0.5   1 0.0000 0.4  2 0.0000  0.3   3 0.0000  0.2  4 0.0000  0.1   5 0.0000  0.05   6 0.0000 !(ile,thr,val)-aaa
  DIHEdral CH2E   CH1E   CCIS   NH2    MULT 6   0.5   1 0.0000 0.4  2 0.0000  0.3   3 0.0000  0.2  4 0.0000  0.1   5 0.0000  0.05   6 0.0000 !aaa-aaa
+ DIHEdral CH1P   CH1E   CCIS   NH2    MULT 6   0.5   1 0.0000 0.4  2 0.0000  0.3   3 0.0000  0.2  4 0.0000  0.1   5 0.0000  0.05   6 0.0000 !aaa-aaa ! for HY3
  DIHEdral CH3E   CH1E   CCIS   NH2    MULT 6   0.5   1 0.0000 0.4  2 0.0000  0.3   3 0.0000  0.2  4 0.0000  0.1   5 0.0000  0.05   6 0.0000 !ala-aaa
  DIHEdral CH1E   CH1E   CCIS   NH2    MULT 6   0.5   1 0.0000 0.4  2 0.0000  0.3   3 0.0000  0.2  4 0.0000  0.1   5 0.0000  0.05   6 0.0000 !(ile,thr,val)-aaa
 
  DIHEdral CH2E   CH1E   C      N      MULT 6   0.5   1 0.0000 0.4  2 0.0000  0.3   3 0.0000  0.2  4 0.0000  0.1   5 0.0000  0.05   6 0.0000 !aaa-pro
+ DIHEdral CH1P   CH1E   C      N      MULT 6   0.5   1 0.0000 0.4  2 0.0000  0.3   3 0.0000  0.2  4 0.0000  0.1   5 0.0000  0.05   6 0.0000 !aaa-pro ! for HY3
  DIHEdral CH3E   CH1E   C      N      MULT 6   0.5   1 0.0000 0.4  2 0.0000  0.3   3 0.0000  0.2  4 0.0000  0.1   5 0.0000  0.05   6 0.0000 !ala-pro
  DIHEdral CH1E   CH1E   C      N      MULT 6   0.5   1 0.0000 0.4  2 0.0000  0.3   3 0.0000  0.2  4 0.0000  0.1   5 0.0000  0.05   6 0.0000 !(ile,thr,val)-pro
 
  DIHEdral CH2E   CH1E   CCIS   N      MULT 6   0.5   1 0.0000 0.4  2 0.0000  0.3   3 0.0000  0.2  4 0.0000  0.1   5 0.0000  0.05   6 0.0000 !aaa-pro
+ DIHEdral CH1P   CH1E   CCIS   N      MULT 6   0.5   1 0.0000 0.4  2 0.0000  0.3   3 0.0000  0.2  4 0.0000  0.1   5 0.0000  0.05   6 0.0000 !aaa-pro ! for HY3
  DIHEdral CH3E   CH1E   CCIS   N      MULT 6   0.5   1 0.0000 0.4  2 0.0000  0.3   3 0.0000  0.2  4 0.0000  0.1   5 0.0000  0.05   6 0.0000 !ala-pro
  DIHEdral CH1E   CH1E   CCIS   N      MULT 6   0.5   1 0.0000 0.4  2 0.0000  0.3   3 0.0000  0.2  4 0.0000  0.1   5 0.0000  0.05   6 0.0000 !(ile,thr,val)-pro
 

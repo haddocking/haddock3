@@ -1,6 +1,19 @@
 # Changelog
 
 - 2026-11-25: Put the automatic ion restraints in their own `ions` NOE class (biharmonic, scale 1) instead of a duplicate `dist` class, and left their energy out of the final AIR energy - Issue #1789
+- 2026-12-01: topoaa links alpha-D sugars to Ser and Thr (A1S/A1T patches) and adds the missing alpha O-glycosylation parameters - Issue #1718
+- 2026-12-01: dnascan scores every base-pair mutation in two CNS steps and compares all of them with the same two-pass wild-type baseline, so the native score in `scan_*.tsv` no longer changes between runs; same-ring-type delta scores change (by up to 4 a.u. in the example) - Issue #1807
+- 2026-12-01: Updated prodigy-prot to 2.5.1 and adapted the prodigyprotein module to its new API - Issue #1826
+- 2026-11-30: Replaced the HLY residue, which had its hydroxyl on CE, by 5-hydroxylysine (LYZ, PDB atom names, OH on CD) - Issue #1817
+- 2026-11-30: Added missing dihedral parameters for HY3 followed by PRO or HYP, fixed a QSR angle on an undefined atom and removed the unusable CHX residue - Issue #1819
+- 2026-11-30: Fixed protein impropers without parameters (SLL, HLY, HY3, CHX, QSR), a CHX improper on the wrong hydrogen and a TYS improper on undefined atoms - Issues #1814, #1815
+- 2026-11-30: Removed the `cns_exec` parameter, which had no effect: the bundled CNS executable is always used, or `CNS_EXEC`
+  when there is none for the architecture; `cns_exec` in older configuration files is ignored with a warning - Issue #1809
+- 2026-11-29: haddock3-analyse no longer fails on unclustered caprieval steps whose models have no energy terms - Issue #1787
+- 2026-11-28: haddock3-restraints passive_from_active and calc_accessibility support all modified residues of the topology; passive_from_active uses the accessibility of the selected chain - Issues #1776, #1796
+- 2026-11-26: Added support for N6-succinyl-lysine (SLL, PDB atom names, charge -1) - Issue #1740
+- 2026-11-28: Fixed the missing C2 chirality improper of sialic acid in the alpha(2,3), (2,6) and (2,8) linkage patches - Issue #1716
+- 2026-11-28: haddock3-analyse skips topology steps and gives an up-to-date kaleido install hint; removed unused hypothesis dev dependency - Issues #1758, #1759, #1760
 - 2026-11-26: Added dedicated peptide links for citrulline (CIR), which has C3 instead of CB, and the missing GLY-CIR peptide link - Issue #1793
 - 2026-11-26: Fixed an undefined atom (H5 instead of H6) in an improper of the citrulline (CIR) topology - Issue #1792
 - 2026-11-20: Fix model paths in self-contained reports of cleaned runs - Issue #1785

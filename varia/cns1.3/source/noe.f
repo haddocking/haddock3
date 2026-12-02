@@ -79,6 +79,9 @@ C====================================================================
       ELSE IF (WD(1:4).EQ.'CEIL') THEN
       CALL NEXTF('CEILing=',NOECEI)
 C====================================================================
+      ELSE IF (WD(1:4).EQ.'SIGM') THEN
+      CALL NEXTF('SIGMamin=',SIGMIN)
+C====================================================================
       ELSE IF (WD(1:4).EQ.'CLAS') THEN
       IF (NOECCN.EQ.1.AND.NOECNM(1).EQ.'NIL'.AND.NOENUM.EQ.0) THEN
       ELSE IF (NOECCN+1.GE.NOECMX) THEN
@@ -2578,9 +2581,9 @@ C
         ICLASS=NOECND(N)
         DEVI=RN-NOEDIS(N)
         IF (DEVI.LT.ZERO) THEN
-          SIGMA=MAX(NOELOW(N),0.01)
+          SIGMA=MAX(NOELOW(N),SIGMIN)
         ELSE
-          SIGMA=MAX(NOEHIG(N),0.01)
+          SIGMA=MAX(NOEHIG(N),SIGMIN)
         END IF
         C=NOEWGH(N)*NOESCA(ICLASS)*NOECNS(ICLASS)/SIGMA
         C=MIN(C,NOECEI)
@@ -3590,6 +3593,7 @@ C I/O
 C begin
       NOETEM=300.0D0
       NOECEI=30.0D0
+      SIGMIN=0.1D0
 C
 C set heap pointers of dynamic data structure
 C to zero

@@ -117,6 +117,9 @@ C
 C NOE ceiling, and temperature (global parameters)
       DOUBLE PRECISION NOECEI, NOETEM
 C
+C SIGMA minimum value for log-normal restraints (global parameter)
+      DOUBLE PRECISION SIGMIN
+C
 C violation statistics
       DOUBLE PRECISION VIOTHR, VIOEXC
       INTEGER HPNVIO, VIOSTR
@@ -153,7 +156,7 @@ C
      &              NOESWI, NOEASY, NOEMSW, NOEMAS, NOEBAR,
      &              VIOTHR, VIOEXC, AMBLEV, AMBCUT,
      &              VREFER, DREFER, CALEXP, CALDIS, NAVEXP, OREXP,
-     &              VCOUNT, DCOUNT, CALFAC
+     &              VCOUNT, DCOUNT, CALFAC, SIGMIN
 C
 C     integer block
 C

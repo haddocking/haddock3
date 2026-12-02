@@ -1,12 +1,9 @@
 # Changelog
 
-- 2026-11-30: Added `logn_sigmin` (default 1.0) in `rigidbody`, `flexref`, `emref` and `mdref`, the minimum sigma used to scale
-  the log-normal restraints (previously fixed at 0.01, set 0.01 for the old behaviour), with the bundled CNS executables updated to
-  the haddocking/cns 2026-11-30 release (`sigmamin` NOE option, haddocking/cns#10) - Issue #1713
+- 2026-11-30: Added log-normal distance restraints as a new restraint class (`logn_fname`) in `rigidbody`, `flexref`, `emref`
+  and `mdref` and `logn_sigmin` (default 0.1), the minimum sigma used to scale them  - Issue #1713
 - 2026-11-26: Added dedicated peptide links for citrulline (CIR), which has C3 instead of CB, and the missing GLY-CIR peptide link - Issue #1793
 - 2026-11-26: Fixed an undefined atom (H5 instead of H6) in an improper of the citrulline (CIR) topology - Issue #1792
-- 2026-11-25: Added log-normal distance restraints as a new restraint class (`logn_fname`) in `rigidbody`, `flexref`,
-  `emref` and `mdref`, with the same default force constants as the ambiguous restraints - Issue #1713
 - 2026-11-20: Fix model paths in self-contained reports of cleaned runs - Issue #1785
 - 2026-11-17: Replaced the NGL viewer of the analysis report by the Mol* viewer (styles, side chains, surfaces), with sortable plain HTML
   tables - Issue #1779

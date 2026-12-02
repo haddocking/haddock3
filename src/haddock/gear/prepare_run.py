@@ -305,6 +305,7 @@ def setup_run(
     """
     # read the user config file from path
     config_files = read_config(workflow_path)
+    ignore_removed_cns_exec(config_files["final_cfg"])
 
     # update default non-mandatory parameters with user params
     params = recursive_dict_update(
@@ -1249,6 +1250,21 @@ def validate_parameters_are_not_incompatible(
                         f"`{params[limiting_param]}` is incompatible with "
                         f"`{incompatible_param}={incompatible_value}`."
                     )
+
+
+def ignore_removed_cns_exec(params: dict) -> None:
+    """Remove `cns_exec` from older configuration files, with a warning.
+
+    The bundled CNS executable is always used (or `CNS_EXEC` when there is
+    none for the architecture), so the parameter no longer exists.
+    """
+    sections = [params, *(v for v in params.values() if isinstance(v, dict))]
+    removed = [section.pop("cns_exec", None) for section in sections]
+    if any(value is not None for value in removed):
+        log.warning(
+            "`cns_exec` is no longer a parameter and is ignored: the CNS "
+            "executable bundled with haddock3 is used."
+        )
 
 
 def validate_parameters_are_not_misspelled(

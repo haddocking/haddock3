@@ -502,6 +502,20 @@ def test_clustered_table_html():
     assert 'data-url="../../1_rigidbody/rigidbody_373.pdb"' in html
 
 
+def test_clt_table_handler_unclustered_without_energies(tmp_path):
+    """Unclustered step whose models have no energy terms (issue #1787)."""
+    # columns and values from capri files of a caprieval step after disvis
+    clt_file = Path(tmp_path, "capri_clt.tsv")
+    clt_file.write_text("cluster_rank\tcluster_id\tscore\n-\t-\t-18.0\n")
+    ss_file = Path(tmp_path, "capri_ss.tsv")
+    ss_file.write_text(
+        "model\tcaprieval_rank\tscore\tirmsd\n"
+        "../1_disvis/disvis_2.pdb\t1\t-19\t11.027\n"
+    )
+    df = clt_table_handler(clt_file, ss_file)
+    assert list(df.columns) == ["caprieval_rank", "model", "score", "irmsd", "id"]
+
+
 def test_unclustered_table_html():
     """Structure table has one row per model, with a View button."""
     df = pd.DataFrame(

@@ -14,6 +14,7 @@ from haddock.gear.prepare_run import (
     copy_molecules_to_topology,
     fuzzy_match,
     get_expandable_parameters,
+    ignore_removed_cns_exec,
     populate_mol_parameters,
     populate_topology_molecule_params,
     update_step_contents_to_step_names,
@@ -473,7 +474,6 @@ def test_validate_parameters_are_not_incompatible():
         {"queue_limit": 100, "concat": 1},
         {"clean": False, "debug": True, "offline": True},
         {"postprocess": True, "preprocess": False, "gen_archive": True},
-        {"cns_exec": "/path/to/cns"},
         {"run_dir": "run1"},
         {"run_dir": Path("run1")},
         {"molecules": ["mol1.pdb", "mol2.pdb"]},
@@ -485,6 +485,14 @@ def test_accepted_general_params_values(general_params):
     Should not return anything
     """
     assert validate_general_params_values(general_params) is None
+
+
+def test_ignore_removed_cns_exec(caplog):
+    """Test `cns_exec` is removed from old configs, globally and per module."""
+    params = {"cns_exec": "/path/to/cns", "flexref.1": {"cns_exec": "/x"}}
+    ignore_removed_cns_exec(params)
+    assert params == {"flexref.1": {}}
+    assert "`cns_exec` is no longer a parameter" in caplog.text
 
 
 @pytest.mark.parametrize(

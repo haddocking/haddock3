@@ -4,6 +4,7 @@ from os import linesep
 
 from haddock.core.typing import FilePath
 
+
 class HaddockError(Exception):
     """Error in HADDOCK3."""
 
@@ -12,8 +13,6 @@ class HaddockError(Exception):
 
 class HaddockTaskExecutionError(HaddockError):
     """Expected error while executing a scheduled HADDOCK task."""
-
-    pass
 
 
 class ConfigurationError(HaddockError):
@@ -45,6 +44,7 @@ class CNSRunningError(HaddockTaskExecutionError):
 
     pass
 
+
 class KnownCNSError(CNSRunningError):
     """Detected CNS output error."""
 
@@ -52,13 +52,13 @@ class KnownCNSError(CNSRunningError):
         self.cns_error = cns_message
         self.hint = hint
         self.filepath = filepath
-    
+
     def __str__(self) -> str:
         """Generate custom string representation of this exception."""
         full_msg = (
             f"A CNS error occured: `{self.cns_error}`.{linesep}"
             f"Here is a hint on how to solve it:{linesep}{self.hint}"
-            )
+        )
         return full_msg
 
 
@@ -72,6 +72,7 @@ class ThirdPartyIntallationError(HaddockModuleError):
     """General error when a third party module is not properly installed."""
 
     pass
+
 
 class SetupError(HaddockError):
     """Set up error."""

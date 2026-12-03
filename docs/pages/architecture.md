@@ -358,6 +358,11 @@ for anyone reworking the engine, caching, or determinism:
   | `mpi` | `MPIScheduler` | [libs/libmpi.py](https://github.com/haddocking/haddock3/blob/main/src/haddock/libs/libmpi.py) |
   | `grid` | `GRIDScheduler` (DIRAC; falls back to `local` if unreachable) | [libs/libgrid.py](https://github.com/haddocking/haddock3/blob/main/src/haddock/libs/libgrid.py) |
 
+- **Local worker failures.** A reported `CNSRunningError` counts as a failed
+  task and remains subject to the module's tolerance limit. An unexpected
+  exception or a worker exit before reporting results stops the step. The
+  scheduler reports the worker's traceback or exit code and reaps the workers.
+
 - **Granularity.** Sampling/refinement modules generate one CNS subprocess
   (`CNSJob`) per output model, and the engine fans these jobs across cores/nodes.
   This per-model job is the natural unit for any future caching scheme.

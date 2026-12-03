@@ -1,7 +1,10 @@
 """Module in charge of parallelizing the execution of tasks."""
 
 import math
-from multiprocessing import Process, Queue
+from contextlib import ExitStack
+from multiprocessing import Pipe, Process
+from multiprocessing.connection import Connection, wait
+from traceback import format_exc
 
 from haddock import log
 from haddock.core.exceptions import HaddockTaskExecutionError
@@ -80,31 +83,32 @@ class GenericTask:
 class Worker(Process):
     """Work on tasks."""
 
-    def __init__(self, tasks: Sequence[SupportsRunT], results: Queue) -> None:
-        super(Worker, self).__init__()
+    def __init__(self, tasks: Sequence[SupportsRunT], results: Connection) -> None:
+        super().__init__()
         self.tasks = tasks
-        self.result_queue = results
+        self.result_pipe = results
         log.debug(f"Worker ready with {len(self.tasks)} tasks")
 
     def run(self) -> None:
-        """Execute tasks."""
+        """Send the task results or a formatted traceback to the scheduler."""
+        with self.result_pipe:
+            try:
+                self.result_pipe.send(self._run_tasks())
+            except BaseException:  # noqa: BLE001
+                # The exception itself may contain objects that cannot be pickled.
+                self.result_pipe.send(format_exc())
+
+    def _run_tasks(self) -> list:
         results = []
         for task in self.tasks:
-            r = None
             try:
-                r = task.run()
+                result = task.run()
             except HaddockTaskExecutionError as e:
                 log.warning(f"Exception in task execution: {e}")
+                result = None
+            results.append(result)
 
-            results.append(r)
-
-        # Put results into the queue
-        self.result_queue.put(results)
-
-        # Signal completion by putting a unique identifier into the queue
-        self.result_queue.put(f"{self.name}_done")
-
-        # log.debug(f"{self.name} executed")
+        return results
 
 
 class Scheduler:
@@ -132,7 +136,6 @@ class Scheduler:
         self.max_cpus = max_cpus
         self.num_tasks = len(tasks)
         self.num_processes = ncores  # first parses num_cores
-        self.queue: Queue = Queue()
         self.results: list = []
 
         # Sort the tasks by input_file name and its length, so we know that 2 comes before 10
@@ -150,8 +153,8 @@ class Scheduler:
         else:
             sorted_task_list = tasks
 
-        job_list = split_tasks(sorted_task_list, self.num_processes)
-        self.worker_list = [Worker(jobs, self.queue) for jobs in job_list]
+        self._job_list = list(split_tasks(sorted_task_list, self.num_processes))
+        self.worker_list: list[Worker] = []
 
         log.info(f"Using {self.num_processes} cores")
         log.debug(f"{self.num_tasks} tasks ready.")
@@ -171,43 +174,77 @@ class Scheduler:
         log.debug(f"Scheduler configured for {self._ncores} cpu cores.")
 
     def run(self) -> None:
-        """Run tasks in parallel."""
+        """Run tasks in parallel and raise if a worker fails unexpectedly."""
+        self.worker_list = []
+        self.results = []
 
         try:
-            for w in self.worker_list:
-                w.start()
+            with ExitStack() as stack:
+                workers = {}
+                for jobs in self._job_list:
+                    reader, writer = Pipe(duplex=False)
+                    stack.enter_context(reader)
+                    with writer:
+                        worker = Worker(jobs, writer)
+                        self.worker_list.append(worker)
+                        worker.start()
+                    workers[reader] = worker
 
-            # Collect results until all workers have signaled completion
-            all_results = []
-            num_workers = len(self.worker_list)
-            completed_workers = 0
+                results = self._collect_results(workers)
 
-            while completed_workers < num_workers:
-                result = self.queue.get()
-                if isinstance(result, str) and result.endswith("_done"):
-                    completed_workers += 1
-                else:
-                    all_results.append(result)
-
-            for w in self.worker_list:
-                w.join()
-
-            self.results = [item for sublist in all_results for item in sublist]
-
-            log.info(f"{self.num_tasks} tasks finished")
-
-        except KeyboardInterrupt as err:
-            # Q: why have a keyboard interrupt here?
-            # A: To have a controlled break if the user Ctrl+c during CNS run
+            for worker in self.worker_list:
+                worker.join()
+                if worker.exitcode != 0:
+                    raise RuntimeError(
+                        f"{worker.name} exited with code {worker.exitcode}"
+                    )
+        except BaseException:
             self.terminate()
-            # this raises sends the error to libs.libworkflow.Step
-            # if Scheduler is used independently the error will propagate to
-            # whichever has to catch it
-            raise err
+            raise
+
+        self.results = results
+        log.info(f"{self.num_tasks} tasks finished")
+
+    def _collect_results(self, workers: dict[Connection, Worker]) -> list:
+        results = []
+        # A worker can exit before it is able to send a result or traceback.
+        sentinels = {worker.sentinel: reader for reader, worker in workers.items()}
+        while workers:
+            for ready in wait([*workers, *sentinels]):
+                reader = sentinels.get(ready, ready)
+                worker = workers.pop(reader, None)
+                if worker is None:
+                    continue  # Both the pipe and the worker's exit can be ready.
+                del sentinels[worker.sentinel]
+                results.extend(self._receive_results(reader, worker))
+        return results
+
+    @staticmethod
+    def _receive_results(reader: Connection, worker: Worker) -> list:
+        try:
+            if not reader.poll():
+                raise EOFError
+            result = reader.recv()
+        except (EOFError, OSError) as exc:
+            worker.join()
+            raise RuntimeError(
+                f"{worker.name} exited with code {worker.exitcode} before sending results"
+            ) from exc
+
+        if isinstance(result, list):
+            return result
+        raise RuntimeError(f"{worker.name} failed:\n{result}")
 
     def terminate(self) -> None:
         """Terminate tasks in a controlled way."""
-        for worker in self.worker_list:
-            worker.terminate()
+        started = [worker for worker in self.worker_list if worker.pid is not None]
+        for worker in started:
+            if worker.is_alive():
+                worker.terminate()
+        for worker in started:
+            worker.join(timeout=1)
+            if worker.is_alive():
+                worker.kill()
+                worker.join()
 
         log.info("The workers terminated in a controlled way")

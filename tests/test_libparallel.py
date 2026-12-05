@@ -1,9 +1,12 @@
 import uuid
-from multiprocessing import Queue
+from multiprocessing import Pipe, get_context
+from os import _exit
 from pathlib import Path
+from time import sleep
 
 import pytest
 
+from haddock.core.exceptions import CNSRunningError
 from haddock.libs.libparallel import (
     GenericTask,
     Scheduler,
@@ -50,13 +53,23 @@ class TaskWithException:
         pass
 
     def run(self):
-        raise ValueError("Test error")
+        raise CNSRunningError("Test error")
 
 
-@pytest.fixture
-def worker():
-    """Return a worker with 3 tasks."""
-    yield Worker(tasks=[Task(1), Task(2), Task(3)], results=Queue())
+class TaskWithUnexpectedException:
+    def run(self):
+        raise ValueError("Unexpected test error")
+
+
+def check_scheduler_failure(task, expected_message):
+    scheduler = Scheduler([task, GenericTask(sleep, 5)], ncores=2, max_cpus=2)
+
+    with pytest.raises(RuntimeError, match=expected_message):
+        scheduler.run()
+
+    assert scheduler.results == []
+    assert all(not worker.is_alive() for worker in scheduler.worker_list)
+    assert scheduler.worker_list[1].exitcode != 0
 
 
 @pytest.fixture
@@ -137,9 +150,12 @@ def test_get_index_list():
     assert result == [0, 3, 6, 8, 10]
 
 
-def test_worker_run(worker):
-
-    _ = worker.run()
+def test_worker_run():
+    reader, writer = Pipe(duplex=False)
+    with reader, writer:
+        worker = Worker(tasks=[Task(1), Task(2), Task(3)], results=writer)
+        worker.run()
+        assert reader.recv() == [2, 3, 4]
 
     assert worker.tasks[0].output == 2
     assert worker.tasks[1].output == 3
@@ -171,6 +187,33 @@ def test_scheduler_with_exception(scheduler_with_exception):
     assert scheduler_with_exception.results[0] == 2
     assert scheduler_with_exception.results[1] is None
     assert scheduler_with_exception.results[2] == 4
+
+
+@pytest.mark.parametrize(
+    ("task", "expected_message"),
+    [
+        (
+            TaskWithUnexpectedException(),
+            r"(?s)Traceback.*ValueError: Unexpected test error",
+        ),
+        (GenericTask(_exit, 0), "exited with code 0 before sending results"),
+        (GenericTask(_exit, 7), "exited with code 7 before sending results"),
+    ],
+)
+def test_scheduler_fails_fast(task, expected_message):
+    # Bound the regression test even if the scheduler blocks indefinitely.
+    process = get_context("spawn").Process(
+        target=check_scheduler_failure, args=(task, expected_message)
+    )
+    process.start()
+    try:
+        process.join(timeout=15)
+        assert process.exitcode == 0
+    finally:
+        if process.is_alive():
+            process.kill()
+            process.join()
+        process.close()
 
 
 def test_generic_task_init():

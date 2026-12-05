@@ -11,9 +11,8 @@ import gzip
 import os
 import sys
 import uuid
+from collections.abc import Callable, Sequence
 from pathlib import Path
-from typing import Callable, Sequence
-
 
 CNS_PDB_VOLATILE_PREFIXES = (
     b"REMARK FILENAME=",
@@ -151,8 +150,7 @@ def is_normalized_cns_artifact(
 ) -> bool:
     """Return whether a CNS output artifact is free of run-volatile content."""
     name = logical_name if logical_name is not None else Path(path).name
-    if name.endswith(".gz"):
-        name = name[:-3]
+    name = name.removesuffix(".gz")
     suffix = Path(name).suffix.lower()
     if suffix == ".pdb":
         return is_normalized_cns_pdb(path)

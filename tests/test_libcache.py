@@ -1,7 +1,7 @@
 """Tests for native-cache debug tooling."""
 
-import os
 import json
+import os
 import sqlite3
 import subprocess
 from pathlib import Path

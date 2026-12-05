@@ -50,12 +50,12 @@ dependencies = [
   'psutil>=7.2.2',
   'gdock>=0.5.0',
   # Content-addressed CNS job identity and result reuse.
-  'seamless-core==0.1.4',
-  'seamless-config==0.3.2',
-  'seamless-remote==0.4.0',
-  'seamless-transformer==0.6.1',
-  'hashserver==1.1.0',
-  'seamless-database==2.1.0',
+  'seamless-core>=0.3.1',
+  'seamless-config>=0.3.3',
+  'seamless-remote>=0.6.1',
+  'seamless-transformer[compiled]>=0.8.3',
+  'hashserver>=1.1.1',
+  'seamless-database>=2.3.0',
 ]
 
 [project.optional-dependencies]

@@ -2,6 +2,8 @@
 
 import gzip
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -322,7 +324,7 @@ def test_transformation_pins_run_script_and_shared_normalizer(tmp_path):
     _, transformation = transformation_for_mapping(mapping)
 
     assert transformation["code"][2] == (
-        "f4400f9541e1506cdf2e077f37b6c241f6c82f936dcc9f94b7025e9d9b2f576a"
+        "63fade6f7032045f8fed63cf50cca56f9bbee4a6ed27b49859b3d880225864a3"
     )
     assert transformation["run-cns.sh"][2] == mapping.checksums["run-cns.sh"]
     assert (
@@ -340,13 +342,62 @@ def test_pdb_psf_transformation_has_frozen_capture_code_pin(tmp_path):
     _, transformation = transformation_for_mapping(mapping)
 
     assert transformation["code"][2] == (
-        "1427f07ff1afcb850199a9e96d85df94eb87f80b9c03099f27957b9d7d287725"
+        "aa5fa7d484e056425c6867f8726ff39128d30e5d1297e6ee1b93cc7520a4f6fc"
     )
-    assert transformation["__output__"][1] == "deepfolder"
+    assert transformation["__output__"][1] == "folder"
     assert (
         "python3 normalize-cns-output.py canonical-output.pdb canonical-output.psf"
     ) in canonical_wrapper(mapping)
     assert "META__FILE__canonical-cns" in transformation_dunder_for_mapping(mapping)
+
+
+@pytest.mark.parametrize("shape", ("pdb", "pdb+psf"))
+def test_synthesized_cli_and_direct_transformation_share_checksum(
+    shape, tmp_path, monkeypatch
+):
+    """Replay must store its result under the key used by native CACHE records."""
+    monkeypatch.delenv("SEAMLESS_CACHE", raising=False)
+    if shape == "pdb+psf":
+        mapping = _pdb_psf_mapping(tmp_path)
+    else:
+        mapping, _ = _mapping(tmp_path, "run", "1_rigidbody", "install")
+    expected_checksum, _ = transformation_for_mapping(mapping)
+    staged = synthesize_seamless_run(mapping, tmp_path / "stage")
+    # Dry construction needs no persistent services or shared cache settings.
+    (staged.stage_dir / "seamless.yaml").write_text(
+        "- execution: process\n- persistent: false\n", encoding="utf-8"
+    )
+    job_dir = tmp_path / "dry-job"
+    # Invoke the installed CLI entry point with this interpreter, even when
+    # another seamless-run happens to precede it on PATH.
+    cli = (
+        "from importlib.metadata import distribution; "
+        "entry = next(ep for ep in distribution('seamless-transformer').entry_points "
+        "if ep.name == 'seamless-run'); "
+        "raise SystemExit(entry.load()())"
+    )
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            cli,
+            *staged.command[1:-1],
+            "--dry",
+            "--write-job",
+            str(job_dir),
+            staged.command[-1],
+        ],
+        cwd=staged.stage_dir,
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert result.returncode == 0, result.stderr
+    assert (
+        compression_transparent_checksum(job_dir / "transformation.json")
+        == expected_checksum
+    )
 
 
 def test_synthesized_workspace_hardlinks_every_staged_input(tmp_path):

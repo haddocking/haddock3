@@ -64,8 +64,8 @@ ALL_CNS_SHAPES = (
 )
 
 SEAMLESS_CODE_PINS = {
-    "pdb": "f4400f9541e1506cdf2e077f37b6c241f6c82f936dcc9f94b7025e9d9b2f576a",
-    "pdb+psf": "1427f07ff1afcb850199a9e96d85df94eb87f80b9c03099f27957b9d7d287725",
+    "pdb": "63fade6f7032045f8fed63cf50cca56f9bbee4a6ed27b49859b3d880225864a3",
+    "pdb+psf": "aa5fa7d484e056425c6867f8726ff39128d30e5d1297e6ee1b93cc7520a4f6fc",
 }
 
 

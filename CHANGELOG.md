@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-05: Rebased stage-4 CNS reproducibility tools onto stage 3 and aligned Seamless dependencies with the current Seamless suite and aligned direct and CLI transformation identities with transformer 0.8.3 and refreshed its frozen wrapper checksums.
 - 2026-11-17: Rebased CNS result caching onto the November release; keep scheduler annotations importable on Python 3.10–3.13 and leave stage-4-only Seamless dependencies out of stage 3.
 - 2026-09-02: Added an opt-in content-addressed cache for CNS jobs (`--cache`). A job is identified by its canonical CNS input and the content of everything that input reads, so a result computed in one run can be reused by any run that asks the same question - in a different directory, with different filenames, or on a different machine. Which CNS executable evaluates the script is deliberately not part of that identity.
 - 2026-11-17: Rebased reproducible CNS jobs onto the November release; retain replica seeding in CG-to-AA with job-derived seeds and refresh canonical recipe checksums.

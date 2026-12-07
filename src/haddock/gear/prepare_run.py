@@ -426,6 +426,8 @@ def setup_run(
             general_params[RUNDIR],
         )
 
+    check_disvis_molecules(modules_params, max_mols)
+
     validate_modules_params(modules_params, max_mols)
 
     # create datadir
@@ -589,6 +591,21 @@ def validate_modules_names(params: Iterable[str]) -> None:
                 "DOCUMENTATION-LINK"
             )
             raise ConfigurationError(_msg)
+
+
+def check_disvis_molecules(modules_params: ParamMap, num_molecules: int) -> None:
+    """Stop at setup if disvis is given other than two molecules.
+
+    disvis docks exactly two molecules. Without this check the run would
+    fail only once the disvis step is reached, after topology generation.
+    """
+    if num_molecules == 2:
+        return
+    for module_name in modules_params:
+        if get_module_name(module_name) == "disvis":
+            raise ConfigurationError(
+                f"[disvis] docks exactly 2 molecules, {num_molecules} were given."
+            )
 
 
 @with_config_error

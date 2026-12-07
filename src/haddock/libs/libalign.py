@@ -108,6 +108,7 @@ RES_3L1L = dict(
         ("DT", "T"),
         # 9/8/2023: adding non-standard amino-acids (src/haddock/cns/toppar/protein-allhdg5-4.top) # noqa: E501
         ("ALY", "K"),
+        ("SLL", "K"),
         ("ASH", "D"),
         ("CFE", "C"),
         ("CSP", "C"),
@@ -116,9 +117,9 @@ RES_3L1L = dict(
         ("CYM", "C"),
         ("DDZ", "A"),
         ("GLH", "E"),
-        ("HLY", "P"),
         ("HY3", "P"),
         ("HYP", "P"),
+        ("LYZ", "K"),
         ("M3L", "K"),
         ("MLY", "K"),
         ("MLZ", "K"),

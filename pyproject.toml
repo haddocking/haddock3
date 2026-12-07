@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "haddock3"
-version = "2026.11.0"
+version = "2026.12.0"
 description = "HADDOCK3"
 readme = "README.md"
 authors = [{ name = "BonvinLab", email = "bonvinlab.support@uu.nl" }]
@@ -43,9 +43,9 @@ dependencies = [
   'scipy>=1.10.0',
   'toml>=0.10.2',
   'pandas==2.*',
-  'prodigy-prot==2.3.0',
+  'prodigy-prot==2.5.1',
   'prodigy-lig==1.1.4',
-  'plotly==7.0.0',
+  'plotly==7.2.0',
   'freesasa>=2.2.1',
   'psutil>=7.2.2',
   'gdock>=0.5.0',
@@ -54,12 +54,11 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
   "coverage==7.16.2",
-  "pytest==9.1.1",
+  "pytest==9.2.0",
   "pytest-cov==7.1.0",
-  "hypothesis==6.168.5",
-  "pytest-mock==3.16.0",
+  "pytest-mock==3.17.0",
   "fastapi==0.162.0",
-  "httpx==0.28.1",
+  "httpx==0.29.0",
   "kaleido==1.4.0",
   "pytest-random-order==1.2.0",
   "ruff>=0.14",

@@ -1,6 +1,7 @@
 import copy
 import gzip
 import math
+import re
 import shutil
 import tempfile
 from pathlib import Path
@@ -11,6 +12,7 @@ from haddock.modules.topology.topoaa import DEFAULT_CONFIG as DEFAULT_TOPOAA_CON
 from haddock.modules.topology.topoaa import HaddockModule as TopoaaModule
 
 from . import CNS_EXEC, EXAMPLE_DIR, GOLDEN_DATA, has_grid
+from tests import golden_data as testgolden_data
 
 
 def improper_angle(coords, a1, a2, a3, a4) -> float:
@@ -506,6 +508,35 @@ def test_topoaa_SERglycosylation(topoaa_module):
     assert "detected" in file_content
 
 
+@pytest.mark.parametrize(
+    "pdb,patch,resname,og",
+    [
+        ("a2g-thr-glycosylation.pdb", "A1T", "THR", "OG1"),  # Tn antigen
+        ("a2g-ser-glycosylation.pdb", "A1S", "SER", "OG"),
+    ],
+)
+def test_topoaa_alpha_O_glycosylation(topoaa_module, pdb, patch, resname, og):
+    """Topoaa links alpha-GalNAc to Thr/Ser with the alpha patch (#1718)."""
+    topoaa_module.params["molecules"] = [Path(GOLDEN_DATA, pdb)]
+    topoaa_module.params["cns_exec"] = CNS_EXEC
+    topoaa_module.params["debug"] = True
+
+    topoaa_module.run()
+
+    stem = pdb.removesuffix(".pdb")
+    expected_pdb = Path(topoaa_module.path, f"{stem}_haddock.pdb")
+    with gzip.open(
+        Path(topoaa_module.path, f"{stem}.out.gz"), mode="rt", errors="replace"
+    ) as f:
+        assert f"{patch} link added" in f.read(), f"{patch} was not applied"
+    assert f"{resname}-glycosylation detected" in expected_pdb.read_text()
+
+    a2g = residue_coords(expected_pdb, "A2G", 1)
+    assert "O1" not in a2g, "A2G O1 should have been deleted by the patch"
+    a2g[og] = residue_coords(expected_pdb, resname, 7)[og]
+    assert_stereo(a2g, [(("H1", "O5", og, "C2"), 67.6)], "A2G alpha anomer")
+
+
 def test_topoaa_GalNAcOMe(topoaa_module):
     """Test the topoaa module with 1-O-methyl-2-N-Acetyl-beta-D-glucopyranose."""
     topoaa_module.params["molecules"] = [
@@ -661,6 +692,7 @@ SIA_STEREO = [
     (("C1", "O1A", "O1B", "C2"), 0.0),
     (("N5", "C10", "C5", "HN5"), 0.0),
     (("C10", "C11", "N5", "O10"), 0.0),
+    (("C5", "N5", "C10", "C11"), 180.0),  # trans N-acetyl amide
 ]
 
 
@@ -672,6 +704,10 @@ def assert_stereo(coords, checks, label):
         if target == 0.0:
             assert abs(value) < 12.0, (
                 f"{label} {' '.join(atoms)} should be planar, is {value:.1f} deg"
+            )
+        elif target == 180.0:
+            assert abs(value) > 168.0, (
+                f"{label} {' '.join(atoms)} should be trans, is {value:.1f} deg"
             )
         else:
             assert value * target < 0 and 40.0 < abs(value) < 95.0, (
@@ -744,6 +780,15 @@ def test_topoaa_sialyl_GalNAc(topoaa_module, pdb, patch, acceptor_oh):
     with gzip.open(expected_gz, mode="rt", encoding="utf-8", errors="replace") as f:
         log = f.read()
     assert f"{patch} link added" in log, f"{patch} was not applied"
+
+    # the SIA C2 chirality improper keeps the glycosidic O in place of O2 (#1716)
+    mtf = expected_psf.read_text()
+    ids = {
+        (r, n): i
+        for i, r, n in re.findall(r"^(\d+) 'A' '(\d)' '\w+' '(\w+)'", mtf, re.M)
+    }
+    keys = [("2", "C1"), ("1", acceptor_oh[1:]), ("2", "C3"), ("2", "O6")]
+    assert f"\n{' '.join(ids[k] for k in keys)}\n" in mtf, "SIA C2 improper missing"
 
     sia = residue_coords(expected_pdb, "SIA", 2)
     a2g = residue_coords(expected_pdb, "A2G", 1)
@@ -1029,3 +1074,20 @@ def test_topoaa_with_ensemble_ligand_files(topoaa_module):
 
     for f in expected_files:
         assert Path(topoaa_module.path, f).exists()
+
+
+def test_topoaa_succinyl_lysine(topoaa_module):
+    """Test the topoaa module on a peptide with N6-succinyl-lysine (SLL)."""
+    topoaa_module.params["molecules"] = [
+        Path(testgolden_data, "3RIY_SLL_peptide.pdb"),
+    ]
+    topoaa_module.params["cns_exec"] = CNS_EXEC
+
+    topoaa_module.run()
+
+    expected_pdb = Path(topoaa_module.path, "3RIY_SLL_peptide_haddock.pdb")
+    assert expected_pdb.exists(), f"{expected_pdb} does not exist"
+    sll_atoms = [
+        line[12:16].strip() for line in open(expected_pdb) if line[17:20] == "SLL"
+    ]
+    assert {"CX", "OX", "CK", "CL", "CP", "OP1", "OP2"} <= set(sll_atoms)

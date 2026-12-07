@@ -504,6 +504,7 @@ noe
     scale logn $Data.logn_scale
     scale symm 0.0
     scale cont 0.0
+    scale ions 0.0
 end
 energy end
 evaluate ($eair= $noe)

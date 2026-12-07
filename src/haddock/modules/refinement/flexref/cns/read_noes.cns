@@ -67,7 +67,7 @@ end
 if ($logn_fname # "") then
     fileexist $logn_fname end
     if ($result eq true) then
-        noe 
+        noe
         class logn @@$logn_fname end
     end if
 end if

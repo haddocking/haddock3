@@ -81,7 +81,7 @@ Copy the CNS files distributed with HADDOCK3 to the CNS directory:
 
 ## 4. Compiling CNS
 
-Before installing CNS, you need to check wether your operating system is supported by CNS.
+Before installing CNS, you need to check whether your operating system is supported by CNS.
 
 The list of supported architectures can be seen with the following command:
 

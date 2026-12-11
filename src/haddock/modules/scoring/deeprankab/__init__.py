@@ -20,8 +20,7 @@ from pathlib import Path
 from haddock.core.typing import FilePath, Any
 from haddock.core.defaults import MODULE_DEFAULT_YAML
 
-from haddock.libs.libontology import PDBFile
-from haddock.libs.libutil import parse_ncores
+from haddock.libs.libdeeprank import run_deeprank_scoring
 from haddock.modules.scoring import ScoringModule
 
 from haddock.modules.scoring.deeprankab.deeprankab import (
@@ -55,40 +54,14 @@ class HaddockModule(ScoringModule):
 
     def _run(self) -> None:
         """Execute module."""
-        # individualize=True: DeepRank-Ab scores each model separately
-        #  retrieve_models must return flat PDBFile
-        models_to_use = self.previous_io.retrieve_models(individualize=True)
-        model_paths = [Path(m.path, m.file_name) for m in models_to_use]
-
-        # NOTE: DeepRank-Ab has its own parallelization mechanism, so here we
-        #  DO NOT use haddock's engine; `parse_ncores` is needed explicitly
-        ncores = parse_ncores(self.params["ncores"])
-
-        # An empty chain ID lets DeepRank-Ab detect the chain
-        deeprankab_wrapper = DeeprankAbWrapper(
-            models=model_paths,
-            ncores=ncores,
+        # `run()` of the wrapper writes only the predictions csv in the step
+        # folder, and returns the predicted DockQ per model. An empty chain
+        # ID lets DeepRank-Ab detect the chain.
+        run_deeprank_scoring(
+            self,
+            DeeprankAbWrapper,
+            "deeprankab.tsv",
             heavy_chain_id=self.params["heavy_chain_id"] or None,
             light_chain_id=self.params["light_chain_id"] or None,
             antigen_chain_id=self.params["antigen_chain_id"] or None,
         )
-
-        # `run()` writes only the predictions csv in the step folder, and
-        # returns the predicted DockQ per model
-        result_dic: dict[str, float] = deeprankab_wrapper.run()
-
-        # DeepRank-Ab predicts DockQ (0 to 1, higher is better), but the rest
-        # of the pipeline expects lower scores to be better, so the sign is
-        # flipped to match that convention.
-        for model, model_path in zip(models_to_use, model_paths):
-            model.score = -result_dic[str(model_path)]
-
-        # Pass the models ahead
-        self.output_models: list[PDBFile] = models_to_use
-
-        # Generate a tsv file containing the computed scores
-        output_fname = "deeprankab.tsv"
-        self.log(f"Saving output to {output_fname}")
-        self.output(output_fname)
-
-        self.export_io_models()

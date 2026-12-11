@@ -6,6 +6,7 @@ import tempfile
 from importlib.util import find_spec
 from pathlib import Path
 
+from haddock.libs.libdeeprank import scores_per_model
 from haddock.libs.libutil import get_arch
 
 
@@ -83,11 +84,4 @@ class DeeprankAbWrapper:
                 for row in csv.DictReader(f)
             }
 
-        scores = {}
-        for model in self.models:
-            pdb_id = Path(model).stem
-            if pdb_id not in dockq_by_pdb_id:
-                raise ValueError(f"Model {model} not found in {predictions}.")
-            dockq = dockq_by_pdb_id[pdb_id]
-            scores[str(model)] = 0.0 if dockq == "NA" else float(dockq)
-        return scores
+        return scores_per_model(self.models, dockq_by_pdb_id, predictions)

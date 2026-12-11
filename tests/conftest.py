@@ -28,6 +28,7 @@ try:
         deeprankab_is_available,
     )
 
+    # checks the platform and finds the package without importing it
     DEEPRANKAB_ENABLED = deeprankab_is_available()
 except (ImportError, RuntimeError):
     DEEPRANKAB_ENABLED = False

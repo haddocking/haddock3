@@ -19,9 +19,7 @@ light_chain_id:
   title: Light chain ID
   short: Chain ID of the antibody light chain, detected when empty.
   long: Chain ID of the antibody light chain. When empty, the chains are
-    detected with ANARCI on the first model and used for all models. When the
-    heavy and light domains of the antibody are in one chain (as in HADDOCK
-    models), give that chain as both heavy_chain_id and light_chain_id.
+    detected (see heavy_chain_id).
   group: "scoring"
   explevel: easy
 antigen_chain_id:

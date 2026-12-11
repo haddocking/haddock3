@@ -1,29 +1,26 @@
 """Wrapper around DeepRank-Ab for use as a HADDOCK3 scoring backend."""
 
 import csv
-import platform
 import shutil
+import tempfile
+from importlib.util import find_spec
 from pathlib import Path
+
+from haddock.libs.libutil import get_arch
 
 
 def deeprankab_is_available() -> bool:
     """Check whether DeepRank-Ab's requirements are met."""
-    try:
-        import deeprank_ab  # type: ignore  # noqa: F401
-    except ImportError as err:
+    # DeepRank-Ab ships hmmscan and voronota as x86-64 Linux binaries
+    if get_arch() != "x86_64-linux":
+        raise RuntimeError(
+            f"The `deeprankab` module runs only on x86-64 Linux, not on {get_arch()}."
+        )
+
+    if find_spec("deeprank_ab") is None:
         raise ImportError(
             "The `deeprankab` module requires the `deeprank_ab` package, "
             "which is not installed in your current environment."
-        ) from err
-
-    # DeepRank-Ab ships hmmscan and voronota as x86-64 Linux binaries
-    if platform.system() != "Linux" or platform.machine() not in (
-        "x86_64",
-        "AMD64",
-    ):
-        raise RuntimeError(
-            "The `deeprankab` module runs only on x86-64 Linux, not on "
-            f"{platform.system()} {platform.machine()}."
         )
 
     return True
@@ -32,7 +29,6 @@ def deeprankab_is_available() -> bool:
 class DeeprankAbWrapper:
     """Run DeepRank-Ab on a set of models and collect predicted scores."""
 
-    WORKSPACE = "deeprankab_workspace"
     PREDICTIONS_CSV = "deeprankab_predictions.csv"
 
     def __init__(
@@ -53,24 +49,23 @@ class DeeprankAbWrapper:
         """Score all models and return the predicted DockQ per model.
 
         DeepRank-Ab writes its run (copies of the models, embeddings, graphs)
-        in a workspace in the current directory. Only the predictions csv is
-        kept, from where the scores are read; the workspace is removed.
+        in a temporary workspace in the current directory. Only the
+        predictions csv is kept, from where the scores are read.
         """
         # This import needs to be exactly here
         from deeprank_ab.main import run_predictions
 
-        workspace = Path.cwd() / self.WORKSPACE
-        csv_out = run_predictions(
-            self.models,
-            heavy_chain_id=self.heavy_chain_id,
-            light_chain_id=self.light_chain_id,
-            antigen_chain_id=self.antigen_chain_id,
-            num_cores=self.ncores,
-            output_dir=workspace,
-        )
         predictions = Path.cwd() / self.PREDICTIONS_CSV
-        shutil.copy(csv_out, predictions)
-        shutil.rmtree(workspace)
+        with tempfile.TemporaryDirectory(dir=Path.cwd()) as workspace:
+            csv_out = run_predictions(
+                self.models,
+                heavy_chain_id=self.heavy_chain_id,
+                light_chain_id=self.light_chain_id,
+                antigen_chain_id=self.antigen_chain_id,
+                num_cores=self.ncores,
+                output_dir=workspace,
+            )
+            shutil.move(csv_out, predictions)
 
         return self._retrieve_scores(predictions)
 

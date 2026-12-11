@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-11: Added deeprankab scoring module, ranking antibody-antigen models by DockQ predicted by DeepRank-Ab 1.3.1 (x86-64 Linux only) - Issue #1839
 - 2026-12-06: Added a "Sticks" option to the Quick Styles of the Mol* viewer in the analysis report - Issue #1833
 - 2026-12-02: Fixed beta-o-glycosylation angles - Issue #1830
 - 2026-11-25: Put the automatic ion restraints in their own `ions` NOE class (biharmonic, scale 1) instead of a duplicate `dist` class, and left their energy out of the final AIR energy - Issue #1789

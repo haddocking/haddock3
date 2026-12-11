@@ -33,7 +33,7 @@ show min (x) (all)
 evaluate ($mincoor = $result)
 show min (y) (all)
 if ($result lt $mincoor) then
-    evaluate ($maxcoor = $result)
+    evaluate ($mincoor = $result)
 end if
 show min (z) (all)
 if ($result lt $mincoor) then
@@ -86,7 +86,7 @@ if ($failure eq true) then
         evaluate ($mincoor = $result)
         show min (y) (all)
         if ($result lt $mincoor) then
-            evaluate ($maxcoor = $result)
+            evaluate ($mincoor = $result)
         end if
         show min (z) (all)
         if ($result lt $mincoor) then

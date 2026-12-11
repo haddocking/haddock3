@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-11: Fixed check_coordinates.cns so a large-negative Y coordinate is detected as a blow-up (it was assigned to `$maxcoor` instead of `$mincoor` in the min-Y branch), in all 8 module copies - Issue #1842
 - 2026-12-06: Added a "Sticks" option to the Quick Styles of the Mol* viewer in the analysis report - Issue #1833
 - 2026-12-02: Fixed beta-o-glycosylation angles - Issue #1830
 - 2026-11-25: Put the automatic ion restraints in their own `ions` NOE class (biharmonic, scale 1) instead of a duplicate `dist` class, and left their energy out of the final AIR energy - Issue #1789

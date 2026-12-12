@@ -54,7 +54,7 @@ async function createViewer(base) {
     script.onerror = () => reject(new Error(`cannot load ${script.src}`));
     document.head.appendChild(script);
   });
-  return molstar.Viewer.create('viewer', {
+  const molViewer = await molstar.Viewer.create('viewer', {
     layoutIsExpanded: false,
     layoutShowControls: true,
     layoutShowLog: false,
@@ -63,6 +63,61 @@ async function createViewer(base) {
     layoutShowRemoteState: false,
     viewportShowExpand: true,
   });
+  addSideChainsButton(molViewer.plugin);
+  return molViewer;
+}
+
+// Cartoon with the side chains as sticks; the CA atoms are kept to
+// attach the sticks to the cartoon and the hydrogens are left out.
+async function showSideChains(plugin) {
+  const manager = plugin.managers.structure.component;
+  const { structures } = plugin.managers.structure.hierarchy.selection;
+  await manager.clear(structures);
+  await manager.applyPreset(structures, 'polymer-and-ligand');
+  for (const structure of structures) {
+    const component = await plugin.builders.structure.tryCreateComponent(
+      structure.cell,
+      {
+        type: {
+          name: 'script',
+          params: {
+            language: 'pymol',
+            expression: '(sidechain or name CA) and not hydro',
+          },
+        },
+        nullIfEmpty: true,
+        label: 'Side chains',
+      },
+      'side-chains');
+    if (component) {
+      await plugin.builders.structure.representation.addRepresentation(
+        component, { type: 'ball-and-stick' });
+    }
+  }
+}
+
+// Mol* has no hook to extend its Quick Styles panel, so the button is
+// added to its "Apply Representation" row each time the panel is drawn.
+function addSideChainsButton(plugin) {
+  new MutationObserver(() => {
+    for (const header of document.querySelectorAll(
+      '#viewer .msp-control-group-header')) {
+      const row = header.nextElementSibling;
+      if (header.textContent !== 'Apply Representation'
+        || !row || row.querySelector('.side-chains')) {
+        continue;
+      }
+      const template = row.querySelector('button');
+      const button = document.createElement('button');
+      button.className = `${template.className} side-chains`;
+      button.textContent = 'Sticks';
+      button.title = 'Applies cartoon polymer and ball-and-stick side chain '
+        + 'and ligand representation';
+      button.addEventListener('click', () => showSideChains(plugin));
+      row.appendChild(button);
+    }
+  }).observe(document.getElementById('viewer'),
+    { childList: true, subtree: true });
 }
 
 let viewer;

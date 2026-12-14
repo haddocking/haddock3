@@ -1,6 +1,7 @@
 """Test the haddock3-restraints CLI."""
 
 import logging
+import re
 import tempfile
 from pathlib import Path
 import tarfile
@@ -9,11 +10,13 @@ import pytest
 from haddock.clis.restraints.active_passive_to_ambig import (
     actpass_to_ambig,
     parse_actpass_file,
-    )
+)
 from haddock.clis.restraints.calc_accessibility import (
+    MODIFIED_AA,
     REL_ASA,
     calc_accessibility,
-    )
+    get_accessibility,
+)
 from haddock.clis.restraints.passive_from_active import passive_from_active
 from haddock.clis.restraints.restrain_bodies import restrain_bodies
 from haddock.clis.restraints.validate_tbl import validate_tbl
@@ -26,7 +29,7 @@ from haddock.clis.restraints.z_surface_restraints import (
     load_selections,
     shape_bead,
     step_coords,
-    )
+)
 from haddock.libs.libpdb import (
     slc_chainid,
     slc_name,
@@ -37,8 +40,13 @@ from haddock.libs.libpdb import (
     slc_x,
     slc_y,
     slc_z,
-    )
-from haddock.libs.librestraints import extract_restraint_entries
+)
+from haddock.libs.librestraints import (
+    extract_restraint_entries,
+    get_surface_resids,
+)
+
+from haddock import haddock3_source_path, toppar_path
 
 from . import golden_data
 
@@ -137,6 +145,7 @@ def test_passive_from_active(example_pdb_file, capsys):
     captured = capsys.readouterr()
     assert captured.out == "2 3\n"
 
+
 @pytest.mark.skip
 def test_restrain_bodies(protdna_input_list, capsys):  # noqa : F811
     """Test restrain_bodies function."""
@@ -154,6 +163,7 @@ def test_restrain_bodies_empty(example_pdb_file, capsys):
     restrain_bodies(example_pdb_file)
     captured = capsys.readouterr()
     assert captured.out == ""
+
 
 @pytest.mark.skip
 def test_restrain_bodies_exclude(protdna_input_list, capsys):  # noqa : F811
@@ -192,6 +202,43 @@ def test_calc_accessibility(protdna_input_list, caplog):  # noqa : F811
     assert caplog.messages[-1].endswith(
         "Chain B - 2,3,4,5,6,7,8,9,10,11,28,29,30,31,32,33,34,35,36,37,38"
     )  # noqa : E501
+
+
+def test_calc_accessibility_succinyl_lysine(tmp_path):
+    """Test calc_accessibility on a peptide with N6-succinyl-lysine (SLL)."""
+    pdb = Path(golden_data, "3RIY_SLL_peptide.pdb").read_text()
+    pdb_f = Path(tmp_path, "pep.pdb")
+    pdb_f.write_text(pdb.replace("HETATM", "ATOM  "))
+    access = get_accessibility(str(pdb_f))
+    assert access["C"][9]["side_chain_rel"] > 0
+
+
+def test_get_surface_resids_modified_residue():
+    """Surface residues of a model with a modified residue, NEP (#1776)."""
+    pdb_f = Path(golden_data, "e2aP_1F3G_haddock.pdb")
+    assert 94 in get_surface_resids(pdb_f, "A")
+
+
+def test_naccess_config_covers_topology():
+    """Every protein topology residue has radii and REL_ASA values (#1796)."""
+    from freesasa import Classifier
+
+    classifier = Classifier(
+        str(Path(haddock3_source_path, "clis/restraints/naccess.config"))
+    )
+    top = Path(toppar_path, "protein-allhdg5-4.top").read_text()
+    resi = re.findall(r"^\s*RESI\w*\s+(\w+)(.*?)^\s*END\b", top, re.M | re.S | re.I)
+    missing = [
+        f"{res} {atom}"
+        for res, body in resi
+        if res.upper() != "DUM"
+        for atom in re.findall(r"^\s*ATOM\s+(\S+)", body, re.M | re.I)
+        if not atom.upper().startswith("H")
+        and classifier.radius(res.upper(), atom.upper()) <= 0
+    ]
+    assert missing == []
+    no_rel_asa = {"ACE", "CTN", "DUM", "NME"}  # caps and dummies
+    assert set(MODIFIED_AA) - no_rel_asa <= set(REL_ASA["total"])
 
 
 def test_step_coords():
@@ -380,30 +427,37 @@ def test_restrain_ligand(example_liganded_pdbfile):
 
     # Reducing the distance deviation
     ligand_restraints_small_devi = restrain_ligand(
-        example_liganded_pdbfile, "G39",
+        example_liganded_pdbfile,
+        "G39",
         deviation=0.5,
-        )
+    )
     assert ligand_restraints_small_devi is not None
     assert ligand_restraints_small_devi != ""
     assert ligand_restraints_default != ligand_restraints_small_devi
 
     # Reducing the radius
     ligand_restraints_small_radius = restrain_ligand(
-        example_liganded_pdbfile, "G39",
+        example_liganded_pdbfile,
+        "G39",
         radius=2.0,
-        )
+    )
     assert ligand_restraints_small_radius is not None
     assert ligand_restraints_small_radius != ""
     assert ligand_restraints_default != ligand_restraints_small_radius
-    assert ligand_restraints_small_radius.count("assi") <= ligand_restraints_default.count("assi")
+    assert ligand_restraints_small_radius.count(
+        "assi"
+    ) <= ligand_restraints_default.count("assi")
 
     # Reducing the number of restaints
     ligand_restraints_low_nb_restraints = restrain_ligand(
-        example_liganded_pdbfile, "G39",
+        example_liganded_pdbfile,
+        "G39",
         max_restraints=2,
-        )
+    )
     assert ligand_restraints_low_nb_restraints is not None
     assert ligand_restraints_low_nb_restraints != ""
     assert ligand_restraints_default != ligand_restraints_low_nb_restraints
-    assert ligand_restraints_low_nb_restraints.count("assi") <= ligand_restraints_default.count("assi")
+    assert ligand_restraints_low_nb_restraints.count(
+        "assi"
+    ) <= ligand_restraints_default.count("assi")
     assert ligand_restraints_low_nb_restraints.count("assi") == 2

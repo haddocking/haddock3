@@ -105,7 +105,6 @@ _uppercase_bool_re = re.compile(r"(_?\w+((_?\w+?)+)?\s*=\s*)(True|False)", re.AS
 # but there are also other parameters that are paths. Those need to be
 # added to this list bellow:
 _keys_that_accept_files = [
-    "cns_exec",
     "executable",
     RUNDIR,
 ]

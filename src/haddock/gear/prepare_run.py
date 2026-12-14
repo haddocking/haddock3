@@ -78,6 +78,7 @@ from haddock.gear.yaml2cfg import (
 from haddock.gear.zerofill import zero_fill
 from haddock.libs.libfunc import not_none
 from haddock.libs.libio import make_writeable_recursive, extract_files_flat
+from haddock.libs.libpdb import find_insertion_codes
 from haddock.libs.libutil import (
     extract_keys_recursive,
     recursive_convert_paths_to_strings,
@@ -304,6 +305,7 @@ def setup_run(
     """
     # read the user config file from path
     config_files = read_config(workflow_path)
+    ignore_removed_cns_exec(config_files["final_cfg"])
 
     # update default non-mandatory parameters with user params
     params = recursive_dict_update(
@@ -403,6 +405,8 @@ def setup_run(
             raise ConfigurationError(
                 f"Too many molecules defined, max is {max_molecules_allowed}."
             )  # noqa: E501
+
+        check_insertion_codes(modules_params["topoaa.1"]["molecules"])
 
         zero_fill.read(modules_params)
 
@@ -1231,6 +1235,21 @@ def validate_parameters_are_not_incompatible(
                     )
 
 
+def ignore_removed_cns_exec(params: dict) -> None:
+    """Remove `cns_exec` from older configuration files, with a warning.
+
+    The bundled CNS executable is always used (or `CNS_EXEC` when there is
+    none for the architecture), so the parameter no longer exists.
+    """
+    sections = [params, *(v for v in params.values() if isinstance(v, dict))]
+    removed = [section.pop("cns_exec", None) for section in sections]
+    if any(value is not None for value in removed):
+        log.warning(
+            "`cns_exec` is no longer a parameter and is ignored: the CNS "
+            "executable bundled with haddock3 is used."
+        )
+
+
 def validate_parameters_are_not_misspelled(
     params: Iterable[str], reference_parameters: Iterable[str]
 ) -> None:
@@ -1409,6 +1428,37 @@ def populate_mol_parameters(modules_params: ParamMap) -> None:
                 defaults[param],
             )
     return
+
+
+def check_insertion_codes(molecules: Iterable[FilePath]) -> None:
+    """
+    Stop if input molecules have residues with an insertion code (e.g. 52A).
+
+    Several steps identify residues by their number only, so that e.g.
+    residues 52 and 52A would be confused. The original input is checked,
+    also when it is preprocessed: preprocessing renumbers insertion codes,
+    which would no longer match the restraints and reference structures.
+
+    Raises
+    ------
+    ConfigurationError
+        If any input molecule has a residue with an insertion code.
+    """
+    found = []
+    for molecule in molecules:
+        check_if_path_exists(molecule)
+        insertions = find_insertion_codes(molecule)
+        if insertions:
+            found.append(f"{Path(molecule).name}: {'; '.join(insertions)}")
+    if found:
+        raise ConfigurationError(
+            "Residue(s) with an insertion code in the input molecules:\n"
+            + "\n".join(found)
+            + "\nHADDOCK3 does not support insertion codes, as several steps "
+            "identify residues by their number only. Renumber the residues "
+            "(e.g. with `pdb_fixinsert` from pdb-tools) and apply the same "
+            "renumbering to your restraint files and reference structures."
+        )
 
 
 def check_if_path_exists(path: FilePath) -> None:

@@ -33,7 +33,8 @@ link ppg1 head - NEP tail + GLY end
 link ppg1 head - ILE tail + GLY end
 link ppg1 head - LYS tail + GLY end
 link ppg1 head - ALY tail + GLY end
-link ppg1 head - HLY tail + GLY end
+link ppg1 head - SLL tail + GLY end
+link ppg1 head - LYZ tail + GLY end
 link ppg1 head - MLY tail + GLY end
 link ppg1 head - MLZ tail + GLY end
 link ppg1 head - M3L tail + GLY end
@@ -61,7 +62,7 @@ link ppg1 head - HY3 tail + GLY end
 link ppg1 head - DDZ tail + GLY end
 link ppg1 head - QSR tail + GLY end
 link ppg1 head - PNS tail + GLY end
-link ppg1 head - CIR tail + GLY end
+link ppcg head - CIR tail + GLY end
  
 { special link from GLY}
 link ppg2 head - GLY tail + ALA end
@@ -81,7 +82,8 @@ link ppg2 head - GLY tail + NEP end
 link ppg2 head - GLY tail + ILE end
 link ppg2 head - GLY tail + LYS end
 link ppg2 head - GLY tail + ALY end
-link ppg2 head - GLY tail + HLY end
+link ppg2 head - GLY tail + SLL end
+link ppg2 head - GLY tail + LYZ end
 link ppg2 head - GLY tail + MLY end
 link ppg2 head - GLY tail + MLZ end
 link ppg2 head - GLY tail + M3L end
@@ -109,7 +111,7 @@ link ppg2 head - GLY tail + HY3 end
 link ppg2 head - GLY tail + DDZ end
 link ppg2 head - GLY tail + PNS end
 link ppg2 head - GLY tail + QSR end
-link ppg2 head - CIR tail + GLY end
+link ppgc head - GLY tail + CIR end
 link pctn head - GLY tail + CTN end
 link pept head - GLY tail + NME end
  
@@ -133,7 +135,8 @@ link pepp head - NEP tail + PRO end
 link pepp head - ILE tail + PRO end
 link pepp head - LYS tail + PRO end
 link pepp head - ALY tail + PRO end
-link pepp head - HLY tail + PRO end
+link pepp head - SLL tail + PRO end
+link pepp head - LYZ tail + PRO end
 link pepp head - MLY tail + PRO end
 link pepp head - MLZ tail + PRO end
 link pepp head - M3L tail + PRO end
@@ -159,7 +162,7 @@ link pepp head - TYS tail + PRO end
 link pepp head - HYP tail + PRO end
 link pepp head - HY3 tail + PRO end
 link pepp head - QSR tail + PRO end
-link pepp head - CIR tail + PRO end
+link ppcp head - CIR tail + PRO end
  
 { special link to HYP}
 link pepp head - ACE tail + HYP end
@@ -181,7 +184,8 @@ link pepp head - NEP tail + HYP end
 link pepp head - ILE tail + HYP end
 link pepp head - LYS tail + HYP end
 link pepp head - ALY tail + HYP end
-link pepp head - HLY tail + HYP end
+link pepp head - SLL tail + HYP end
+link pepp head - LYZ tail + HYP end
 link pepp head - MLY tail + HYP end
 link pepp head - MLZ tail + HYP end
 link pepp head - M3L tail + HYP end
@@ -209,7 +213,7 @@ link pepp head - HY3 tail + HYP end
 link pepp head - DDZ tail + HYP end
 link pepp head - PNS tail + HYP end
 link pepp head - QSR tail + HYP end
-link pepp head - CIR tail + HYP end
+link ppcp head - CIR tail + HYP end
  
 { special link to HYP}
 link pepp head - ACE tail + HY3 end
@@ -231,7 +235,8 @@ link pepp head - NEP tail + HY3 end
 link pepp head - ILE tail + HY3 end
 link pepp head - LYS tail + HY3 end
 link pepp head - ALY tail + HY3 end
-link pepp head - HLY tail + HY3 end
+link pepp head - SLL tail + HY3 end
+link pepp head - LYZ tail + HY3 end
 link pepp head - MLY tail + HY3 end
 link pepp head - MLZ tail + HY3 end
 link pepp head - M3L tail + HY3 end
@@ -259,7 +264,7 @@ link pepp head - HY3 tail + HY3 end
 link pepp head - DDZ tail + HY3 end
 link pepp head - PNS tail + HY3 end
 link pepp head - QSR tail + HY3 end
-link pepp head - CIR tail + HY3 end
+link ppcp head - CIR tail + HY3 end
 
 { peptide linkages for ACE }
 link pept head - ACE tail + ALA end
@@ -279,7 +284,8 @@ link pept head - ACE tail + NEP end
 link pept head - ACE tail + ILE end
 link pept head - ACE tail + LYS end
 link pept head - ACE tail + ALY end
-link pept head - ACE tail + HLY end
+link pept head - ACE tail + SLL end
+link pept head - ACE tail + LYZ end
 link pept head - ACE tail + MLY end
 link pept head - ACE tail + MLZ end
 link pept head - ACE tail + M3L end
@@ -309,7 +315,7 @@ link pept head - ACE tail + PNS end
 link pept head - ACE tail + QSR end
 link pctn head - ACE tail + CTN end
 link pept head - ACE tail + NME end
-link pept head - ACE tail + CIR end
+link ppc1 head - ACE tail + CIR end
 
 { peptide linkages for ALA }
 link pept head - ALA tail + ALA end
@@ -329,7 +335,8 @@ link pept head - ALA tail + NEP end
 link pept head - ALA tail + ILE end
 link pept head - ALA tail + LYS end
 link pept head - ALA tail + ALY end
-link pept head - ALA tail + HLY end
+link pept head - ALA tail + SLL end
+link pept head - ALA tail + LYZ end
 link pept head - ALA tail + MLY end
 link pept head - ALA tail + MLZ end
 link pept head - ALA tail + M3L end
@@ -359,7 +366,7 @@ link pept head - ALA tail + PNS end
 link pept head - ALA tail + QSR end
 link pctn head - ALA tail + CTN end
 link pept head - ALA tail + NME end
-link pept head - ALA tail + CIR end
+link ppc1 head - ALA tail + CIR end
 
 { peptide linkages for CYS }
 link pept head - CYS tail + ALA end
@@ -379,7 +386,8 @@ link pept head - CYS tail + NEP end
 link pept head - CYS tail + ILE end
 link pept head - CYS tail + LYS end
 link pept head - CYS tail + ALY end
-link pept head - CYS tail + HLY end
+link pept head - CYS tail + SLL end
+link pept head - CYS tail + LYZ end
 link pept head - CYS tail + MLY end
 link pept head - CYS tail + MLZ end
 link pept head - CYS tail + M3L end
@@ -409,7 +417,7 @@ link pept head - CYS tail + PNS end
 link pept head - CYS tail + QSR end
 link pctn head - CYS tail + CTN end
 link pept head - CYS tail + NME end
-link pept head - CYS tail + CIR end
+link ppc1 head - CYS tail + CIR end
 
 { peptide linkages for CFE }
 link pept head - CFE tail + ALA end
@@ -429,7 +437,8 @@ link pept head - CFE tail + NEP end
 link pept head - CFE tail + ILE end
 link pept head - CFE tail + LYS end
 link pept head - CFE tail + ALY end
-link pept head - CFE tail + HLY end
+link pept head - CFE tail + SLL end
+link pept head - CFE tail + LYZ end
 link pept head - CFE tail + MLY end
 link pept head - CFE tail + MLZ end
 link pept head - CFE tail + M3L end
@@ -459,7 +468,7 @@ link pept head - CFE tail + PNS end
 link pept head - CFE tail + QSR end
 link pctn head - CFE tail + CTN end
 link pept head - CFE tail + NME end
-link pept head - CFE tail + CIR end
+link ppc1 head - CFE tail + CIR end
 
 { peptide linkages for CYM }
 link pept head - CYM tail + ALA end
@@ -479,7 +488,8 @@ link pept head - CYM tail + NEP end
 link pept head - CYM tail + ILE end
 link pept head - CYM tail + LYS end
 link pept head - CYM tail + ALY end
-link pept head - CYM tail + HLY end
+link pept head - CYM tail + SLL end
+link pept head - CYM tail + LYZ end
 link pept head - CYM tail + MLY end
 link pept head - CYM tail + MLZ end
 link pept head - CYM tail + M3L end
@@ -509,7 +519,7 @@ link pept head - CYM tail + PNS end
 link pept head - CYM tail + QSR end
 link pctn head - CYM tail + CTN end
 link pept head - CYM tail + NME end
-link pept head - CYM tail + CIR end
+link ppc1 head - CYM tail + CIR end
 
 { peptide linkages for CYF }
 link pept head - CYF tail + ALA end
@@ -529,7 +539,8 @@ link pept head - CYF tail + NEP end
 link pept head - CYF tail + ILE end
 link pept head - CYF tail + LYS end
 link pept head - CYF tail + ALY end
-link pept head - CYF tail + HLY end
+link pept head - CYF tail + SLL end
+link pept head - CYF tail + LYZ end
 link pept head - CYF tail + MLY end
 link pept head - CYF tail + MLZ end
 link pept head - CYF tail + M3L end
@@ -559,7 +570,7 @@ link pept head - CYF tail + PNS end
 link pept head - CYF tail + QSR end
 link pctn head - CYF tail + CTN end
 link pept head - CYF tail + NME end
-link pept head - CYF tail + CIR end
+link ppc1 head - CYF tail + CIR end
 
 { peptide linkages for CYC }
 link pept head - CYC tail + ALA end
@@ -579,7 +590,8 @@ link pept head - CYC tail + NEP end
 link pept head - CYC tail + ILE end
 link pept head - CYC tail + LYS end
 link pept head - CYC tail + ALY end
-link pept head - CYC tail + HLY end
+link pept head - CYC tail + SLL end
+link pept head - CYC tail + LYZ end
 link pept head - CYC tail + MLY end
 link pept head - CYC tail + MLZ end
 link pept head - CYC tail + M3L end
@@ -609,7 +621,7 @@ link pept head - CYC tail + PNS end
 link pept head - CYC tail + QSR end
 link pctn head - CYC tail + CTN end
 link pept head - CYC tail + NME end
-link pept head - CYC tail + CIR end
+link ppc1 head - CYC tail + CIR end
 
 { peptide linkages for CSP }
 link pept head - CSP tail + ALA end
@@ -629,7 +641,8 @@ link pept head - CSP tail + NEP end
 link pept head - CSP tail + ILE end
 link pept head - CSP tail + LYS end
 link pept head - CSP tail + ALY end
-link pept head - CSP tail + HLY end
+link pept head - CSP tail + SLL end
+link pept head - CSP tail + LYZ end
 link pept head - CSP tail + MLY end
 link pept head - CSP tail + MLZ end
 link pept head - CSP tail + M3L end
@@ -659,7 +672,7 @@ link pept head - CSP tail + PNS end
 link pept head - CSP tail + QSR end
 link pctn head - CSP tail + CTN end
 link pept head - CSP tail + NME end
-link pept head - CSP tail + CIR end
+link ppc1 head - CSP tail + CIR end
 
 { peptide linkages for ASP }
 link pept head - ASP tail + ALA end
@@ -679,7 +692,8 @@ link pept head - ASP tail + NEP end
 link pept head - ASP tail + ILE end
 link pept head - ASP tail + LYS end
 link pept head - ASP tail + ALY end
-link pept head - ASP tail + HLY end
+link pept head - ASP tail + SLL end
+link pept head - ASP tail + LYZ end
 link pept head - ASP tail + MLY end
 link pept head - ASP tail + MLZ end
 link pept head - ASP tail + M3L end
@@ -709,7 +723,7 @@ link pept head - ASP tail + PNS end
 link pept head - ASP tail + QSR end
 link pctn head - ASP tail + CTN end
 link pept head - ASP tail + NME end
-link pept head - ASP tail + CIR end
+link ppc1 head - ASP tail + CIR end
 
 { peptide linkages for ASH }
 link pept head - ASH tail + ALA end
@@ -729,7 +743,8 @@ link pept head - ASH tail + NEP end
 link pept head - ASH tail + ILE end
 link pept head - ASH tail + LYS end
 link pept head - ASH tail + ALY end
-link pept head - ASH tail + HLY end
+link pept head - ASH tail + SLL end
+link pept head - ASH tail + LYZ end
 link pept head - ASH tail + MLY end
 link pept head - ASH tail + MLZ end
 link pept head - ASH tail + M3L end
@@ -759,7 +774,7 @@ link pept head - ASH tail + PNS end
 link pept head - ASH tail + QSR end
 link pctn head - ASH tail + CTN end
 link pept head - ASH tail + NME end
-link pept head - ASH tail + CIR end
+link ppc1 head - ASH tail + CIR end
 
 { peptide linkages for GLU }
 link pept head - GLU tail + ALA end
@@ -779,7 +794,8 @@ link pept head - GLU tail + NEP end
 link pept head - GLU tail + ILE end
 link pept head - GLU tail + LYS end
 link pept head - GLU tail + ALY end
-link pept head - GLU tail + HLY end
+link pept head - GLU tail + SLL end
+link pept head - GLU tail + LYZ end
 link pept head - GLU tail + MLY end
 link pept head - GLU tail + MLZ end
 link pept head - GLU tail + M3L end
@@ -809,7 +825,7 @@ link pept head - GLU tail + PNS end
 link pept head - GLU tail + QSR end
 link pctn head - GLU tail + CTN end
 link pept head - GLU tail + NME end
-link pept head - GLU tail + CIR end
+link ppc1 head - GLU tail + CIR end
 
 { peptide linkages for GLH }
 link pept head - GLH tail + ALA end
@@ -829,7 +845,8 @@ link pept head - GLH tail + NEP end
 link pept head - GLH tail + ILE end
 link pept head - GLH tail + LYS end
 link pept head - GLH tail + ALY end
-link pept head - GLH tail + HLY end
+link pept head - GLH tail + SLL end
+link pept head - GLH tail + LYZ end
 link pept head - GLH tail + MLY end
 link pept head - GLH tail + MLZ end
 link pept head - GLH tail + M3L end
@@ -859,7 +876,7 @@ link pept head - GLH tail + PNS end
 link pept head - GLH tail + QSR end
 link pctn head - GLH tail + CTN end
 link pept head - GLH tail + NME end
-link pept head - GLH tail + CIR end
+link ppc1 head - GLH tail + CIR end
 
 { peptide linkages for PHE }
 link pept head - PHE tail + ALA end
@@ -879,7 +896,8 @@ link pept head - PHE tail + NEP end
 link pept head - PHE tail + ILE end
 link pept head - PHE tail + LYS end
 link pept head - PHE tail + ALY end
-link pept head - PHE tail + HLY end
+link pept head - PHE tail + SLL end
+link pept head - PHE tail + LYZ end
 link pept head - PHE tail + MLY end
 link pept head - PHE tail + MLZ end
 link pept head - PHE tail + M3L end
@@ -909,7 +927,7 @@ link pept head - PHE tail + PNS end
 link pept head - PHE tail + QSR end
 link pctn head - PHE tail + CTN end
 link pept head - PHE tail + NME end
-link pept head - PHE tail + CIR end
+link ppc1 head - PHE tail + CIR end
 
 { peptide linkages for HIS }
 link pept head - HIS tail + ALA end
@@ -929,7 +947,8 @@ link pept head - HIS tail + NEP end
 link pept head - HIS tail + ILE end
 link pept head - HIS tail + LYS end
 link pept head - HIS tail + ALY end
-link pept head - HIS tail + HLY end
+link pept head - HIS tail + SLL end
+link pept head - HIS tail + LYZ end
 link pept head - HIS tail + MLY end
 link pept head - HIS tail + MLZ end
 link pept head - HIS tail + M3L end
@@ -959,7 +978,7 @@ link pept head - HIS tail + PNS end
 link pept head - HIS tail + QSR end
 link pctn head - HIS tail + CTN end
 link pept head - HIS tail + NME end
-link pept head - HIS tail + CIR end
+link ppc1 head - HIS tail + CIR end
 
 { peptide linkages for NEP }
 link pept head - NEP tail + ALA end
@@ -979,7 +998,8 @@ link pept head - NEP tail + NEP end
 link pept head - NEP tail + ILE end
 link pept head - NEP tail + LYS end
 link pept head - NEP tail + ALY end
-link pept head - NEP tail + HLY end
+link pept head - NEP tail + SLL end
+link pept head - NEP tail + LYZ end
 link pept head - NEP tail + MLY end
 link pept head - NEP tail + MLZ end
 link pept head - NEP tail + M3L end
@@ -1009,7 +1029,7 @@ link pept head - NEP tail + PNS end
 link pept head - NEP tail + QSR end
 link pctn head - NEP tail + CTN end
 link pept head - NEP tail + NME end
-link pept head - NEP tail + CIR end
+link ppc1 head - NEP tail + CIR end
 
 { peptide linkages for ILE }
 link pept head - ILE tail + ALA end
@@ -1029,7 +1049,8 @@ link pept head - ILE tail + NEP end
 link pept head - ILE tail + ILE end
 link pept head - ILE tail + LYS end
 link pept head - ILE tail + ALY end
-link pept head - ILE tail + HLY end
+link pept head - ILE tail + SLL end
+link pept head - ILE tail + LYZ end
 link pept head - ILE tail + MLY end
 link pept head - ILE tail + MLZ end
 link pept head - ILE tail + M3L end
@@ -1059,7 +1080,7 @@ link pept head - ILE tail + PNS end
 link pept head - ILE tail + QSR end
 link pctn head - ILE tail + CTN end
 link pept head - ILE tail + NME end
-link pept head - ILE tail + CIR end
+link ppc1 head - ILE tail + CIR end
 
 { peptide linkages for LYS }
 link pept head - LYS tail + ALA end
@@ -1079,7 +1100,8 @@ link pept head - LYS tail + NEP end
 link pept head - LYS tail + ILE end
 link pept head - LYS tail + LYS end
 link pept head - LYS tail + ALY end
-link pept head - LYS tail + HLY end
+link pept head - LYS tail + SLL end
+link pept head - LYS tail + LYZ end
 link pept head - LYS tail + MLY end
 link pept head - LYS tail + MLZ end
 link pept head - LYS tail + M3L end
@@ -1109,7 +1131,7 @@ link pept head - LYS tail + PNS end
 link pept head - LYS tail + QSR end
 link pctn head - LYS tail + CTN end
 link pept head - LYS tail + NME end
-link pept head - LYS tail + CIR end
+link ppc1 head - LYS tail + CIR end
 
 { peptide linkages for ALY }
 link pept head - ALY tail + ALA end
@@ -1129,7 +1151,8 @@ link pept head - ALY tail + NEP end
 link pept head - ALY tail + ILE end
 link pept head - ALY tail + LYS end
 link pept head - ALY tail + ALY end
-link pept head - ALY tail + HLY end
+link pept head - ALY tail + SLL end
+link pept head - ALY tail + LYZ end
 link pept head - ALY tail + MLY end
 link pept head - ALY tail + MLZ end
 link pept head - ALY tail + M3L end
@@ -1159,57 +1182,109 @@ link pept head - ALY tail + PNS end
 link pept head - ALY tail + QSR end
 link pctn head - ALY tail + CTN end
 link pept head - ALY tail + NME end
-link pept head - ALY tail + CIR end
+link ppc1 head - ALY tail + CIR end
  
-{ peptide linkages for HLY }
-link pept head - HLY tail + ALA end
-link pept head - HLY tail + CYS end
-link pept head - HLY tail + CFE end
-link pept head - HLY tail + CYM end
-link pept head - HLY tail + CYF end
-link pept head - HLY tail + CYC end
-link pept head - HLY tail + CSP end
-link pept head - HLY tail + ASP end
-link pept head - HLY tail + ASH end
-link pept head - HLY tail + GLU end
-link pept head - HLY tail + GLH end
-link pept head - HLY tail + PHE end
-link pept head - HLY tail + HIS end
-link pept head - HLY tail + NEP end
-link pept head - HLY tail + ILE end
-link pept head - HLY tail + LYS end
-link pept head - HLY tail + ALY end
-link pept head - HLY tail + HLY end
-link pept head - HLY tail + MLY end
-link pept head - HLY tail + MLZ end
-link pept head - HLY tail + M3L end
-link pept head - HLY tail + LEU end
-link pept head - HLY tail + MET end
-link pept head - HLY tail + MSE end
-link pept head - HLY tail + ASN end
-link pept head - HLY tail + PRO end
-link pept head - HLY tail + GLN end
-link pept head - HLY tail + ARG end
-link pept head - HLY tail + SER end
-link pept head - HLY tail + SEC end
-link pept head - HLY tail + SEP end
-link pept head - HLY tail + THR end
-link pept head - HLY tail + THP end
-link pept head - HLY tail + TOP end
-link pept head - HLY tail + VAL end
-link pept head - HLY tail + TRP end
-link pept head - HLY tail + TYR end
-link pept head - HLY tail + TYP end
-link pept head - HLY tail + PTR end
-link pept head - HLY tail + TYS end
-link pept head - HLY tail + HYP end
-link pept head - HLY tail + HY3 end
-link pept head - HLY tail + DDZ end
-link pept head - HLY tail + PNS end
-link pept head - HLY tail + QSR end
-link pctn head - HLY tail + CTN end
-link pept head - HLY tail + NME end
-link pept head - HYL tail + CIR end
+{ peptide linkages for SLL }
+link pept head - SLL tail + ALA end
+link pept head - SLL tail + CYS end
+link pept head - SLL tail + CFE end
+link pept head - SLL tail + CYM end
+link pept head - SLL tail + CYF end
+link pept head - SLL tail + CYC end
+link pept head - SLL tail + CSP end
+link pept head - SLL tail + ASP end
+link pept head - SLL tail + ASH end
+link pept head - SLL tail + GLU end
+link pept head - SLL tail + GLH end
+link pept head - SLL tail + PHE end
+link pept head - SLL tail + HIS end
+link pept head - SLL tail + NEP end
+link pept head - SLL tail + ILE end
+link pept head - SLL tail + LYS end
+link pept head - SLL tail + ALY end
+link pept head - SLL tail + SLL end
+link pept head - SLL tail + LYZ end
+link pept head - SLL tail + MLY end
+link pept head - SLL tail + MLZ end
+link pept head - SLL tail + M3L end
+link pept head - SLL tail + LEU end
+link pept head - SLL tail + MET end
+link pept head - SLL tail + MSE end
+link pept head - SLL tail + ASN end
+link pept head - SLL tail + PRO end
+link pept head - SLL tail + GLN end
+link pept head - SLL tail + ARG end
+link pept head - SLL tail + SER end
+link pept head - SLL tail + SEC end
+link pept head - SLL tail + SEP end
+link pept head - SLL tail + THR end
+link pept head - SLL tail + THP end
+link pept head - SLL tail + TOP end
+link pept head - SLL tail + VAL end
+link pept head - SLL tail + TRP end
+link pept head - SLL tail + TYR end
+link pept head - SLL tail + TYP end
+link pept head - SLL tail + PTR end
+link pept head - SLL tail + TYS end
+link pept head - SLL tail + HYP end
+link pept head - SLL tail + HY3 end
+link pept head - SLL tail + DDZ end
+link pept head - SLL tail + PNS end
+link pept head - SLL tail + QSR end
+link pctn head - SLL tail + CTN end
+link pept head - SLL tail + NME end
+link ppc1 head - SLL tail + CIR end
+ 
+{ peptide linkages for LYZ }
+link pept head - LYZ tail + ALA end
+link pept head - LYZ tail + CYS end
+link pept head - LYZ tail + CFE end
+link pept head - LYZ tail + CYM end
+link pept head - LYZ tail + CYF end
+link pept head - LYZ tail + CYC end
+link pept head - LYZ tail + CSP end
+link pept head - LYZ tail + ASP end
+link pept head - LYZ tail + ASH end
+link pept head - LYZ tail + GLU end
+link pept head - LYZ tail + GLH end
+link pept head - LYZ tail + PHE end
+link pept head - LYZ tail + HIS end
+link pept head - LYZ tail + NEP end
+link pept head - LYZ tail + ILE end
+link pept head - LYZ tail + LYS end
+link pept head - LYZ tail + ALY end
+link pept head - LYZ tail + SLL end
+link pept head - LYZ tail + LYZ end
+link pept head - LYZ tail + MLY end
+link pept head - LYZ tail + MLZ end
+link pept head - LYZ tail + M3L end
+link pept head - LYZ tail + LEU end
+link pept head - LYZ tail + MET end
+link pept head - LYZ tail + MSE end
+link pept head - LYZ tail + ASN end
+link pept head - LYZ tail + PRO end
+link pept head - LYZ tail + GLN end
+link pept head - LYZ tail + ARG end
+link pept head - LYZ tail + SER end
+link pept head - LYZ tail + SEC end
+link pept head - LYZ tail + SEP end
+link pept head - LYZ tail + THR end
+link pept head - LYZ tail + THP end
+link pept head - LYZ tail + TOP end
+link pept head - LYZ tail + VAL end
+link pept head - LYZ tail + TRP end
+link pept head - LYZ tail + TYR end
+link pept head - LYZ tail + TYP end
+link pept head - LYZ tail + PTR end
+link pept head - LYZ tail + TYS end
+link pept head - LYZ tail + HYP end
+link pept head - LYZ tail + HY3 end
+link pept head - LYZ tail + DDZ end
+link pept head - LYZ tail + PNS end
+link pept head - LYZ tail + QSR end
+link pctn head - LYZ tail + CTN end
+link pept head - LYZ tail + NME end
+link ppc1 head - HYL tail + CIR end
 
 { peptide linkages for MLY }
 link pept head - MLY tail + ALA end
@@ -1229,7 +1304,8 @@ link pept head - MLY tail + NEP end
 link pept head - MLY tail + ILE end
 link pept head - MLY tail + LYS end
 link pept head - MLY tail + ALY end
-link pept head - MLY tail + HLY end
+link pept head - MLY tail + SLL end
+link pept head - MLY tail + LYZ end
 link pept head - MLY tail + MLY end
 link pept head - MLY tail + MLZ end
 link pept head - MLY tail + M3L end
@@ -1259,7 +1335,7 @@ link pept head - MLY tail + PNS end
 link pept head - MLY tail + QSR end
 link pctn head - MLY tail + CTN end
 link pept head - MLY tail + NME end
-link pept head - MLY tail + CIR end
+link ppc1 head - MLY tail + CIR end
  
 { peptide linkages for MLZ }
 link pept head - MLZ tail + ALA end
@@ -1279,7 +1355,8 @@ link pept head - MLZ tail + NEP end
 link pept head - MLZ tail + ILE end
 link pept head - MLZ tail + LYS end
 link pept head - MLZ tail + ALY end
-link pept head - MLZ tail + HLY end
+link pept head - MLZ tail + SLL end
+link pept head - MLZ tail + LYZ end
 link pept head - MLZ tail + MLY end
 link pept head - MLZ tail + MLZ end
 link pept head - MLZ tail + M3L end
@@ -1309,7 +1386,7 @@ link pept head - MLZ tail + PNS end
 link pept head - MLZ tail + QSR end
 link pctn head - MLZ tail + CTN end
 link pept head - MLZ tail + NME end
-link pept head - MLZ tail + CIR end
+link ppc1 head - MLZ tail + CIR end
 
 { peptide linkages for M3L }
 link pept head - M3L tail + ALA end
@@ -1329,7 +1406,8 @@ link pept head - M3L tail + NEP end
 link pept head - M3L tail + ILE end
 link pept head - M3L tail + LYS end
 link pept head - M3L tail + ALY end
-link pept head - M3L tail + HLY end
+link pept head - M3L tail + SLL end
+link pept head - M3L tail + LYZ end
 link pept head - M3L tail + MLY end
 link pept head - M3L tail + MLZ end
 link pept head - M3L tail + M3L end
@@ -1359,7 +1437,7 @@ link pept head - M3L tail + PNS end
 link pept head - M3L tail + QSR end
 link pctn head - M3L tail + CTN end
 link pept head - M3L tail + NME end
-link pept head - M3L tail + CIR end
+link ppc1 head - M3L tail + CIR end
  
 { peptide linkages for LEU }
 link pept head - LEU tail + ALA end
@@ -1379,7 +1457,8 @@ link pept head - LEU tail + NEP end
 link pept head - LEU tail + ILE end
 link pept head - LEU tail + LYS end
 link pept head - LEU tail + ALY end
-link pept head - LEU tail + HLY end
+link pept head - LEU tail + SLL end
+link pept head - LEU tail + LYZ end
 link pept head - LEU tail + MLY end
 link pept head - LEU tail + MLZ end
 link pept head - LEU tail + M3L end
@@ -1409,7 +1488,7 @@ link pept head - LEU tail + PNS end
 link pept head - LEU tail + QSR end
 link pctn head - LEU tail + CTN end
 link pept head - LEU tail + NME end
-link pept head - LEU tail + CIR end
+link ppc1 head - LEU tail + CIR end
  
 { peptide linkages for MET }
 link pept head - MET tail + ALA end
@@ -1429,7 +1508,8 @@ link pept head - MET tail + NEP end
 link pept head - MET tail + ILE end
 link pept head - MET tail + LYS end
 link pept head - MET tail + ALY end
-link pept head - MET tail + HLY end
+link pept head - MET tail + SLL end
+link pept head - MET tail + LYZ end
 link pept head - MET tail + MLY end
 link pept head - MET tail + MLZ end
 link pept head - MET tail + M3L end
@@ -1458,7 +1538,7 @@ link pept head - MET tail + PNS end
 link pept head - MET tail + QSR end
 link pctn head - MET tail + CTN end
 link pept head - MET tail + NME end
-link pept head - MET tail + CIR end
+link ppc1 head - MET tail + CIR end
 
 { peptide linkages for MSE }
 link pept head - MSE tail + ALA end
@@ -1478,7 +1558,8 @@ link pept head - MSE tail + NEP end
 link pept head - MSE tail + ILE end
 link pept head - MSE tail + LYS end
 link pept head - MSE tail + ALY end
-link pept head - MSE tail + HLY end
+link pept head - MSE tail + SLL end
+link pept head - MSE tail + LYZ end
 link pept head - MSE tail + MLY end
 link pept head - MSE tail + MLZ end
 link pept head - MSE tail + M3L end
@@ -1508,7 +1589,7 @@ link pept head - MSE tail + PNS end
 link pept head - MSE tail + QSR end
 link pctn head - MSE tail + CTN end
 link pept head - MSE tail + NME end
-link pept head - MSE tail + CIR end
+link ppc1 head - MSE tail + CIR end
 
 { peptide linkages for ASN }
 link pept head - ASN tail + ALA end
@@ -1528,7 +1609,8 @@ link pept head - ASN tail + NEP end
 link pept head - ASN tail + ILE end
 link pept head - ASN tail + LYS end
 link pept head - ASN tail + ALY end
-link pept head - ASN tail + HLY end
+link pept head - ASN tail + SLL end
+link pept head - ASN tail + LYZ end
 link pept head - ASN tail + MLY end
 link pept head - ASN tail + MLZ end
 link pept head - ASN tail + M3L end
@@ -1558,7 +1640,7 @@ link pept head - ASN tail + PNS end
 link pept head - ASN tail + QSR end
 link pctn head - ASN tail + CTN end
 link pept head - ASN tail + NME end
-link pept head - ASN tail + CIR end
+link ppc1 head - ASN tail + CIR end
  
 { peptide linkages for PCA}
 link pept head - PCA tail + ALA end
@@ -1578,7 +1660,8 @@ link pept head - PCA tail + NEP end
 link pept head - PCA tail + ILE end
 link pept head - PCA tail + LYS end
 link pept head - PCA tail + ALY end
-link pept head - PCA tail + HLY end
+link pept head - PCA tail + SLL end
+link pept head - PCA tail + LYZ end
 link pept head - PCA tail + MLY end
 link pept head - PCA tail + MLZ end
 link pept head - PCA tail + M3L end
@@ -1608,7 +1691,7 @@ link pept head - PCA tail + PNS end
 link pept head - PCA tail + QSR end
 link pctn head - PCA tail + CTN end
 link pept head - PCA tail + NME end
-link pept head - PCA tail + CIR end
+link ppc1 head - PCA tail + CIR end
  
 { peptide linkages for PRO }
 link pept head - PRO tail + ALA end
@@ -1628,7 +1711,8 @@ link pept head - PRO tail + NEP end
 link pept head - PRO tail + ILE end
 link pept head - PRO tail + LYS end
 link pept head - PRO tail + ALY end
-link pept head - PRO tail + HLY end
+link pept head - PRO tail + SLL end
+link pept head - PRO tail + LYZ end
 link pept head - PRO tail + MLY end
 link pept head - PRO tail + MLZ end
 link pept head - PRO tail + M3L end
@@ -1658,7 +1742,7 @@ link pept head - PRO tail + PNS end
 link pept head - PRO tail + QSR end
 link pctn head - PRO tail + CTN end
 link pept head - PRO tail + NME end
-link pept head - PRO tail + CIR end
+link ppc1 head - PRO tail + CIR end
  
 { peptide linkages for GLN }
 link pept head - GLN tail + ALA end
@@ -1678,7 +1762,8 @@ link pept head - GLN tail + NEP end
 link pept head - GLN tail + ILE end
 link pept head - GLN tail + LYS end
 link pept head - GLN tail + ALY end
-link pept head - GLN tail + HLY end
+link pept head - GLN tail + SLL end
+link pept head - GLN tail + LYZ end
 link pept head - GLN tail + MLY end
 link pept head - GLN tail + MLZ end
 link pept head - GLN tail + M3L end
@@ -1708,7 +1793,7 @@ link pept head - GLN tail + PNS end
 link pept head - GLN tail + QSR end
 link pctn head - GLN tail + CTN end
 link pept head - GLN tail + NME end
-link pept head - GLN tail + CIR end
+link ppc1 head - GLN tail + CIR end
  
 { peptide linkages for ARG }
 link pept head - ARG tail + ALA end
@@ -1728,7 +1813,8 @@ link pept head - ARG tail + NEP end
 link pept head - ARG tail + ILE end
 link pept head - ARG tail + LYS end
 link pept head - ARG tail + ALY end
-link pept head - ARG tail + HLY end
+link pept head - ARG tail + SLL end
+link pept head - ARG tail + LYZ end
 link pept head - ARG tail + MLY end
 link pept head - ARG tail + MLZ end
 link pept head - ARG tail + M3L end
@@ -1758,7 +1844,7 @@ link pept head - ARG tail + PNS end
 link pept head - ARG tail + QSR end
 link pctn head - ARG tail + CTN end
 link pept head - ARG tail + NME end
-link pept head - ARG tail + CIR end
+link ppc1 head - ARG tail + CIR end
  
 { peptide linkages for SER }
 link pept head - SER tail + ALA end
@@ -1778,7 +1864,8 @@ link pept head - SER tail + NEP end
 link pept head - SER tail + ILE end
 link pept head - SER tail + LYS end
 link pept head - SER tail + ALY end
-link pept head - SER tail + HLY end
+link pept head - SER tail + SLL end
+link pept head - SER tail + LYZ end
 link pept head - SER tail + MLY end
 link pept head - SER tail + MLZ end
 link pept head - SER tail + M3L end
@@ -1807,7 +1894,7 @@ link pept head - SER tail + PNS end
 link pept head - SER tail + QSR end
 link pctn head - SER tail + CTN end
 link pept head - SER tail + NME end
-link pept head - SER tail + CIR end
+link ppc1 head - SER tail + CIR end
  
 { peptide linkages for SEC }
 link pept head - SEC tail + ALA end
@@ -1827,7 +1914,8 @@ link pept head - SEC tail + NEP end
 link pept head - SEC tail + ILE end
 link pept head - SEC tail + LYS end
 link pept head - SEC tail + ALY end
-link pept head - SEC tail + HLY end
+link pept head - SEC tail + SLL end
+link pept head - SEC tail + LYZ end
 link pept head - SEC tail + MLY end
 link pept head - SEC tail + MLZ end
 link pept head - SEC tail + M3L end
@@ -1857,7 +1945,7 @@ link pept head - SEC tail + PNS end
 link pept head - SEC tail + QSR end
 link pctn head - SEC tail + CTN end
 link pept head - SEC tail + NME end
-link pept head - SEC tail + CIR end
+link ppc1 head - SEC tail + CIR end
  
 { peptide linkages for SEP }
 link pept head - SEP tail + ALA end
@@ -1877,7 +1965,8 @@ link pept head - SEP tail + NEP end
 link pept head - SEP tail + ILE end
 link pept head - SEP tail + LYS end
 link pept head - SEP tail + ALY end
-link pept head - SEP tail + HLY end
+link pept head - SEP tail + SLL end
+link pept head - SEP tail + LYZ end
 link pept head - SEP tail + MLY end
 link pept head - SEP tail + MLZ end
 link pept head - SEP tail + M3L end
@@ -1907,7 +1996,7 @@ link pept head - SEP tail + PNS end
 link pept head - SEP tail + QSR end
 link pctn head - SEP tail + CTN end
 link pept head - SEP tail + NME end
-link pept head - SEP tail + CIR end
+link ppc1 head - SEP tail + CIR end
  
 { peptide linkages for THR }
 link pept head - THR tail + ALA end
@@ -1927,7 +2016,8 @@ link pept head - THR tail + NEP end
 link pept head - THR tail + ILE end
 link pept head - THR tail + LYS end
 link pept head - THR tail + ALY end
-link pept head - THR tail + HLY end
+link pept head - THR tail + SLL end
+link pept head - THR tail + LYZ end
 link pept head - THR tail + MLY end
 link pept head - THR tail + MLZ end
 link pept head - THR tail + M3L end
@@ -1957,7 +2047,7 @@ link pept head - THR tail + PNS end
 link pept head - THR tail + QSR end
 link pctn head - THR tail + CTN end
 link pept head - THR tail + NME end
-link pept head - THR tail + CIR end
+link ppc1 head - THR tail + CIR end
  
 { peptide linkages for THP }
 link pept head - THP tail + ALA end
@@ -1977,7 +2067,8 @@ link pept head - THP tail + NEP end
 link pept head - THP tail + ILE end
 link pept head - THP tail + LYS end
 link pept head - THP tail + ALY end
-link pept head - THP tail + HLY end
+link pept head - THP tail + SLL end
+link pept head - THP tail + LYZ end
 link pept head - THP tail + MLY end
 link pept head - THP tail + MLZ end
 link pept head - THP tail + M3L end
@@ -2007,7 +2098,7 @@ link pept head - THP tail + PNS end
 link pept head - THP tail + QSR end
 link pctn head - THP tail + CTN end
 link pept head - THP tail + NME end
-link pept head - THP tail + CIR end
+link ppc1 head - THP tail + CIR end
  
 { peptide linkages for TOP }
 link pept head - TOP tail + ALA end
@@ -2027,7 +2118,8 @@ link pept head - TOP tail + NEP end
 link pept head - TOP tail + ILE end
 link pept head - TOP tail + LYS end
 link pept head - TOP tail + ALY end
-link pept head - TOP tail + HLY end
+link pept head - TOP tail + SLL end
+link pept head - TOP tail + LYZ end
 link pept head - TOP tail + MLY end
 link pept head - TOP tail + MLZ end
 link pept head - TOP tail + M3L end
@@ -2057,7 +2149,7 @@ link pept head - TOP tail + PNS end
 link pept head - TOP tail + QSR end
 link pctn head - TOP tail + CTN end
 link pept head - TOP tail + NME end
-link pept head - TOP tail + CIR end
+link ppc1 head - TOP tail + CIR end
  
 { peptide linkages for VAL }
 link pept head - VAL tail + ALA end
@@ -2077,7 +2169,8 @@ link pept head - VAL tail + NEP end
 link pept head - VAL tail + ILE end
 link pept head - VAL tail + LYS end
 link pept head - VAL tail + ALY end
-link pept head - VAL tail + HLY end
+link pept head - VAL tail + SLL end
+link pept head - VAL tail + LYZ end
 link pept head - VAL tail + MLY end
 link pept head - VAL tail + MLZ end
 link pept head - VAL tail + M3L end
@@ -2107,7 +2200,7 @@ link pept head - VAL tail + PNS end
 link pept head - VAL tail + QSR end
 link pctn head - VAL tail + CTN end
 link pept head - VAL tail + NME end
-link pept head - VAL tail + CIR end
+link ppc1 head - VAL tail + CIR end
  
 { peptide linkages for TRP }
 link pept head - TRP tail + ALA end
@@ -2127,7 +2220,8 @@ link pept head - TRP tail + NEP end
 link pept head - TRP tail + ILE end
 link pept head - TRP tail + LYS end
 link pept head - TRP tail + ALY end
-link pept head - TRP tail + HLY end
+link pept head - TRP tail + SLL end
+link pept head - TRP tail + LYZ end
 link pept head - TRP tail + MLY end
 link pept head - TRP tail + MLZ end
 link pept head - TRP tail + M3L end
@@ -2157,7 +2251,7 @@ link pept head - TRP tail + PNS end
 link pept head - TRP tail + QSR end
 link pctn head - TRP tail + CTN end
 link pept head - TRP tail + NME end
-link pept head - TRP tail + CIR end
+link ppc1 head - TRP tail + CIR end
  
 { peptide linkages for TYR }
 link pept head - TYR tail + ALA end
@@ -2177,7 +2271,8 @@ link pept head - TYR tail + NEP end
 link pept head - TYR tail + ILE end
 link pept head - TYR tail + LYS end
 link pept head - TYR tail + ALY end
-link pept head - TYR tail + HLY end
+link pept head - TYR tail + SLL end
+link pept head - TYR tail + LYZ end
 link pept head - TYR tail + MLY end
 link pept head - TYR tail + MLZ end
 link pept head - TYR tail + M3L end
@@ -2207,7 +2302,7 @@ link pept head - TYR tail + PNS end
 link pept head - TYR tail + QSR end
 link pctn head - TYR tail + CTN end
 link pept head - TYR tail + NME end
-link pept head - TYR tail + CIR end
+link ppc1 head - TYR tail + CIR end
  
 { peptide linkages for TYP }
 link pept head - TYP tail + ALA end
@@ -2227,7 +2322,8 @@ link pept head - TYP tail + NEP end
 link pept head - TYP tail + ILE end
 link pept head - TYP tail + LYS end
 link pept head - TYP tail + ALY end
-link pept head - TYP tail + HLY end
+link pept head - TYP tail + SLL end
+link pept head - TYP tail + LYZ end
 link pept head - TYP tail + MLY end
 link pept head - TYP tail + MLZ end
 link pept head - TYP tail + M3L end
@@ -2257,7 +2353,7 @@ link pept head - TYP tail + PNS end
 link pept head - TYP tail + QSR end
 link pctn head - TYP tail + CTN end
 link pept head - TYP tail + NME end
-link pept head - TYP tail + CIR end
+link ppc1 head - TYP tail + CIR end
  
 { peptide linkages for PTR - same as TYP }
 link pept head - PTR tail + ALA end
@@ -2277,7 +2373,8 @@ link pept head - PTR tail + NEP end
 link pept head - PTR tail + ILE end
 link pept head - PTR tail + LYS end
 link pept head - PTR tail + ALY end
-link pept head - PTR tail + HLY end
+link pept head - PTR tail + SLL end
+link pept head - PTR tail + LYZ end
 link pept head - PTR tail + MLY end
 link pept head - PTR tail + MLZ end
 link pept head - PTR tail + M3L end
@@ -2307,7 +2404,7 @@ link pept head - PTR tail + PNS end
 link pept head - PTR tail + QSR end
 link pctn head - PTR tail + CTN end
 link pept head - PTR tail + NME end
-link pept head - PTR tail + CIR end
+link ppc1 head - PTR tail + CIR end
  
 { peptide linkages for TYS }
 link pept head - TYS tail + ALA end
@@ -2327,7 +2424,8 @@ link pept head - TYS tail + NEP end
 link pept head - TYS tail + ILE end
 link pept head - TYS tail + LYS end
 link pept head - TYS tail + ALY end
-link pept head - TYS tail + HLY end
+link pept head - TYS tail + SLL end
+link pept head - TYS tail + LYZ end
 link pept head - TYS tail + MLY end
 link pept head - TYS tail + MLZ end
 link pept head - TYS tail + M3L end
@@ -2357,7 +2455,7 @@ link pept head - TYS tail + PNS end
 link pept head - TYS tail + QSR end
 link pctn head - TYS tail + CTN end
 link pept head - TYS tail + NME end
-link pept head - TYS tail + CIR end
+link ppc1 head - TYS tail + CIR end
  
 { peptide linkages for HYP }
 link pept head - HYP tail + ALA end
@@ -2377,7 +2475,8 @@ link pept head - HYP tail + NEP end
 link pept head - HYP tail + ILE end
 link pept head - HYP tail + LYS end
 link pept head - HYP tail + ALY end
-link pept head - HYP tail + HLY end
+link pept head - HYP tail + SLL end
+link pept head - HYP tail + LYZ end
 link pept head - HYP tail + MLY end
 link pept head - HYP tail + MLZ end
 link pept head - HYP tail + M3L end
@@ -2405,7 +2504,7 @@ link pept head - HYP tail + HY3 end
 link pept head - HYP tail + DDZ end
 link pept head - HYP tail + QSR end
 link pept head - HYP tail + PNS end
-link pept head - HYP tail + CIR end
+link ppc1 head - HYP tail + CIR end
 
 { peptide linkages for HY3 }
 link pept head - HY3 tail + ALA end
@@ -2425,7 +2524,8 @@ link pept head - HY3 tail + NEP end
 link pept head - HY3 tail + ILE end
 link pept head - HY3 tail + LYS end
 link pept head - HY3 tail + ALY end
-link pept head - HY3 tail + HLY end
+link pept head - HY3 tail + SLL end
+link pept head - HY3 tail + LYZ end
 link pept head - HY3 tail + MLY end
 link pept head - HY3 tail + MLZ end
 link pept head - HY3 tail + M3L end
@@ -2453,7 +2553,7 @@ link pept head - HY3 tail + HY3 end
 link pept head - HY3 tail + DDZ end
 link pept head - HY3 tail + QSR end
 link pept head - HY3 tail + PNS end
-link pept head - HY3 tail + CIR end
+link ppc1 head - HY3 tail + CIR end
 
 { peptide linkages for DDZ }
 link pept head - DDZ tail + ALA end
@@ -2473,7 +2573,8 @@ link pept head - DDZ tail + NEP end
 link pept head - DDZ tail + ILE end
 link pept head - DDZ tail + LYS end
 link pept head - DDZ tail + ALY end
-link pept head - DDZ tail + HLY end
+link pept head - DDZ tail + SLL end
+link pept head - DDZ tail + LYZ end
 link pept head - DDZ tail + MLY end
 link pept head - DDZ tail + MLZ end
 link pept head - DDZ tail + M3L end
@@ -2502,7 +2603,7 @@ link pept head - DDZ tail + PNS end
 link pept head - DDZ tail + QSR end
 link pctn head - DDZ tail + CTN end
 link pept head - DDZ tail + NME end
-link pept head - DDZ tail + CIR end
+link ppc1 head - DDZ tail + CIR end
 
 { peptide linkages for PNS }
 link pept head - PNS tail + ALA end
@@ -2522,7 +2623,8 @@ link pept head - PNS tail + NEP end
 link pept head - PNS tail + ILE end
 link pept head - PNS tail + LYS end
 link pept head - PNS tail + ALY end
-link pept head - PNS tail + HLY end
+link pept head - PNS tail + SLL end
+link pept head - PNS tail + LYZ end
 link pept head - PNS tail + MLY end
 link pept head - PNS tail + MLZ end
 link pept head - PNS tail + M3L end
@@ -2552,7 +2654,7 @@ link pept head - PNS tail + PNS end
 link pept head - PNS tail + QSR end
 link pctn head - PNS tail + CTN end
 link pept head - PNS tail + NME end
-link pept head - PNS tail + CIR end
+link ppc1 head - PNS tail + CIR end
  
 { peptide linkages for QSR }
 link pept head - QSR tail + ALA end
@@ -2572,7 +2674,8 @@ link pept head - QSR tail + NEP end
 link pept head - QSR tail + ILE end
 link pept head - QSR tail + LYS end
 link pept head - QSR tail + ALY end
-link pept head - QSR tail + HLY end
+link pept head - QSR tail + SLL end
+link pept head - QSR tail + LYZ end
 link pept head - QSR tail + MLY end
 link pept head - QSR tail + MLZ end
 link pept head - QSR tail + M3L end
@@ -2602,57 +2705,57 @@ link pept head - QSR tail + PNS end
 link pept head - QSR tail + QSR end
 link pctn head - QSR tail + CTN end
 link pept head - QSR tail + NME end
-link pept head - QSR tail + CIR end
+link ppc1 head - QSR tail + CIR end
 
 { peptide linkages for CIR }
-link pept head - CIR tail + ALA end
-link pept head - CIR tail + CYS end
-link pept head - CIR tail + CFE end
-link pept head - CIR tail + CYM end
-link pept head - CIR tail + CYF end
-link pept head - CIR tail + CYC end
-link pept head - CIR tail + CSP end
-link pept head - CIR tail + ASP end
-link pept head - CIR tail + ASH end
-link pept head - CIR tail + GLU end
-link pept head - CIR tail + GLH end
-link pept head - CIR tail + PHE end
-link pept head - CIR tail + HIS end
-link pept head - CIR tail + NEP end
-link pept head - CIR tail + ILE end
-link pept head - CIR tail + LYS end
-link pept head - CIR tail + ALY end
-link pept head - CIR tail + HLY end
-link pept head - CIR tail + MLY end
-link pept head - CIR tail + MLZ end
-link pept head - CIR tail + M3L end
-link pept head - CIR tail + LEU end
-link pept head - CIR tail + MET end
-link pept head - CIR tail + MSE end
-link pept head - CIR tail + ASN end
-link pept head - CIR tail + PRO end
-link pept head - CIR tail + GLN end
-link pept head - CIR tail + ARG end
-link pept head - CIR tail + SER end
-link pept head - CIR tail + SEC end
-link pept head - CIR tail + SEP end
-link pept head - CIR tail + THR end
-link pept head - CIR tail + THP end
-link pept head - CIR tail + TOP end
-link pept head - CIR tail + VAL end
-link pept head - CIR tail + TRP end
-link pept head - CIR tail + TYR end
-link pept head - CIR tail + TYP end
-link pept head - CIR tail + PTR end
-link pept head - CIR tail + TYS end
-link pept head - CIR tail + HYP end
-link pept head - CIR tail + HY3 end
-link pept head - CIR tail + DDZ end
-link pept head - CIR tail + PNS end
-link pept head - CIR tail + QSR end
+link ppc2 head - CIR tail + ALA end
+link ppc2 head - CIR tail + CYS end
+link ppc2 head - CIR tail + CFE end
+link ppc2 head - CIR tail + CYM end
+link ppc2 head - CIR tail + CYF end
+link ppc2 head - CIR tail + CYC end
+link ppc2 head - CIR tail + CSP end
+link ppc2 head - CIR tail + ASP end
+link ppc2 head - CIR tail + ASH end
+link ppc2 head - CIR tail + GLU end
+link ppc2 head - CIR tail + GLH end
+link ppc2 head - CIR tail + PHE end
+link ppc2 head - CIR tail + HIS end
+link ppc2 head - CIR tail + NEP end
+link ppc2 head - CIR tail + ILE end
+link ppc2 head - CIR tail + LYS end
+link ppc2 head - CIR tail + ALY end
+link ppc2 head - CIR tail + SLL end
+link ppc2 head - CIR tail + LYZ end
+link ppc2 head - CIR tail + MLY end
+link ppc2 head - CIR tail + MLZ end
+link ppc2 head - CIR tail + M3L end
+link ppc2 head - CIR tail + LEU end
+link ppc2 head - CIR tail + MET end
+link ppc2 head - CIR tail + MSE end
+link ppc2 head - CIR tail + ASN end
+link ppc2 head - CIR tail + GLN end
+link ppc2 head - CIR tail + ARG end
+link ppc2 head - CIR tail + SER end
+link ppc2 head - CIR tail + SEC end
+link ppc2 head - CIR tail + SEP end
+link ppc2 head - CIR tail + THR end
+link ppc2 head - CIR tail + THP end
+link ppc2 head - CIR tail + TOP end
+link ppc2 head - CIR tail + VAL end
+link ppc2 head - CIR tail + TRP end
+link ppc2 head - CIR tail + TYR end
+link ppc2 head - CIR tail + TYP end
+link ppc2 head - CIR tail + PTR end
+link ppc2 head - CIR tail + TYS end
+link ppc2 head - CIR tail + HYP end
+link ppc2 head - CIR tail + HY3 end
+link ppc2 head - CIR tail + DDZ end
+link ppc2 head - CIR tail + PNS end
+link ppc2 head - CIR tail + QSR end
 link pctn head - CIR tail + CTN end
-link pept head - CIR tail + NME end
-link pept head - CIR tail + CIR end
+link ppc2 head - CIR tail + NME end
+link ppcc head - CIR tail + CIR end
 
 first PROP tail + PRO end
 first PROP tail + HYP end
@@ -2678,7 +2781,8 @@ first NTER tail + NEP end
 first NTER tail + ILE end
 first NTER tail + LYS end
 first NTER tail + ALY end
-first NTER tail + HLY end
+first NTER tail + SLL end
+first NTER tail + LYZ end
 first NTER tail + MLY end
 first NTER tail + MLZ end
 first NTER tail + M3L end
@@ -2726,7 +2830,8 @@ last CTER head - NEP end
 last CTER head - ILE end
 last CTER head - LYS end
 last CTER head - ALY end
-last CTER head - HLY end
+last CTER head - SLL end
+last CTER head - LYZ end
 last CTER head - MLY end
 last CTER head - MLZ end
 last CTER head - M3L end

@@ -21,8 +21,7 @@ from haddock.modules.analysis.dnascan.dnascan import (
     find_base_pairs,
     get_atoms_to_keep,
     group_scan_by_cluster,
-    is_cross_type,
-    mutate,
+    _mutate_residues,
     validate_scan_bases,
     wc_atom,
     write_scan_out,
@@ -304,7 +303,7 @@ def test_interface_scanner_double_mutations(mocker, interface_scanner):
         assert job.ori_resname != job.target_resname
         assert job.partner_target_resname == COMPLEMENT[job.target_resname]
     # B7 and B32 form a single base pair: it must be scanned only once, from
-    # the first-encountered nucleotide (B7). B32 must never be a primary.
+    # the lowest-numbered nucleotide (B7). B32 must never be a primary.
     assert 32 not in {job.resid for job in mutation_jobs}
     # base pair B2:B37 -> 3 jobs (DG to DA/DC/DT); base pair B7:B32 -> 3 jobs
     assert len(mutation_jobs) == 6
@@ -312,6 +311,22 @@ def test_interface_scanner_double_mutations(mocker, interface_scanner):
     b2_targets = {j.target_resname for j in mutation_jobs if j.resid == 2}
     assert b2_targets == {"DA", "DC", "DT"}
     assert all(j.partner_resid == 37 for j in mutation_jobs if j.resid == 2)
+
+
+def test_iter_mutations_order_independent():
+    """A base pair is named the same whatever the interface order (#1791)."""
+    resname_dict = {"B-4": "DA", "B-35": "DT"}
+    base_pairs = {("B", 4): ("B", 35, "DT"), ("B", 35): ("B", 4, "DA")}
+    mutations = [
+        list(
+            InterfaceScanner._iter_mutations(
+                interface, resname_dict, base_pairs, DEFAULT_SCAN_BASES
+            )
+        )
+        for interface in ({"B": [4, 35]}, {"B": [35, 4]})
+    ]
+    assert mutations[0] == mutations[1]
+    assert {mut[:2] for mut in mutations[0]} == {("B", 4)}
 
 
 def test_interface_scanner_skips_unpaired(mocker, dna_model_list, params):
@@ -413,7 +428,7 @@ def test_mutate_double_cross_type(dna_model_list, monkeypatch):
         monkeypatch.chdir(path=tmpdir)
         # B2 is DG (purine); mutate to DC (pyrimidine, cross-type). Partner B37
         # is DC and must be mutated to the complement of DC, i.e. DG.
-        mut_pdb_fname = mutate(mut_fname, "B", 2, "DC", "B", 37, "DG")
+        mut_pdb_fname = _mutate_residues(mut_fname, {("B", 2): "DC", ("B", 37): "DG"})
 
         assert mut_pdb_fname == Path("protdna_complex_1-B_G2C-C37G.pdb")
         assert os.path.exists(mut_pdb_fname)
@@ -458,7 +473,7 @@ def test_mutate_double_same_type_keeps_ring(dna_model_list, monkeypatch):
         mut_fname = Path(golden_data, dna_model_list[0].file_name)
         monkeypatch.chdir(path=tmpdir)
         # B2 DG -> DA (purine->purine) ; partner B37 DC -> DT (pyrimidine)
-        mut_pdb_fname = mutate(mut_fname, "B", 2, "DA", "B", 37, "DT")
+        mut_pdb_fname = _mutate_residues(mut_fname, {("B", 2): "DA", ("B", 37): "DT"})
 
         primary_atoms = []
         with open(mut_pdb_fname) as fh:
@@ -484,29 +499,50 @@ def test_mutate_raises_on_bad_base(dna_model_list, monkeypatch):
         mut_fname = Path(golden_data, dna_model_list[0].file_name)
         monkeypatch.chdir(path=tmpdir)
         with pytest.raises(KeyError):
-            mutate(mut_fname, "B", 2, "HOH", "B", 37, "DT")
+            _mutate_residues(mut_fname, {("B", 2): "HOH", ("B", 37): "DT"})
 
 
 """Test the base-pair (double) mutation execution"""
 
 
-def test_is_cross_type():
-    """A cross-type mutation changes the base ring type."""
-    assert is_cross_type("DG", "DC") is True  # purine -> pyrimidine
-    assert is_cross_type("DC", "DG") is True  # pyrimidine -> purine
-    assert is_cross_type("DG", "DA") is False  # purine -> purine
-    assert is_cross_type("DC", "DT") is False  # pyrimidine -> pyrimidine
+# Two-pass wild-type baseline used by the run tests.
+_NATIVE = (-105.0, -11.0, -255.0, -6.0, 1050.0)
 
 
-# One-pass and two-pass wild-type baselines used by the run tests. They are
-# deliberately different so that the tests can verify which baseline is used.
-_NATIVE_1STEP = (-100.0, -10.0, -250.0, -5.0, 1000.0)
-_NATIVE_2STEP = (-105.0, -11.0, -255.0, -6.0, 1050.0)
+def _run_bp_job(mocker, ori, target, p_ori, p_target):
+    """Run a ModelBasePairMutation with mocked mutation and CNS scoring.
 
+    Return the result and the mutations applied at each step.
+    """
+    applied = []
 
-def _make_bp_job(ori, target, p_ori, p_target, output_mutants=False):
-    """Helper to build a ModelBasePairMutation with fixed native scores."""
-    return ModelBasePairMutation(
+    def fake_mutate_residues(pdb_f, mutations):
+        applied.append(dict(mutations))
+        (chain, resid), res = next(iter(mutations.items()))
+        p = Path(f"step_{chain}{resid}{res}.pdb")
+        p.write_text("ATOM\n")
+        return p
+
+    mocker.patch(
+        "haddock.modules.analysis.dnascan.dnascan._mutate_residues",
+        side_effect=fake_mutate_residues,
+    )
+    step_scores = iter(
+        [
+            (-50.0, -5.0, -100.0, -2.0, 500.0),  # step 1 (discarded)
+            (-90.0, -9.0, -200.0, -4.0, 900.0),  # step 2 (kept)
+        ]
+    )
+
+    def fake_calc(pdb_f, run_dir=None, outputpdb=False, **kwargs):
+        if outputpdb:
+            Path(f"{Path(pdb_f).stem}_hs.pdb").write_text("ATOM\n")
+        return next(step_scores)
+
+    mock_calc = mocker.patch(
+        "haddock.modules.analysis.dnascan.dnascan.calc_score", side_effect=fake_calc
+    )
+    result = ModelBasePairMutation(
         model_path=Path("model.pdb"),
         model_id="m",
         chain="B",
@@ -517,136 +553,47 @@ def _make_bp_job(ori, target, p_ori, p_target, output_mutants=False):
         partner_resid=37,
         partner_ori_resname=p_ori,
         partner_target_resname=p_target,
-        native_scores=_NATIVE_1STEP,
-        native_scores_2step=_NATIVE_2STEP,
-        output_mutants=output_mutants,
-    )
+        native_scores=_NATIVE,
+    ).run()
+    # the first CNS call regularises the intermediate (writes minimized pdb)
+    assert mock_calc.call_count == 2
+    assert mock_calc.call_args_list[0].kwargs["outputpdb"] is True
+    return result, applied
 
 
-def test_bp_mutation_same_type_single_cns_call(mocker, monkeypatch):
-    """A same-ring-type base-pair mutation uses a single CNS call."""
-    with tempfile.TemporaryDirectory() as tmpdir:
-        monkeypatch.chdir(tmpdir)
+@pytest.mark.parametrize(
+    "pair, step1, step2",
+    [
+        # same type: DG->DA, partner DC->DT
+        (("DG", "DA", "DC", "DT"), {("B", 2): "DA"}, {("B", 37): "DT"}),
+        # cross type: DG->DC, partner DC->DG
+        (("DG", "DC", "DC", "DG"), {("B", 2): "DC"}, {("B", 37): "DG"}),
+        # cross type, partner is the purine: DC->DG, partner DG->DC
+        (("DC", "DG", "DG", "DC"), {("B", 37): "DC"}, {("B", 2): "DG"}),
+    ],
+)
+def test_bp_mutation_two_cns_steps(mocker, monkeypatch, tmp_path, pair, step1, step2):
+    """Every base pair is scored in two CNS steps against the same baseline."""
+    monkeypatch.chdir(tmp_path)
+    result, applied = _run_bp_job(mocker, *pair)
 
-        def fake_mutate(pdb_f, tc, tr, tt, pc, pr, pt):
-            p = Path("mut.pdb")
-            p.write_text("ATOM\n")
-            return p
-
-        mocker.patch(
-            "haddock.modules.analysis.dnascan.dnascan.mutate", side_effect=fake_mutate
-        )
-        mock_calc = mocker.patch(
-            "haddock.modules.analysis.dnascan.dnascan.calc_score",
-            return_value=(-90.0, -9.0, -200.0, -4.0, 900.0),
-        )
-        # DG->DA (purine->purine), partner DC->DT (pyrimidine->pyrimidine)
-        result = _make_bp_job("DG", "DA", "DC", "DT").run()
-        assert result.success
-        assert mock_calc.call_count == 1
-        assert result.mutant_scores == (-90.0, -9.0, -200.0, -4.0, 900.0)
-        # same-type mutants use the one-pass wild-type baseline
-        assert result.delta_scores[0] == pytest.approx(_NATIVE_1STEP[0] - (-90.0))
+    assert result.success
+    # the purine of the original pair is mutated first, then its partner
+    assert applied == [step1, step2]
+    # the scores/energies of the second (final) CNS call are kept
+    assert result.mutant_scores == (-90.0, -9.0, -200.0, -4.0, 900.0)
+    assert result.delta_scores[0] == pytest.approx(_NATIVE[0] - (-90.0))
 
 
-def test_bp_mutation_cross_type_two_cns_calls(mocker, monkeypatch):
-    """A cross-type base-pair mutation uses two sequential CNS calls."""
-    with tempfile.TemporaryDirectory() as tmpdir:
-        monkeypatch.chdir(tmpdir)
-
-        applied = []
-
-        def fake_mutate_residues(pdb_f, mutations):
-            applied.append(dict(mutations))
-            (chain, resid), target = next(iter(mutations.items()))
-            p = Path(f"step_{chain}{resid}{target}.pdb")
-            p.write_text("ATOM\n")
-            return p
-
-        mocker.patch(
-            "haddock.modules.analysis.dnascan.dnascan._mutate_residues",
-            side_effect=fake_mutate_residues,
-        )
-
-        step_scores = iter(
-            [
-                (-50.0, -5.0, -100.0, -2.0, 500.0),  # step 1 (discarded)
-                (-90.0, -9.0, -200.0, -4.0, 900.0),  # step 2 (kept)
-            ]
-        )
-
-        def fake_calc(pdb_f, run_dir=None, outputpdb=False, **kwargs):
-            if outputpdb:
-                Path(f"{Path(pdb_f).stem}_hs.pdb").write_text("ATOM\n")
-            return next(step_scores)
-
-        mock_calc = mocker.patch(
-            "haddock.modules.analysis.dnascan.dnascan.calc_score",
-            side_effect=fake_calc,
-        )
-        # DG->DC (purine->pyrimidine), partner DC->DG (pyrimidine->purine)
-        result = _make_bp_job("DG", "DC", "DC", "DG").run()
-
-        assert result.success
-        assert mock_calc.call_count == 2
-        # the scores/energies of the second (final) CNS call are kept
-        assert result.mutant_scores == (-90.0, -9.0, -200.0, -4.0, 900.0)
-        # cross-type mutants are compared to the two-pass wild-type baseline
-        assert result.delta_scores[0] == pytest.approx(_NATIVE_2STEP[0] - (-90.0))
-        # step 1 mutates the purine->pyrimidine nucleotide (primary DG->DC)
-        assert applied[0] == {("B", 2): "DC"}
-        # step 2 mutates the pyrimidine->purine nucleotide (partner DC->DG)
-        assert applied[1] == {("B", 37): "DG"}
-        # the first CNS call regularises the intermediate (writes minimized pdb)
-        assert mock_calc.call_args_list[0].kwargs["outputpdb"] is True
-
-
-def test_bp_mutation_cross_type_step_order_partner_purine(mocker, monkeypatch):
-    """When the partner is the purine->pyrimidine one, it is mutated first."""
-    with tempfile.TemporaryDirectory() as tmpdir:
-        monkeypatch.chdir(tmpdir)
-
-        applied = []
-
-        def fake_mutate_residues(pdb_f, mutations):
-            applied.append(dict(mutations))
-            (chain, resid), target = next(iter(mutations.items()))
-            p = Path(f"step_{chain}{resid}{target}.pdb")
-            p.write_text("ATOM\n")
-            return p
-
-        mocker.patch(
-            "haddock.modules.analysis.dnascan.dnascan._mutate_residues",
-            side_effect=fake_mutate_residues,
-        )
-
-        def fake_calc(pdb_f, run_dir=None, outputpdb=False, **kwargs):
-            if outputpdb:
-                Path(f"{Path(pdb_f).stem}_hs.pdb").write_text("ATOM\n")
-            return (-90.0, -9.0, -200.0, -4.0, 900.0)
-
-        mocker.patch(
-            "haddock.modules.analysis.dnascan.dnascan.calc_score", side_effect=fake_calc
-        )
-        # primary DC->DG (pyrimidine->purine), partner DG->DC (purine->pyrimidine)
-        result = _make_bp_job("DC", "DG", "DG", "DC").run()
-
-        assert result.success
-        # step 1 is the purine->pyrimidine one, which here is the partner (B37)
-        assert applied[0] == {("B", 37): "DC"}
-        # step 2 is the pyrimidine->purine primary (B2)
-        assert applied[1] == {("B", 2): "DG"}
-
-
-def test_compute_native_baselines_two_passes(
+def test_compute_native_baseline_two_passes(
     mocker, dna_model_list, params, monkeypatch
 ):
-    """The wild-type baseline is scored with one and with two CNS passes."""
+    """The wild-type baseline is scored with two CNS passes."""
     with tempfile.TemporaryDirectory() as tmpdir:
         monkeypatch.chdir(tmpdir)
         scanner = InterfaceScanner(model=dna_model_list[0], params=params)
 
-        scores = iter([(-100.0, -10.0, -250.0, -5.0, 1000.0), _NATIVE_2STEP])
+        scores = iter([(-100.0, -10.0, -250.0, -5.0, 1000.0), _NATIVE])
 
         def fake_calc(pdb_f, run_dir=None, outputpdb=False, **kwargs):
             if outputpdb:
@@ -656,11 +603,10 @@ def test_compute_native_baselines_two_passes(
         mock_calc = mocker.patch(
             "haddock.modules.analysis.dnascan.dnascan.calc_score", side_effect=fake_calc
         )
-        native, native_2step = scanner._compute_native_baselines()
+        native = scanner._compute_native_baseline()
 
         assert mock_calc.call_count == 2
-        assert native == (-100.0, -10.0, -250.0, -5.0, 1000.0)
-        assert native_2step == _NATIVE_2STEP
+        assert native == _NATIVE
         # the first pass writes the energy-minimized WT, the second re-scores it
         assert mock_calc.call_args_list[0].kwargs["outputpdb"] is True
         assert mock_calc.call_args_list[1].kwargs["outputpdb"] is False
@@ -673,7 +619,7 @@ def test_write_delta_score_to_pdb(dna_model_list, results_by_model, monkeypatch)
     with tempfile.TemporaryDirectory() as tmpdir:
         mut_fname = Path(golden_data, dna_model_list[0].file_name)
         monkeypatch.chdir(path=tmpdir)
-        mut_pdb_fname = mutate(mut_fname, "B", 2, "DA", "B", 37, "DT")
+        mut_pdb_fname = _mutate_residues(mut_fname, {("B", 2): "DA", ("B", 37): "DT"})
         dna_model_list[0].file_name = mut_pdb_fname
         dna_model_list[0].path = tmpdir
         add_delta_to_bfactor_obj = AddDeltaBFactor(

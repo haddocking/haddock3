@@ -11,19 +11,16 @@ target base and its base-pairing partner on the complementary strand is
 mutated to the complementary base so that a valid Watson-Crick pair is
 preserved (e.g. A:T -> G:C).
 
-Same-ring-type base-pair mutations are applied simultaneously and scored in a
-single CNS call. Cross-ring-type base-pair mutations (where the two nucleotides
-swap ring type, one purine -> pyrimidine and its partner pyrimidine -> purine)
-are instead performed in two sequential, CNS-regularised steps: first the
-purine -> pyrimidine mutation is applied and energy-minimised by CNS, then the
-pyrimidine -> purine mutation is applied to that minimised intermediate and
-scored by CNS. The score and energies of the second (final) CNS call are the
-ones reported and plotted.
+Every base-pair mutation is performed in two sequential, CNS-regularised
+steps: first one nucleotide is mutated and energy-minimised by CNS, then its
+partner is mutated in that minimised intermediate and scored by CNS. For
+cross-ring-type mutations (one purine -> pyrimidine and its partner
+pyrimidine -> purine) the purine -> pyrimidine mutation is done first. The score
+and energies of the second (final) CNS call are the ones reported and plotted.
 
-To keep the comparison consistent, each mutant is compared against a wild-type
-baseline that went through the same number of CNS minimisation passes: a
-one-pass baseline for same-ring-type mutants and a two-pass baseline (the wild
-type minimised and then re-scored) for cross-ring-type mutants.
+To keep the comparison consistent, all mutants are compared against a wild-type
+baseline that went through the same two CNS minimisation passes (the wild type
+minimised and then re-scored).
 """
 
 import os
@@ -170,21 +167,6 @@ def validate_scan_bases(scan_bases: List[str]) -> List[str]:
     )
 
 
-def is_cross_type(ori_resname: str, target_resname: str) -> bool:
-    """Return True if a mutation changes the base ring type.
-
-    A cross-type mutation converts a purine into a pyrimidine or vice versa.
-
-    Parameters
-    ----------
-    ori_resname : str
-        Original (wild-type) residue name.
-    target_resname : str
-        Target base residue name.
-    """
-    return (ori_resname in PURINES) != (target_resname in PURINES)
-
-
 def _mutate_residues(pdb_f, mutations: Dict[Tuple[str, int], str]) -> Path:
     """Apply one or more nucleotide mutations to a PDB file.
 
@@ -260,55 +242,6 @@ def _mutate_residues(pdb_f, mutations: Dict[Tuple[str, int], str]) -> Path:
     with open(mut_pdb_fname, "w") as fh:
         fh.write("".join(mut_pdb_l))
     return mut_pdb_fname
-
-
-def mutate(
-    pdb_f,
-    target_chain,
-    target_resid,
-    mut_resname,
-    partner_chain,
-    partner_resid,
-    partner_mut_resname,
-):
-    """
-    Perform a Watson-Crick double mutation of a base pair in a PDB file.
-
-    Both the selected nucleotide and its base-pairing partner are mutated at
-    once so that a valid Watson-Crick pair is preserved. See
-    ``_mutate_residues`` for the details of how atoms are kept and renamed.
-
-    Parameters
-    ----------
-    pdb_f : str
-        Path to the pdb file.
-    target_chain : str
-        Chain of the primary nucleotide to be mutated.
-    target_resid : int
-        Residue number of the primary nucleotide to be mutated.
-    mut_resname : str
-        Residue name of the target base for the primary nucleotide
-        (e.g. ``DA``, ``DC``, ``DG``, ``DT``).
-    partner_chain : str
-        Chain of the base-pairing partner nucleotide.
-    partner_resid : int
-        Residue number of the base-pairing partner nucleotide.
-    partner_mut_resname : str
-        Residue name of the target base for the partner nucleotide (the
-        Watson-Crick complement of ``mut_resname``).
-
-    Returns
-    -------
-    mut_pdb_fname : Path
-        Path to the mutated pdb file.
-    """
-    return _mutate_residues(
-        pdb_f,
-        {
-            (target_chain, target_resid): mut_resname,
-            (partner_chain, partner_resid): partner_mut_resname,
-        },
-    )
 
 
 def find_base_pairs(
@@ -559,24 +492,17 @@ class InterfaceScanner(_BaseInterfaceScanner):
         super().__init__(model, params)
         self.scan_bases = list(scan_bases) if scan_bases else list(DEFAULT_SCAN_BASES)
 
-    def _compute_native_baselines(
-        self,
-    ) -> Tuple[
-        Tuple[float, float, float, float, float],
-        Tuple[float, float, float, float, float],
-    ]:
-        """Return the one-pass and two-pass wild-type score baselines.
+    def _compute_native_baseline(self) -> Tuple[float, float, float, float, float]:
+        """Return the two-pass wild-type score baseline.
 
-        The one-pass baseline is the score of the wild-type model (matching the
-        single CNS call used for same-ring-type mutants). The two-pass baseline
-        scores the CNS energy-minimised wild type a second time, so that it
-        matches the two sequential CNS steps used to score cross-ring-type
-        base-pair mutations. Both are computed once per model.
+        The CNS energy-minimised wild type is scored a second time, so that the
+        baseline matches the two sequential CNS steps used to score every
+        base-pair mutation. It is computed once per model.
 
         Returns
         -------
         tuple
-            ``(native_scores, native_scores_2step)``.
+            Wild-type scores (score, vdw, elec, desolv, bsa).
         """
         sc_dir_1 = f"haddock3-score-{self.model_id}-{os.getpid()}-nat1"
         sc_dir_2 = f"haddock3-score-{self.model_id}-{os.getpid()}-nat2"
@@ -609,7 +535,7 @@ class InterfaceScanner(_BaseInterfaceScanner):
             for d in (sc_dir_1, sc_dir_2):
                 if os.path.exists(d):
                     shutil.rmtree(d)
-        return native_scores, native_scores_2step
+        return native_scores_2step
 
     @staticmethod
     def _iter_mutations(interface, resname_dict, base_pairs, scan_bases):
@@ -643,8 +569,11 @@ class InterfaceScanner(_BaseInterfaceScanner):
         # Keep track of base pairs already scheduled so that a pair is not
         # scanned twice (once from each of its two nucleotides).
         scheduled_pairs = set()
-        for chain, residues in interface.items():
-            for res in residues:
+        # Iterate in sorted order: the interface comes from a set of contacts,
+        # so its order changes between runs. Sorting names each base pair from
+        # its lowest (chain, resid) nucleotide in every run.
+        for chain, residues in sorted(interface.items()):
+            for res in sorted(residues):
                 ori_resname = resname_dict[f"{chain}-{res}"]
                 # Only scan DNA nucleotides, skip protein/other residues
                 if ori_resname not in DNA_RESIDUES:
@@ -695,13 +624,9 @@ class InterfaceScanner(_BaseInterfaceScanner):
             The base-pair mutation jobs to perform for this model.
         """
         try:
-            # Calculate the wild-type score baselines. Two baselines are used
-            # so that each mutant is compared against a wild type that has gone
-            # through the same number of CNS minimisation passes:
-            #   * native_scores       : one CNS pass  (same-ring-type mutants)
-            #   * native_scores_2step : two CNS passes (cross-ring-type mutants,
-            #     which are themselves scored in two sequential CNS steps)
-            native_scores, native_scores_2step = self._compute_native_baselines()
+            # Calculate the wild-type score baseline, with the same two CNS
+            # minimisation passes as the mutants
+            native_scores = self._compute_native_baseline()
 
             # Load coordinates
             atoms = get_atoms(self.model_path)
@@ -752,7 +677,6 @@ class InterfaceScanner(_BaseInterfaceScanner):
                     partner_ori_resname=partner_ori,
                     partner_target_resname=partner_target,
                     native_scores=native_scores,
-                    native_scores_2step=native_scores_2step,
                     output_mutants=output_mutants,
                     ligand_param_fname=self.ligand_param_fname,
                     ligand_top_fname=self.ligand_top_fname,
@@ -782,7 +706,6 @@ class ModelBasePairMutation:
         partner_ori_resname: str,
         partner_target_resname: str,
         native_scores: Tuple[float, float, float, float, float],
-        native_scores_2step: Optional[Tuple[float, float, float, float, float]] = None,
         output_mutants: bool = False,
         ligand_param_fname: Union[Path, str] = "",
         ligand_top_fname: Union[Path, str] = "",
@@ -813,12 +736,8 @@ class ModelBasePairMutation:
         partner_target_resname : str
             Target base name for the base-pairing partner (WC complement)
         native_scores : tuple
-            Wild-type model scores from a single CNS pass (score, vdw, elec,
-            desolv, bsa); used as the baseline for same-ring-type mutants.
-        native_scores_2step : tuple, optional
-            Wild-type model scores from two CNS passes; used as the baseline for
-            cross-ring-type mutants (which are scored in two sequential CNS
-            steps). Defaults to ``native_scores`` when not provided.
+            Wild-type model scores from two CNS passes (score, vdw, elec,
+            desolv, bsa), matching the two CNS steps used for the mutant.
         output_mutants : bool
             Whether to keep mutant PDB files
         ligand_param_fname : Union[Path, str]
@@ -837,9 +756,6 @@ class ModelBasePairMutation:
         self.partner_ori_resname = partner_ori_resname
         self.partner_target_resname = partner_target_resname
         self.native_scores = native_scores
-        self.native_scores_2step = (
-            native_scores_2step if native_scores_2step is not None else native_scores
-        )
         self.output_mutants = output_mutants
         self.ligand_param_fname = ligand_param_fname
         self.ligand_top_fname = ligand_top_fname
@@ -854,68 +770,23 @@ class ModelBasePairMutation:
         )
         return Path(self.model_path.name.replace(".pdb", f"-{self.chain}_{mut_id}.pdb"))
 
-    def _score_same_type(self, mutation_id):
-        """Score a same-ring-type base-pair mutation with a single CNS call.
+    def _score_two_step(self, mutation_id):
+        """Score a base-pair mutation with two sequential CNS calls.
 
-        Both nucleotides keep their ring type (purine <-> purine and
-        pyrimidine <-> pyrimidine), so the two mutations can be applied
-        simultaneously and rebuilt by CNS in one pass.
-        """
-        sc_dir = f"haddock3-score-{mutation_id}"
-        os.makedirs(sc_dir, exist_ok=True)
+        1. one nucleotide is mutated and energy-minimised by CNS, and
+        2. its partner is then mutated in that minimised intermediate and
+           scored by CNS.
 
-        # Perform the double (base-pair) mutation on the pdb file
-        mut_pdb = mutate(
-            self.model_path,
-            self.chain,
-            self.resid,
-            self.target_resname,
-            self.partner_chain,
-            self.partner_resid,
-            self.partner_target_resname,
-        )
-
-        mutant_scores = calc_score(
-            mut_pdb,
-            run_dir=sc_dir,
-            outputpdb=self.output_mutants,
-            ligand_param_fname=self.ligand_param_fname,
-            ligand_top_fname=self.ligand_top_fname,
-        )
-
-        # Handle output files
-        em_mut_pdb = Path(f"{mut_pdb.stem}_hs.pdb")
-        if not self.output_mutants:
-            for f in (mut_pdb, em_mut_pdb):
-                if os.path.exists(f):
-                    os.remove(f)
-        elif os.path.exists(em_mut_pdb):
-            # keep the energy-minimized mutant under the canonical name
-            shutil.move(em_mut_pdb, mut_pdb)
-        if os.path.exists(sc_dir):
-            shutil.rmtree(sc_dir)
-
-        return mutant_scores
-
-    def _score_cross_type(self, mutation_id):
-        """Score a cross-ring-type base-pair mutation with two CNS calls.
-
-        A cross-type base-pair mutation swaps the ring types of the two
-        nucleotides (one purine -> pyrimidine and its partner
-        pyrimidine -> purine). Building a whole purine ring from its three
-        anchor atoms in the same pass as the partner mutation is unreliable, so
-        the mutation is performed in two sequential, CNS-regularised steps:
-
-        1. the purine -> pyrimidine mutation is applied and energy-minimised by
-           CNS, and
-        2. the pyrimidine -> purine mutation is then applied to that minimised
-           intermediate and scored by CNS.
+        The purine of the original pair is mutated first. For a cross-ring-type
+        mutation (one purine -> pyrimidine and its partner pyrimidine ->
+        purine) this builds the new purine ring in the second step, on a
+        regularised intermediate: building it from its three anchor atoms in the
+        same pass as the partner mutation is unreliable.
 
         The scores and energies of the *second* (final) CNS call are returned
         and used for the plots.
         """
-        # Identify the purine->pyrimidine nucleotide (step 1) and the
-        # pyrimidine->purine one (step 2).
+        # Step 1 mutates the purine of the original pair, step 2 its partner.
         if self.ori_resname in PURINES:
             step1_key, step1_target = (self.chain, self.resid), self.target_resname
             step2_key, step2_target = (
@@ -936,7 +807,7 @@ class ModelBasePairMutation:
 
         intermediates = []
         try:
-            # Step 1: purine -> pyrimidine, energy-minimised by CNS
+            # Step 1: first nucleotide, energy-minimised by CNS
             step1_pdb = _mutate_residues(self.model_path, {step1_key: step1_target})
             intermediates.append(step1_pdb)
             calc_score(
@@ -954,7 +825,7 @@ class ModelBasePairMutation:
                     f"{step1_min} for the first mutation step."
                 )
 
-            # Step 2: pyrimidine -> purine on the minimised intermediate
+            # Step 2: partner nucleotide, on the minimised intermediate
             step2_pdb = _mutate_residues(step1_min, {step2_key: step2_target})
             intermediates.append(step2_pdb)
             mutant_scores = calc_score(
@@ -990,20 +861,10 @@ class ModelBasePairMutation:
         )
 
         try:
-            # Cross-type base-pair mutations (a purine and a pyrimidine swapping
-            # ring types) are performed in two sequential CNS-regularised steps;
-            # same-type mutations can be done in a single CNS call. Each mutant
-            # is compared against the wild-type baseline that went through the
-            # same number of CNS minimisation passes.
-            if is_cross_type(self.ori_resname, self.target_resname):
-                mutant_scores = self._score_cross_type(mutation_id)
-                baseline_scores = self.native_scores_2step
-            else:
-                mutant_scores = self._score_same_type(mutation_id)
-                baseline_scores = self.native_scores
+            mutant_scores = self._score_two_step(mutation_id)
 
             # Calculate deltas (native - mutant)
-            n_score, n_vdw, n_elec, n_des, n_bsa = baseline_scores
+            n_score, n_vdw, n_elec, n_des, n_bsa = self.native_scores
             m_score, m_vdw, m_elec, m_des, m_bsa = mutant_scores
             delta_scores = (
                 n_score - m_score,

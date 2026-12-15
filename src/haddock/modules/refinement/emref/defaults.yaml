@@ -59,7 +59,7 @@ logn_fname:
   group: 'distance restraints'
   explevel: easy
 logn_sigmin:
-  default: 0.1
+  default: 1.0
   type: float
   min: 0.01
   max: 100

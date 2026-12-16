@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-11-30: Added log-normal distance restraints as a new restraint class (`logn_fname`) in `rigidbody`, `flexref`, `emref`
+  and `mdref` and `logn_sigmin` (default 0.1), the minimum sigma used to scale them  - Issue #1713
 - 2026-12-11: Fixed check_coordinates.cns so a large-negative Y coordinate is detected as a blow-up (it was assigned to `$maxcoor` instead of `$mincoor` in the min-Y branch), in all 8 module copies - Issue #1842
 - 2026-12-06: Added a "Sticks" option to the Quick Styles of the Mol* viewer in the analysis report - Issue #1833
 - 2026-12-02: Fixed beta-o-glycosylation angles - Issue #1830

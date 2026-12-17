@@ -74,6 +74,10 @@ mpi = ["mpi4py>=4.0.2"]
 
 notebooks = ["py3Dmol>=2.5.2", "marimo>=0.17.6", "jupyter"]
 
+# DeepRank-Ab ships x86-64 Linux binaries
+deeprank-ab = [
+  "deeprank-ab==1.3.3; sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
 deeprank-gnn-esm = ["deeprank-gnn-esm==2.1.2"]
 
 [project.urls]

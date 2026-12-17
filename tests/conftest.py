@@ -23,6 +23,21 @@ has_deeprank = pytest.mark.skipif(
     reason="deeprank_gnn is not installed or not supported on this platform",
 )
 
+try:
+    from haddock.modules.scoring.deeprankab.deeprankab import (
+        deeprankab_is_available,
+    )
+
+    # checks the platform and finds the package without importing it
+    DEEPRANKAB_ENABLED = deeprankab_is_available()
+except (ImportError, RuntimeError):
+    DEEPRANKAB_ENABLED = False
+
+has_deeprankab = pytest.mark.skipif(
+    not DEEPRANKAB_ENABLED,
+    reason="deeprank_ab is not installed or not supported on this platform",
+)
+
 
 def remove_aln_files(class_name):
     """Helper function to remove intermediary alignment files."""

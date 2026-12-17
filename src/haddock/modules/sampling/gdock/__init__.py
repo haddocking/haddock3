@@ -122,7 +122,7 @@ class HaddockModule(BaseHaddockModule):
                     PDBFile(
                         m["file_name"],
                         topology=[receptor.topology, ligand.topology],
-                        path=self.path,
+                        path=".",
                         score=m["fitness"],
                         unw_energies={
                             "vdw": m["vdw"],

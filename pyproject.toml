@@ -74,7 +74,7 @@ mpi = ["mpi4py>=4.0.2"]
 
 notebooks = ["py3Dmol>=2.5.2", "marimo>=0.17.6", "jupyter"]
 
-deeprank-gnn-esm = ["deeprank-gnn-esm==2.0.2"]
+deeprank-gnn-esm = ["deeprank-gnn-esm==2.1.2"]
 
 # disvis requires Python >= 3.11
 disvis = ["disvis>=3.4.2; python_version >= '3.11'"]

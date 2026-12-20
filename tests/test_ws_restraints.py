@@ -10,6 +10,7 @@ from haddock.clis.restraints.webservice import app
 
 from . import golden_data
 
+
 @pytest.fixture
 def example_pdb_file_gzipped_base64():
     file = Path(golden_data, "protprot_onechain.pdb")
@@ -17,9 +18,11 @@ def example_pdb_file_gzipped_base64():
     gzipped = gzip.compress(content)
     return b64encode(gzipped).decode()
 
+
 @pytest.fixture
 def client():
     return TestClient(app)
+
 
 def test_calc_accessibility(client: TestClient, example_pdb_file_gzipped_base64: str):
     body = {
@@ -32,6 +35,7 @@ def test_calc_accessibility(client: TestClient, example_pdb_file_gzipped_base64:
     result = response.json()
     assert all(isinstance(i, int) for i in result["A"])
     assert len(result["A"]) == 118
+
 
 def test_actpass_to_ambig(client: TestClient):
     body = {
@@ -65,6 +69,7 @@ def test_actpass_to_ambig(client: TestClient):
     )
     assert response.text == expected
 
+
 def test_passive_from_active(client: TestClient, example_pdb_file_gzipped_base64: str):
     body = {
         "structure": example_pdb_file_gzipped_base64,
@@ -78,25 +83,24 @@ def test_passive_from_active(client: TestClient, example_pdb_file_gzipped_base64
     result = response.json()
     assert result == [34, 35, 36]
 
+
 def test_restrain_bodies(client: TestClient, example_pdb_file_gzipped_base64: str):
-    body  = {
-        "structure": example_pdb_file_gzipped_base64
-    }
+    body = {"structure": example_pdb_file_gzipped_base64}
     response = client.post("/restrain_bodies", json=body)
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/plain")
-    assert 'assign' in response.text
+    assert "assign" in response.text
+
 
 def test_validate_tbl(client: TestClient):
     content = "assign (resi 1 and segid A) (resi 2 and segid B) 2.0 2.0 0.0"
     gzipped = gzip.compress(content.encode())
     tbl = b64encode(gzipped).decode()
-    body = {
-        "tbl": tbl
-    }
+    body = {"tbl": tbl}
     response = client.post("/validate_tbl", json=body)
     assert response.status_code == 200
-    assert 'assign' in response.text
+    assert "assign" in response.text
+
 
 def test_preprocess_pdb(client: TestClient, example_pdb_file_gzipped_base64: str):
     body = {
@@ -108,7 +112,8 @@ def test_preprocess_pdb(client: TestClient, example_pdb_file_gzipped_base64: str
     print(response.text)
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/plain")
-    assert 'Z' in response.text
+    assert "Z" in response.text
+
 
 def test_preprocess_pdb_keep_supported_hetatm(client: TestClient):
     pdb = dedent(
@@ -124,7 +129,10 @@ def test_preprocess_pdb_keep_supported_hetatm(client: TestClient):
     body = {"structure": structure, "from_chain": "A", "to_chain": "A"}
     response = client.post("/preprocess_pdb", json=body)
     assert response.status_code == 200
-    resnames = [line[17:20].strip() for line in response.text.splitlines()
-                if line.startswith(("ATOM", "HETATM"))]
+    resnames = [
+        line[17:20].strip()
+        for line in response.text.splitlines()
+        if line.startswith(("ATOM", "HETATM"))
+    ]
     # MSE converted to MET, supported NAG kept, water and bare ion dropped
     assert resnames == ["ALA", "MET", "NAG"]

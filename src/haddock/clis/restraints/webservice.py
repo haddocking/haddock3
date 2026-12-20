@@ -97,7 +97,7 @@ Structure = Annotated[
         json_schema_extra=dict(
             contentMediaType="text/plain",
             contentEncoding="base64",
-        )
+        ),
     ),
 ]
 
@@ -238,7 +238,7 @@ class ValidateTblRequest(BaseModel):
             json_schema_extra=dict(
                 contentMediaType="text/plain",
                 contentEncoding="base64",
-            )
+            ),
         ),
     ]
     pcs: bool = Field(
@@ -276,7 +276,9 @@ class PDBPreprocessRequest(BaseModel):
         examples=[True],
         default=True,
     )
-    keepcoord: bool = Field(description="Remove all non-coordinate records", examples=[True], default=False)
+    keepcoord: bool = Field(
+        description="Remove all non-coordinate records", examples=[True], default=False
+    )
 
 
 @app.post("/preprocess_pdb", response_class=PlainTextResponse, tags=["pdb"])

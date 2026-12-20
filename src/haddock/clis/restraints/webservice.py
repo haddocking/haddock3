@@ -46,11 +46,18 @@ from pdbtools.pdb_fixinsert import fix_insertions
 from pdbtools.pdb_selaltloc import select_by_occupancy
 from pdbtools.pdb_selchain import select_chain
 from pdbtools.pdb_tidy import tidy_pdbfile
-from pdbtools.pdb_delhetatm import remove_hetatm
 from pdbtools.pdb_keepcoord import keep_coordinates
 from pydantic import BaseModel, Field
 from starlette.responses import PlainTextResponse
 
+from haddock.core.supported_molecules import (
+    supported_HETATM,
+    supported_solvents_resnames,
+)
+from haddock.gear.preprocessing import (
+    remove_unsupported_molecules,
+    replace_MSE_to_MET,
+)
 from haddock.clis.restraints.calc_accessibility import (
     apply_cutoff,
     get_accessibility,
@@ -263,7 +270,12 @@ class PDBPreprocessRequest(BaseModel):
     structure: Structure
     from_chain: str = Field(description="Chains to keep", examples=["A"])
     to_chain: str = Field(description="New chain identifier", examples=["A"])
-    delhetatm: bool = Field(description="Delete HETATM records", examples=[True], default=False)
+    keep_supported_hetatm: bool = Field(
+        description="Convert MSE to MET and keep only the HETATM groups that "
+        "HADDOCK3 supports, dropping solvents, bare ions and unsupported groups",
+        examples=[True],
+        default=True,
+    )
     keepcoord: bool = Field(description="Remove all non-coordinate records", examples=[True], default=False)
 
 
@@ -277,21 +289,27 @@ def preprocess_pdb(request: PDBPreprocessRequest) -> str:
     cat pdb | pdb_tidy -strict | pdb_selchain -<from_chain> | pdb_chain -<to_chain> | pdb_fixinsert | pdb_selaltloc | pdb_tidy -strict
     ```
 
-    or with `delhetatm` and `keepcoord` set to true:
+    With `keep_supported_hetatm` (the default), ``MSE`` is converted to ``MET``
+    and only the HETATM groups HADDOCK3 supports are kept, so that solvents,
+    bare ions and unsupported groups are removed.
 
-    ```shell
-    cat pdb | pdb_tidy -strict | pdb_selchain -<from_chain> | pdb_chain -<to_chain> | pdb_delhetatm | \
-        pdb_fixinsert | pdb_keepcoord | pdb_selaltloc | pdb_tidy -strict
-    ```
-
+    With `keepcoord` set to true, `pdb_keepcoord` drops all non-coordinate
+    records.
     """
     structure = unpacked_structure(request.structure).decode("latin_1")
     lines = structure.splitlines()
     lines = list(tidy_pdbfile(lines, strict=True))
     lines = list(select_chain(lines, request.from_chain))
     lines = list(alter_chain(lines, request.to_chain))
-    if request.delhetatm:
-        lines = list(remove_hetatm(lines))
+    if request.keep_supported_hetatm:
+        lines = list(replace_MSE_to_MET(lines))
+        lines = list(
+            remove_unsupported_molecules(
+                lines,
+                haddock3_defined=supported_HETATM - supported_solvents_resnames,
+                line_startswith="HETATM",
+            )
+        )
     lines = list(fix_insertions(lines, []))
     if request.keepcoord:
         lines = list(keep_coordinates(lines))

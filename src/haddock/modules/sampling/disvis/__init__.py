@@ -4,6 +4,8 @@ Generates the complexes of two molecules by a full 6D search of rotations
 and translations with DisVis, keeping those consistent with most of the
 ambiguous restraints, optionally reduced to the centers of their clusters.
 
+Disvis requires an `ambig_fname` restraints file.
+
 When the input molecules are ensembles, a separate search is run for each
 combination of their models (all combinations with `crossdock = true`, else
 models paired by index). Their complexes are pooled: the threshold of
@@ -14,33 +16,7 @@ The models are written largest cluster first, and their score is minus the
 number of restraints their complex (the cluster center) is consistent with.
 When there are fewer clusters than `sampling`, `fill_clusters = true` adds
 other members of the clusters after the centers, up to `sampling`: the
-second member of each cluster, then the third, and so on. On the HADDOCK3
-examples with fewer clusters than `sampling`, this improved the top-ranked
-final cluster in four of five cases (but protein-peptide); it needs more
-benchmarking.
-A `seletop` step directly after `disvis` therefore selects the models
-consistent with the most restraints, and among those (often many with the
-same number) the largest clusters first, since its sort keeps the order of
-equal scores. This number of restraints says little about the quality of a
-model: to rank the models on the HADDOCK score before `seletop`, a short
-`emref` can be added, with the restraints and few minimisation steps, e.g.::
-
-    [disvis]
-    ambig_fname = "ambig.tbl"
-    [emref]
-    ambig_fname = "ambig.tbl"
-    nemsteps = 50
-    [seletop]
-    select = 200
-
-On one test case (E2A-HPR, with a 10-model HPR ensemble) this ranked a few
-more near-native models at the top than the disvis score did (4 instead of
-2 of the top 10), while `emscoring`, without the restraints, ranked fewer.
-This needs more benchmarking.
-
-For a small molecule, such as a ligand of a few tens of atoms, lower
-`min_interaction` (e.g. to 100): the default minimum volume of interaction
-(300 A^3) may not be reached, and then no complex is found.
+second member of each cluster, then the third, and so on.
 """
 
 import os

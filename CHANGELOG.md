@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-21: `haddock3-restraints restrain_bodies` (and the `/restrain_bodies` web service endpoint) no longer exits with an error / HTTP 500 on structures without CA/P atoms (e.g. a ligand); it now generates no restraints - Issue #1850
 - 2026-12-20: PDB preprocessing for the HADDOCK3 webapp forms (the `/preprocess_pdb` web service endpoint) now writes modified residues as ATOM (MSE becomes MET) so they stay part of the chain, drops waters and bare ions, and keeps the HETATM ligands (supported groups use HADDOCK3's parameters, unknown ligands go to PRODRG) instead of deleting every HETATM; the `delhetatm` option is replaced by `keep_hetatm` (default true). haddock3 command-line runs are unaffected - Issue #1848
 - 2026-11-30: Added log-normal distance restraints as a new restraint class (`logn_fname`) in `rigidbody`, `flexref`, `emref`
   and `mdref` and `logn_sigmin` (default 0.1), the minimum sigma used to scale them  - Issue #1713

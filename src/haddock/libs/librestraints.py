@@ -3,7 +3,6 @@ import logging
 import itertools
 import re
 import random
-import sys
 import os
 from typing import Generator
 
@@ -310,10 +309,12 @@ def read_structure(pdbf, exclude=None):
                 res_list.append((chain, resi, aname, coords))
 
     if not res_list:
-        logging.critical(
-            "[!] PDB File seems empty or no CA/P atoms found: {0}".format(pdbf)
+        # A structure without CA/P atoms (e.g. a ligand, which is all
+        # HETATM) has no bodies to restrain; return an empty list so
+        # callers generate no restraints instead of exiting.
+        logging.warning(
+            "[!] No CA/P atoms found, no body restraints to generate: {0}".format(pdbf)
         )
-        sys.exit(1)
 
     return res_list
 
@@ -323,6 +324,9 @@ def get_bodies(atom_lst, prot_threshold=4.0, dna_threshold=7.5):
     Determines gaps in an atom list following simple distance based criteria.
     Returns continuous fragments.
     """
+
+    if not atom_lst:
+        return []
 
     bodies = []
 

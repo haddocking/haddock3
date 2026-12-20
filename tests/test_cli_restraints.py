@@ -43,7 +43,9 @@ from haddock.libs.libpdb import (
 )
 from haddock.libs.librestraints import (
     extract_restraint_entries,
+    get_bodies,
     get_surface_resids,
+    read_structure,
 )
 
 from haddock import haddock3_source_path, toppar_path
@@ -161,6 +163,20 @@ def test_restrain_bodies(protdna_input_list, capsys):  # noqa : F811
 def test_restrain_bodies_empty(example_pdb_file, capsys):
     """Test restrain_bodies function."""
     restrain_bodies(example_pdb_file)
+    captured = capsys.readouterr()
+    assert captured.out == ""
+
+
+def test_restrain_bodies_no_ca_p_atoms(tmp_path, capsys):
+    """A ligand-only (HETATM) structure yields no restraints, not an exit."""
+    ligand = tmp_path / "ligand.pdb"
+    ligand.write_text(
+        "HETATM    1  C1  G39 B 500     -30.374 -53.143   6.122  1.00 31.18"
+        "           B    C\nEND\n"
+    )
+    assert read_structure(str(ligand)) == []
+    assert get_bodies([]) == []
+    restrain_bodies(str(ligand))
     captured = capsys.readouterr()
     assert captured.out == ""
 

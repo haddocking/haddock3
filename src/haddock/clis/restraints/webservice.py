@@ -50,6 +50,13 @@ from pdbtools.pdb_keepcoord import keep_coordinates
 from pydantic import BaseModel, Field
 from starlette.responses import PlainTextResponse
 
+from haddock.clis.restraints.calc_accessibility import (
+    apply_cutoff,
+    get_accessibility,
+)
+from haddock.clis.restraints.restrain_bodies import (
+    restrain_bodies as restrain_bodies_raw,
+)
 from haddock.core.supported_molecules import (
     supported_HETATM,
     supported_solvents_resnames,
@@ -57,13 +64,6 @@ from haddock.core.supported_molecules import (
 from haddock.gear.preprocessing import (
     remove_unsupported_molecules,
     replace_MSE_to_MET,
-)
-from haddock.clis.restraints.calc_accessibility import (
-    apply_cutoff,
-    get_accessibility,
-)
-from haddock.clis.restraints.restrain_bodies import (
-    restrain_bodies as restrain_bodies_raw,
 )
 from haddock.libs.librestraints import (
     active_passive_to_ambig,

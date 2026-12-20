@@ -1,6 +1,6 @@
 # Changelog
 
-- 2026-12-20: PDB preprocessing for the HADDOCK3 webapp forms (the `/preprocess_pdb` web service endpoint) now converts MSE to MET and keeps only the supported HETATM groups, dropping solvents, bare ions and unsupported groups, instead of deleting every HETATM; the `delhetatm` option is replaced by `keep_supported_hetatm` (default true). haddock3 command-line runs are unaffected - Issue #1848
+- 2026-12-20: PDB preprocessing for the HADDOCK3 webapp forms (the `/preprocess_pdb` web service endpoint) now writes modified residues as ATOM (MSE becomes MET) so they stay part of the chain, drops waters and bare ions, and keeps the HETATM ligands (supported groups use HADDOCK3's parameters, unknown ligands go to PRODRG) instead of deleting every HETATM; the `delhetatm` option is replaced by `keep_hetatm` (default true). haddock3 command-line runs are unaffected - Issue #1848
 - 2026-11-30: Added log-normal distance restraints as a new restraint class (`logn_fname`) in `rigidbody`, `flexref`, `emref`
   and `mdref` and `logn_sigmin` (default 0.1), the minimum sigma used to scale them  - Issue #1713
 - 2026-12-11: Fixed check_coordinates.cns so a large-negative Y coordinate is detected as a blow-up (it was assigned to `$maxcoor` instead of `$mincoor` in the min-Y branch), in all 8 module copies - Issue #1842

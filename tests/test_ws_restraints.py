@@ -115,24 +115,50 @@ def test_preprocess_pdb(client: TestClient, example_pdb_file_gzipped_base64: str
     assert "Z" in response.text
 
 
-def test_preprocess_pdb_keep_supported_hetatm(client: TestClient):
-    pdb = dedent(
-        """\
-        ATOM      1  N   ALA A   1      11.104  13.207  10.000  1.00  0.00           N
-        HETATM    2 SE   MSE A   2      12.000  14.000  10.000  1.00  0.00          SE
-        HETATM    3  O   HOH A 100      20.000  20.000  20.000  1.00  0.00           O
-        HETATM    4 ZN    ZN A 200      30.000  30.000  30.000  1.00  0.00          ZN
-        HETATM    5  C1  NAG A 300      40.000  40.000  40.000  1.00  0.00           C
-        """
-    )
-    structure = b64encode(gzip.compress(pdb.encode())).decode()
+PREPROCESS_HETATM_PDB = dedent(
+    """\
+    ATOM      1  N   ALA A   1      11.104  13.207  10.000  1.00  0.00           N
+    HETATM    2 SE   MSE A   2      12.000  14.000  10.000  1.00  0.00          SE
+    HETATM    3  O   HOH A 100      20.000  20.000  20.000  1.00  0.00           O
+    HETATM    4 ZN    ZN A 200      30.000  30.000  30.000  1.00  0.00          ZN
+    HETATM    5  C1  NAG A 300      40.000  40.000  40.000  1.00  0.00           C
+    HETATM    6  C1  G39 A 400      50.000  50.000  50.000  1.00  0.00           C
+    """
+)
+
+
+def _records(text):
+    return [
+        (line[:6].strip(), line[17:20].strip())
+        for line in text.splitlines()
+        if line.startswith(("ATOM", "HETATM"))
+    ]
+
+
+def test_preprocess_pdb_keep_hetatm(client: TestClient):
+    structure = b64encode(gzip.compress(PREPROCESS_HETATM_PDB.encode())).decode()
     body = {"structure": structure, "from_chain": "A", "to_chain": "A"}
     response = client.post("/preprocess_pdb", json=body)
     assert response.status_code == 200
-    resnames = [
-        line[17:20].strip()
-        for line in response.text.splitlines()
-        if line.startswith(("ATOM", "HETATM"))
+    # MSE -> ATOM MET; water and bare ion dropped; supported NAG and unknown
+    # ligand G39 kept as HETATM (G39 goes to PRODRG)
+    assert _records(response.text) == [
+        ("ATOM", "ALA"),
+        ("ATOM", "MET"),
+        ("HETATM", "NAG"),
+        ("HETATM", "G39"),
     ]
-    # MSE converted to MET, supported NAG kept, water and bare ion dropped
-    assert resnames == ["ALA", "MET", "NAG"]
+
+
+def test_preprocess_pdb_drop_hetatm(client: TestClient):
+    structure = b64encode(gzip.compress(PREPROCESS_HETATM_PDB.encode())).decode()
+    body = {
+        "structure": structure,
+        "from_chain": "A",
+        "to_chain": "A",
+        "keep_hetatm": False,
+    }
+    response = client.post("/preprocess_pdb", json=body)
+    assert response.status_code == 200
+    # keep_hetatm=false drops every HETATM; modified residue kept as ATOM MET
+    assert _records(response.text) == [("ATOM", "ALA"), ("ATOM", "MET")]

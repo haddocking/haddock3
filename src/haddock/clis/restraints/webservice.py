@@ -59,10 +59,11 @@ from haddock.clis.restraints.restrain_bodies import (
 )
 from haddock.core.supported_molecules import (
     supported_HETATM,
+    supported_single_ions_elements,
     supported_solvents_resnames,
 )
 from haddock.gear.preprocessing import (
-    remove_unsupported_molecules,
+    convert_HETATM_to_ATOM,
     replace_MSE_to_MET,
 )
 from haddock.libs.librestraints import (
@@ -270,15 +271,26 @@ class PDBPreprocessRequest(BaseModel):
     structure: Structure
     from_chain: str = Field(description="Chains to keep", examples=["A"])
     to_chain: str = Field(description="New chain identifier", examples=["A"])
-    keep_supported_hetatm: bool = Field(
-        description="Convert MSE to MET and keep only the HETATM groups that "
-        "HADDOCK3 supports, dropping solvents, bare ions and unsupported groups",
+    keep_hetatm: bool = Field(
+        description="Keep HETATM ligands (supported cofactors and unknown ligands "
+        "for which HADDOCK3 generates parameters with PRODRG). Modified residues "
+        "are always written as ATOM, and waters and bare ions are always removed. "
+        "Set to false to drop all HETATM.",
         examples=[True],
         default=True,
     )
     keepcoord: bool = Field(
         description="Remove all non-coordinate records", examples=[True], default=False
     )
+
+
+# Waters and bare single ions are always removed. Bare ions (e.g. a PDB `ZN`)
+#  are the ion elements whose supported residue carries its charge (`ZN2`), so
+#  they are not in supported_HETATM; the uncharged noble gases (AR, KR, XE, AS)
+#  are supported and kept.
+DISCARDED_HETATM = set(supported_solvents_resnames) | (
+    set(supported_single_ions_elements) - set(supported_HETATM)
+)
 
 
 @app.post("/preprocess_pdb", response_class=PlainTextResponse, tags=["pdb"])
@@ -291,9 +303,11 @@ def preprocess_pdb(request: PDBPreprocessRequest) -> str:
     cat pdb | pdb_tidy -strict | pdb_selchain -<from_chain> | pdb_chain -<to_chain> | pdb_fixinsert | pdb_selaltloc | pdb_tidy -strict
     ```
 
-    With `keep_supported_hetatm` (the default), ``MSE`` is converted to ``MET``
-    and only the HETATM groups HADDOCK3 supports are kept, so that solvents,
-    bare ions and unsupported groups are removed.
+    Modified residues are written as ``ATOM`` (``MSE`` becomes ``MET``) so they
+    are kept as part of the chain, and waters and bare ions are removed. The
+    remaining HETATM are kept when `keep_hetatm` is true (the default): supported
+    groups use HADDOCK3's parameters and unknown ligands are handled by PRODRG.
+    Set `keep_hetatm` to false to drop all HETATM.
 
     With `keepcoord` set to true, `pdb_keepcoord` drops all non-coordinate
     records.
@@ -303,15 +317,16 @@ def preprocess_pdb(request: PDBPreprocessRequest) -> str:
     lines = list(tidy_pdbfile(lines, strict=True))
     lines = list(select_chain(lines, request.from_chain))
     lines = list(alter_chain(lines, request.to_chain))
-    if request.keep_supported_hetatm:
-        lines = list(replace_MSE_to_MET(lines))
-        lines = list(
-            remove_unsupported_molecules(
-                lines,
-                haddock3_defined=supported_HETATM - supported_solvents_resnames,
-                line_startswith="HETATM",
-            )
-        )
+    # Keep modified residues as part of the chain, and drop waters and bare ions
+    lines = list(replace_MSE_to_MET(lines))
+    lines = list(convert_HETATM_to_ATOM(lines))
+    lines = [
+        line
+        for line in lines
+        if not (line.startswith("HETATM") and line[17:20].strip() in DISCARDED_HETATM)
+    ]
+    if not request.keep_hetatm:
+        lines = [line for line in lines if not line.startswith("HETATM")]
     lines = list(fix_insertions(lines, []))
     if request.keepcoord:
         lines = list(keep_coordinates(lines))

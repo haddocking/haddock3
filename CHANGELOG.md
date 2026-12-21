@@ -1,5 +1,19 @@
 # Changelog
 
+- 2026-12-21: `haddock3-restraints restrain_bodies` (and the `/restrain_bodies` web service endpoint) no longer exits with an error / HTTP 500 on structures without CA/P atoms (e.g. a ligand); it now generates no restraints - Issue #1850
+- 2026-12-20: PDB preprocessing for the HADDOCK3 webapp forms (the `/preprocess_pdb` web service endpoint) now writes modified residues as ATOM (MSE becomes MET) so they stay part of the chain, drops waters and bare ions, and keeps the HETATM ligands (supported groups use HADDOCK3's parameters, unknown ligands go to PRODRG) instead of deleting every HETATM; the `delhetatm` option is replaced by `keep_hetatm` (default true). haddock3 command-line runs are unaffected - Issue #1848
+- 2026-11-30: Added log-normal distance restraints as a new restraint class (`logn_fname`) in `rigidbody`, `flexref`, `emref`
+  and `mdref` and `logn_sigmin` (default 0.1), the minimum sigma used to scale them  - Issue #1713
+- 2026-12-11: Fixed check_coordinates.cns so a large-negative Y coordinate is detected as a blow-up (it was assigned to `$maxcoor` instead of `$mincoor` in the min-Y branch), in all 8 module copies - Issue #1842
+- 2026-12-06: Added a "Sticks" option to the Quick Styles of the Mol* viewer in the analysis report - Issue #1833
+- 2026-12-02: Fixed beta-o-glycosylation angles - Issue #1830
+- 2026-11-25: Put the automatic ion restraints in their own `ions` NOE class (biharmonic, scale 1) instead of a duplicate `dist` class, and left their energy out of the final AIR energy - Issue #1789
+- 2026-12-01: topoaa links alpha-D sugars to Ser and Thr (A1S/A1T patches) and adds the missing alpha O-glycosylation parameters - Issue #1718
+- 2026-12-01: dnascan scores every base-pair mutation in two CNS steps and compares all of them with the same two-pass wild-type baseline, so the native score in `scan_*.tsv` no longer changes between runs; same-ring-type delta scores change (by up to 4 a.u. in the example) - Issue #1807
+- 2026-12-01: Updated prodigy-prot to 2.5.1 and adapted the prodigyprotein module to its new API - Issue #1826
+- 2026-11-30: Replaced the HLY residue, which had its hydroxyl on CE, by 5-hydroxylysine (LYZ, PDB atom names, OH on CD) - Issue #1817
+- 2026-11-30: Added missing dihedral parameters for HY3 followed by PRO or HYP, fixed a QSR angle on an undefined atom and removed the unusable CHX residue - Issue #1819
+- 2026-11-30: Fixed protein impropers without parameters (SLL, HLY, HY3, CHX, QSR), a CHX improper on the wrong hydrogen and a TYS improper on undefined atoms - Issues #1814, #1815
 - 2026-11-30: Removed the `cns_exec` parameter, which had no effect: the bundled CNS executable is always used, or `CNS_EXEC`
   when there is none for the architecture; `cns_exec` in older configuration files is ignored with a warning - Issue #1809
 - 2026-11-30: gdock records generated models relative to its module step directory - Issue #1800

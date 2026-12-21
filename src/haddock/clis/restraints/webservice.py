@@ -46,7 +46,6 @@ from pdbtools.pdb_fixinsert import fix_insertions
 from pdbtools.pdb_selaltloc import select_by_occupancy
 from pdbtools.pdb_selchain import select_chain
 from pdbtools.pdb_tidy import tidy_pdbfile
-from pdbtools.pdb_delhetatm import remove_hetatm
 from pdbtools.pdb_keepcoord import keep_coordinates
 from pydantic import BaseModel, Field
 from starlette.responses import PlainTextResponse
@@ -57,6 +56,15 @@ from haddock.clis.restraints.calc_accessibility import (
 )
 from haddock.clis.restraints.restrain_bodies import (
     restrain_bodies as restrain_bodies_raw,
+)
+from haddock.core.supported_molecules import (
+    supported_HETATM,
+    supported_single_ions_elements,
+    supported_solvents_resnames,
+)
+from haddock.gear.preprocessing import (
+    convert_HETATM_to_ATOM,
+    replace_MSE_to_MET,
 )
 from haddock.libs.librestraints import (
     active_passive_to_ambig,
@@ -90,7 +98,7 @@ Structure = Annotated[
         json_schema_extra=dict(
             contentMediaType="text/plain",
             contentEncoding="base64",
-        )
+        ),
     ),
 ]
 
@@ -231,7 +239,7 @@ class ValidateTblRequest(BaseModel):
             json_schema_extra=dict(
                 contentMediaType="text/plain",
                 contentEncoding="base64",
-            )
+            ),
         ),
     ]
     pcs: bool = Field(
@@ -263,8 +271,26 @@ class PDBPreprocessRequest(BaseModel):
     structure: Structure
     from_chain: str = Field(description="Chains to keep", examples=["A"])
     to_chain: str = Field(description="New chain identifier", examples=["A"])
-    delhetatm: bool = Field(description="Delete HETATM records", examples=[True], default=False)
-    keepcoord: bool = Field(description="Remove all non-coordinate records", examples=[True], default=False)
+    keep_hetatm: bool = Field(
+        description="Keep HETATM ligands (supported cofactors and unknown ligands "
+        "for which HADDOCK3 generates parameters with PRODRG). Modified residues "
+        "are always written as ATOM, and waters and bare ions are always removed. "
+        "Set to false to drop all HETATM.",
+        examples=[True],
+        default=True,
+    )
+    keepcoord: bool = Field(
+        description="Remove all non-coordinate records", examples=[True], default=False
+    )
+
+
+# Waters and bare single ions are always removed. Bare ions (e.g. a PDB `ZN`)
+#  are the ion elements whose supported residue carries its charge (`ZN2`), so
+#  they are not in supported_HETATM; the uncharged noble gases (AR, KR, XE, AS)
+#  are supported and kept.
+DISCARDED_HETATM = set(supported_solvents_resnames) | (
+    set(supported_single_ions_elements) - set(supported_HETATM)
+)
 
 
 @app.post("/preprocess_pdb", response_class=PlainTextResponse, tags=["pdb"])
@@ -277,21 +303,30 @@ def preprocess_pdb(request: PDBPreprocessRequest) -> str:
     cat pdb | pdb_tidy -strict | pdb_selchain -<from_chain> | pdb_chain -<to_chain> | pdb_fixinsert | pdb_selaltloc | pdb_tidy -strict
     ```
 
-    or with `delhetatm` and `keepcoord` set to true:
+    Modified residues are written as ``ATOM`` (``MSE`` becomes ``MET``) so they
+    are kept as part of the chain, and waters and bare ions are removed. The
+    remaining HETATM are kept when `keep_hetatm` is true (the default): supported
+    groups use HADDOCK3's parameters and unknown ligands are handled by PRODRG.
+    Set `keep_hetatm` to false to drop all HETATM.
 
-    ```shell
-    cat pdb | pdb_tidy -strict | pdb_selchain -<from_chain> | pdb_chain -<to_chain> | pdb_delhetatm | \
-        pdb_fixinsert | pdb_keepcoord | pdb_selaltloc | pdb_tidy -strict
-    ```
-
+    With `keepcoord` set to true, `pdb_keepcoord` drops all non-coordinate
+    records.
     """
     structure = unpacked_structure(request.structure).decode("latin_1")
     lines = structure.splitlines()
     lines = list(tidy_pdbfile(lines, strict=True))
     lines = list(select_chain(lines, request.from_chain))
     lines = list(alter_chain(lines, request.to_chain))
-    if request.delhetatm:
-        lines = list(remove_hetatm(lines))
+    # Keep modified residues as part of the chain, and drop waters and bare ions
+    lines = list(replace_MSE_to_MET(lines))
+    lines = list(convert_HETATM_to_ATOM(lines))
+    lines = [
+        line
+        for line in lines
+        if not (line.startswith("HETATM") and line[17:20].strip() in DISCARDED_HETATM)
+    ]
+    if not request.keep_hetatm:
+        lines = [line for line in lines if not line.startswith("HETATM")]
     lines = list(fix_insertions(lines, []))
     if request.keepcoord:
         lines = list(keep_coordinates(lines))

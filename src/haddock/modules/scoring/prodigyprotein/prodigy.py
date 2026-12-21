@@ -50,12 +50,13 @@ class ProdigyProtein(ProdigyWorker):
         """
         from prodigy_prot.modules.prodigy import Prodigy
         from prodigy_prot.modules.parsers import parse_structure
-        structure, _n_chains, _n_res = parse_structure(self.model)
-        prodigy = Prodigy(structure, self.chains, self.temperature)
+
+        models, _n_chains, _n_res = parse_structure(self.model)
+        prodigy = Prodigy(models[0], selection=self.chains, temp=self.temperature)
         prodigy.predict(
             distance_cutoff=self.dist_cutoff,
             acc_threshold=self.acc_cutoff,
-            )
+        )
         deltaG = prodigy.ba_val
         return deltaG
 
@@ -64,14 +65,14 @@ class ProdigyJob(ProdigyBaseJob):
     """Managing the computation of prodigy scores within haddock3."""
 
     def __init__(
-            self,
-            model: PDBFile,
-            params: ParamDict,
-            index: int = 1,
-            ) -> None:
+        self,
+        model: PDBFile,
+        params: ParamDict,
+        index: int = 1,
+    ) -> None:
         """Instantiate the class with superclass."""
         super().__init__(model, params, index)
-    
+
     @staticmethod
     def get_worker() -> object:
         """Return the appropriate worker."""

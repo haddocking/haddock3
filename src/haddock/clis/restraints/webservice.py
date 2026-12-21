@@ -57,6 +57,9 @@ from haddock.clis.restraints.calc_accessibility import (
 from haddock.clis.restraints.restrain_bodies import (
     restrain_bodies as restrain_bodies_raw,
 )
+from haddock.clis.restraints.restrain_ligand import (
+    restrain_ligand as restrain_ligand_raw,
+)
 from haddock.core.supported_molecules import (
     supported_HETATM,
     supported_single_ions_elements,
@@ -201,6 +204,52 @@ def restrain_bodies(request: RestrainBodiesRequest) -> str:
             )
         tbl = output.getvalue()
         return tbl.strip()
+
+
+class RestrainLigandRequest(BaseModel):
+    structure: Structure
+    ligand_name: str = Field(
+        description="Residue name of the ligand to restrain", examples=["G39"]
+    )
+    radius: float = Field(
+        default=10.0,
+        description="Radius (Angstrom) for the neighbour search around the "
+        "ligand centre of mass",
+    )
+    deviation: float = Field(
+        default=1.0, description="Allowed deviation from the measured distance"
+    )
+    max_restraints: int = Field(
+        default=20, description="Maximum number of restraints to return"
+    )
+
+
+@app.post("/restrain_ligand", response_class=PlainTextResponse, tags=["restraints"])
+def restrain_ligand(request: RestrainLigandRequest) -> str:
+    """Create unambiguous restraints to keep a ligand in place during refinement."""
+    structure = unpacked_structure(request.structure).decode("latin_1")
+    ligand_name = request.ligand_name.strip()
+    resnames = {
+        line[17:20].strip()
+        for line in structure.splitlines()
+        if line.startswith(("ATOM", "HETATM"))
+    }
+    if ligand_name not in resnames:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Ligand residue '{ligand_name}' not found in structure",
+        )
+    with tempfile.NamedTemporaryFile("w", suffix=".pdb") as structure_file:
+        structure_file.write(structure)
+        structure_file.flush()
+        tbl = restrain_ligand_raw(
+            structure_file.name,
+            ligand_name,
+            radius=request.radius,
+            deviation=request.deviation,
+            max_restraints=request.max_restraints,
+        )
+    return tbl.strip()
 
 
 class CalcAccessibilityRequest(BaseModel):

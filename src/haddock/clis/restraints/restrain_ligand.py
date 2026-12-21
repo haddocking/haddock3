@@ -1,6 +1,6 @@
 """haddock3-restraints restrain_ligand subcommand.
 
-Given an input PDB file and a residue name (ligands), the tool will create 
+Given an input PDB file and a residue name (ligands), the tool will create
 unambiguous restraints to keep this ligand in place during the refinements.
 
 
@@ -40,34 +40,34 @@ def add_restrain_ligand_arguments(restrain_ligand_subcommand):
         "pdb_file",
         type=str,
         help="Input PDB file.",
-        )
+    )
     restrain_ligand_subcommand.add_argument(
         "ligand_name",
         type=str,
         help="Name of the residue for which restraints must be generated.",
-        )
+    )
     restrain_ligand_subcommand.add_argument(
         "-r",
         "--radius",
         help=(
             "Radius, in Angstrom, used for neighbors search around "
             "center of mass of ligand. (default: %(default)s)"
-            ),
+        ),
         required=False,
         default=10.0,
         type=float,
-        )
+    )
     restrain_ligand_subcommand.add_argument(
         "-d",
         "--deviation",
         help=(
             "Allowed deviation from actual distance, in Angstrom. "
             "(default: %(default)s)"
-            ),
+        ),
         required=False,
         default=1.0,
         type=float,
-        )
+    )
     restrain_ligand_subcommand.add_argument(
         "-n",
         "--max-restraints",
@@ -75,17 +75,17 @@ def add_restrain_ligand_arguments(restrain_ligand_subcommand):
         required=False,
         default=200,
         type=int,
-        )
+    )
     return restrain_ligand_subcommand
 
 
 def restrain_ligand(
-        pdbfile: Union[str, Path],
-        ligand_name: str,
-        radius: float = 10.0,
-        deviation: float = 1.0,
-        max_restraints: int = 20,
-        ) -> str:
+    pdbfile: Union[str, Path],
+    ligand_name: str,
+    radius: float = 10.0,
+    deviation: float = 1.0,
+    max_restraints: int = 20,
+) -> str:
     """Generate unambiguous restraints to keep a ligand in place.
 
     Parameters
@@ -124,21 +124,20 @@ def restrain_ligand(
             break
     # Case where the ligand is not found in the structure
     if not ligand:
-        raise ValueError(
-            f"Ligand residue '{ligand_name}' not found in structure"
-        )
+        raise ValueError(f"Ligand residue '{ligand_name}' not found in structure")
 
     # Calculate center of mass of the ligand
-    ligand_com = list(map(lambda x: sum(x)/len(x), zip(*[at.coord for at in ligand])))
+    ligand_com = list(map(lambda x: sum(x) / len(x), zip(*[at.coord for at in ligand])))
     ligand_com = np.asarray(ligand_com, dtype=np.float32)
 
     # Create a selection of aminoacid/nucleotide atoms
     # (excl. waters, other ligands, etc)
     # also filters atoms that are from the queried ligand
     sel_atoms = [
-        at for at in structure.get_atoms()
-        if at.parent.id[0] == ' ' and at.parent != ligand
-        ]
+        at
+        for at in structure.get_atoms()
+        if at.parent.id[0] == " " and at.parent != ligand
+    ]
     # Perfom neighbor search on this selection
     ns = NeighborSearch(sel_atoms)
     neighbors = ns.search(ligand_com, radius, level="R")  # 10A radius, return residues
@@ -174,7 +173,7 @@ def restrain_ligand(
         "     (segi {ligand_chainid:4s} and resi {ligand_resid:4d} "
         "and name {ligand_atname:6s}) "
         "{distance:6.3f} {deviation:.2f} {deviation:.2f}{linesep:s}"
-        )
+    )
 
     _unambig_str_list: list[str] = []
     # Loop over all min distances
@@ -191,37 +190,40 @@ def restrain_ligand(
             distance=d,
             deviation=deviation,
             linesep=os.linesep,
-            )
+        )
         _unambig_str_list.append(assign_str)
-    
+
     # Limit the number of restraints
     if max_restraints < len(_unambig_str_list):
         random.seed(420)
         unambig_str_list = random.sample(_unambig_str_list, max_restraints)
     else:
         unambig_str_list = _unambig_str_list
-    
+
     # Concatenate into a single string
-    unambig_str = f"! Restraints to fix {ligand_name} in its initial position{os.linesep}"
+    unambig_str = (
+        f"! Restraints to fix {ligand_name} in its initial position{os.linesep}"
+    )
     unambig_str += "".join(unambig_str_list)
     return unambig_str
 
 
 def main(
-        pdb_file: Union[str, Path],
-        ligand_name: str,
-        radius: float = 10.0,
-        deviation: float = 1.0,
-        max_restraints: int = 20,
-        ) -> None:
+    pdb_file: Union[str, Path],
+    ligand_name: str,
+    radius: float = 10.0,
+    deviation: float = 1.0,
+    max_restraints: int = 20,
+) -> None:
     """Simple wrapper of the restrain_ligand function."""
     try:
         unambig_str = restrain_ligand(
-            pdb_file, ligand_name,
+            pdb_file,
+            ligand_name,
             radius=radius,
             deviation=deviation,
             max_restraints=max_restraints,
-            )
+        )
     except ValueError as err:
         print(f"[!!] {err}", file=sys.stderr)
         sys.exit(1)

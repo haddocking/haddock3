@@ -106,6 +106,13 @@ def restrain_ligand(
     unambig_str : str
         The actual unambiguous restraints as a string.
     """
+    if radius <= 0:
+        raise ValueError("radius must be greater than 0")
+    if deviation < 0:
+        raise ValueError("deviation must not be negative")
+    if max_restraints < 1:
+        raise ValueError("max_restraints must be at least 1")
+
     # Read in structure
     pdb_parser = PDBParser(QUIET=1)
     structure = pdb_parser.get_structure("", pdbfile)

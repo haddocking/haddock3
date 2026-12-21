@@ -213,21 +213,30 @@ class RestrainLigandRequest(BaseModel):
     )
     radius: float = Field(
         default=10.0,
+        gt=0,
         description="Radius (Angstrom) for the neighbour search around the "
         "ligand centre of mass",
     )
     deviation: float = Field(
-        default=1.0, description="Allowed deviation from the measured distance"
+        default=1.0,
+        ge=0,
+        description="Allowed deviation from the measured distance",
     )
     max_restraints: int = Field(
-        default=20, description="Maximum number of restraints to return"
+        default=20, ge=1, description="Maximum number of restraints to return"
     )
 
 
 @app.post("/restrain_ligand", response_class=PlainTextResponse, tags=["restraints"])
 def restrain_ligand(request: RestrainLigandRequest) -> str:
     """Create unambiguous restraints to keep a ligand in place during refinement."""
-    structure = unpacked_structure(request.structure)
+    try:
+        structure = unpacked_structure(request.structure)
+    except Exception as err:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Could not decode structure: {err}",
+        ) from err
     with tempfile.NamedTemporaryFile() as structure_file:
         structure_file.write(structure)
         structure_file.flush()

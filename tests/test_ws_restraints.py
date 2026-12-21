@@ -192,3 +192,16 @@ def test_restrain_ligand_not_found(client: TestClient):
     response = client.post("/restrain_ligand", json=body)
     assert response.status_code == 422
     assert "XXX" in response.text
+
+
+def test_restrain_ligand_rejects_negative_params(client: TestClient):
+    structure = b64encode(gzip.compress(RESTRAIN_LIGAND_PDB.encode())).decode()
+    body = {"structure": structure, "ligand_name": "LIG", "deviation": -1}
+    response = client.post("/restrain_ligand", json=body)
+    assert response.status_code == 422
+
+
+def test_restrain_ligand_rejects_malformed_structure(client: TestClient):
+    body = {"structure": "not-base64-gzip!!", "ligand_name": "LIG"}
+    response = client.post("/restrain_ligand", json=body)
+    assert response.status_code == 422

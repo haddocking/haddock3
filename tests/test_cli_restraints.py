@@ -483,3 +483,10 @@ def test_restrain_ligand_not_found(example_liganded_pdbfile):
     """A missing ligand name raises ValueError instead of exiting."""
     with pytest.raises(ValueError, match="not found"):
         restrain_ligand(example_liganded_pdbfile, "XXX")
+
+
+def test_restrain_ligand_rejects_invalid_params(example_liganded_pdbfile):
+    """Invalid radius/deviation/max_restraints raise ValueError."""
+    for kwargs in ({"radius": 0}, {"deviation": -1}, {"max_restraints": 0}):
+        with pytest.raises(ValueError):
+            restrain_ligand(example_liganded_pdbfile, "G39", **kwargs)

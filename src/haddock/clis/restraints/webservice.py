@@ -227,28 +227,23 @@ class RestrainLigandRequest(BaseModel):
 @app.post("/restrain_ligand", response_class=PlainTextResponse, tags=["restraints"])
 def restrain_ligand(request: RestrainLigandRequest) -> str:
     """Create unambiguous restraints to keep a ligand in place during refinement."""
-    structure = unpacked_structure(request.structure).decode("latin_1")
-    ligand_name = request.ligand_name.strip()
-    resnames = {
-        line[17:20].strip()
-        for line in structure.splitlines()
-        if line.startswith(("ATOM", "HETATM"))
-    }
-    if ligand_name not in resnames:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=f"Ligand residue '{ligand_name}' not found in structure",
-        )
-    with tempfile.NamedTemporaryFile("w", suffix=".pdb") as structure_file:
+    structure = unpacked_structure(request.structure)
+    with tempfile.NamedTemporaryFile() as structure_file:
         structure_file.write(structure)
         structure_file.flush()
-        tbl = restrain_ligand_raw(
-            structure_file.name,
-            ligand_name,
-            radius=request.radius,
-            deviation=request.deviation,
-            max_restraints=request.max_restraints,
-        )
+        try:
+            tbl = restrain_ligand_raw(
+                structure_file.name,
+                request.ligand_name,
+                radius=request.radius,
+                deviation=request.deviation,
+                max_restraints=request.max_restraints,
+            )
+        except ValueError as err:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=str(err),
+            ) from err
     return tbl.strip()
 
 

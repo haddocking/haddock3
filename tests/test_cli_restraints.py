@@ -477,3 +477,9 @@ def test_restrain_ligand(example_liganded_pdbfile):
         "assi"
     ) <= ligand_restraints_default.count("assi")
     assert ligand_restraints_low_nb_restraints.count("assi") == 2
+
+
+def test_restrain_ligand_not_found(example_liganded_pdbfile):
+    """A missing ligand name raises ValueError instead of exiting."""
+    with pytest.raises(ValueError, match="not found"):
+        restrain_ligand(example_liganded_pdbfile, "XXX")

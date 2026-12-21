@@ -124,8 +124,9 @@ def restrain_ligand(
             break
     # Case where the ligand is not found in the structure
     if not ligand:
-        print(f"[!!] Ligand residue '{ligand_name}' not found in structure")
-        sys.exit(1)
+        raise ValueError(
+            f"Ligand residue '{ligand_name}' not found in structure"
+        )
 
     # Calculate center of mass of the ligand
     ligand_com = list(map(lambda x: sum(x)/len(x), zip(*[at.coord for at in ligand])))
@@ -214,10 +215,14 @@ def main(
         max_restraints: int = 20,
         ) -> None:
     """Simple wrapper of the restrain_ligand function."""
-    unambig_str = restrain_ligand(
-        pdb_file, ligand_name,
-        radius=radius,
-        deviation=deviation,
-        max_restraints=max_restraints,
-        )
+    try:
+        unambig_str = restrain_ligand(
+            pdb_file, ligand_name,
+            radius=radius,
+            deviation=deviation,
+            max_restraints=max_restraints,
+            )
+    except ValueError as err:
+        print(f"[!!] {err}", file=sys.stderr)
+        sys.exit(1)
     print(unambig_str)

@@ -162,3 +162,46 @@ def test_preprocess_pdb_drop_hetatm(client: TestClient):
     assert response.status_code == 200
     # keep_hetatm=false drops every HETATM; modified residue kept as ATOM MET
     assert _records(response.text) == [("ATOM", "ALA"), ("ATOM", "MET")]
+
+
+RESTRAIN_LIGAND_PDB = dedent(
+    """\
+    ATOM      1  N   ALA A   1       0.000   0.000   0.000  1.00  0.00           N
+    ATOM      2  CA  ALA A   1       1.500   0.000   0.000  1.00  0.00           C
+    ATOM      3  C   ALA A   1       2.000   1.400   0.000  1.00  0.00           C
+    ATOM      4  O   ALA A   1       3.200   1.600   0.000  1.00  0.00           O
+    HETATM    5  C1  LIG A   2       2.000   2.000   2.000  1.00  0.00           C
+    HETATM    6  O1  LIG A   2       3.000   2.500   2.500  1.00  0.00           O
+    END
+    """
+)
+
+
+def test_restrain_ligand(client: TestClient):
+    structure = b64encode(gzip.compress(RESTRAIN_LIGAND_PDB.encode())).decode()
+    body = {"structure": structure, "ligand_name": "LIG"}
+    response = client.post("/restrain_ligand", json=body)
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/plain")
+    assert "assign" in response.text
+
+
+def test_restrain_ligand_not_found(client: TestClient):
+    structure = b64encode(gzip.compress(RESTRAIN_LIGAND_PDB.encode())).decode()
+    body = {"structure": structure, "ligand_name": "XXX"}
+    response = client.post("/restrain_ligand", json=body)
+    assert response.status_code == 422
+    assert "XXX" in response.text
+
+
+def test_restrain_ligand_rejects_negative_params(client: TestClient):
+    structure = b64encode(gzip.compress(RESTRAIN_LIGAND_PDB.encode())).decode()
+    body = {"structure": structure, "ligand_name": "LIG", "deviation": -1}
+    response = client.post("/restrain_ligand", json=body)
+    assert response.status_code == 422
+
+
+def test_restrain_ligand_rejects_malformed_structure(client: TestClient):
+    body = {"structure": "not-base64-gzip!!", "ligand_name": "LIG"}
+    response = client.post("/restrain_ligand", json=body)
+    assert response.status_code == 422

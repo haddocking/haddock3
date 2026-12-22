@@ -29,9 +29,7 @@ def generate_default_header(
         link = load_link(Path(path, cns_paths.LINK_FILE))
         scatter = load_scatter(Path(path, cns_paths.SCATTER_LIB))
         tensor = load_tensor(**cns_paths.get_tensors(path))
-        trans_vec = load_trans_vectors(
-            **cns_paths.get_translation_vectors(path)
-        )
+        trans_vec = load_trans_vectors(**cns_paths.get_translation_vectors(path))
         water_box = load_boxtyp20(cns_paths.get_water_box(path)["boxtyp20"])
 
     else:
@@ -245,10 +243,7 @@ def load_boxtyp20(waterbox_param: Path) -> str:
 
 
 # This is used by docking
-def prepare_multiple_input(
-    pdb_input_list: list[str], 
-    psf_input_list: list[str]
-) -> str:
+def prepare_multiple_input(pdb_input_list: list[str], psf_input_list: list[str]) -> str:
     """Prepare multiple input files."""
     input_str = f"{linesep}! Input structure{linesep}"
     for psf in psf_input_list:
@@ -314,8 +309,8 @@ def prepare_single_input(
 
 
 def _add_cg_backmapping_arguments(
-        input_element: Union[PDBFile, list[PDBFile]],
-        ) -> str:
+    input_element: Union[PDBFile, list[PDBFile]],
+) -> str:
     """Build CG backmapping CNS arguments string.
 
     Args:

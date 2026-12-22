@@ -120,6 +120,7 @@ class HaddockModule(BaseCNSModule):
     """HADDOCK3 module to create CNS all-atom topologies."""
 
     name = RECIPE_PATH.name
+
     def __init__(
         self, order: int, path: Path, initial_params: FilePath = DEFAULT_CONFIG
     ) -> None:

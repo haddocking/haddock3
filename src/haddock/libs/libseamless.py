@@ -62,11 +62,9 @@ _ASSIGNMENT_PATTERNS = (
     # recorded as a read, so two models refined against different tables would
     # be indistinguishable.
     re.compile(
-        r'eval(?:uate)?\s*\(\s*\$(?P<name>[A-Za-z0-9_]+)\s*=\s*(?P<value>.*)\s*\)'
+        r"eval(?:uate)?\s*\(\s*\$(?P<name>[A-Za-z0-9_]+)\s*=\s*(?P<value>.*)\s*\)"
     ),
-    re.compile(
-        r'\{===>\}\s*(?P<name>[A-Za-z0-9_]+)\s*=\s*(?P<value>.*?)\s*;'
-    ),
+    re.compile(r"\{===>\}\s*(?P<name>[A-Za-z0-9_]+)\s*=\s*(?P<value>.*?)\s*;"),
 )
 
 _REFERENCE_PATTERN = re.compile(
@@ -85,9 +83,9 @@ _INDEXED_VARIABLE_REFERENCE_PATTERN = re.compile(
     r"(?P<prefix>[$&][A-Za-z0-9_]*_)(?P<index>[$&][A-Za-z0-9_]+)$"
 )
 _COUNT_SUFFIX_REFERENCE_PATTERN = re.compile(
-    r'(?P<base>[$&][A-Za-z0-9_]+|[^+\s]+)'
+    r"(?P<base>[$&][A-Za-z0-9_]+|[^+\s]+)"
     r'\s*\+\s*"(?P<separator>[^"]*)"\s*\+\s*'
-    r'encode\(\s*(?P<count>[$&][A-Za-z0-9_]+|\d+)\s*\)'
+    r"encode\(\s*(?P<count>[$&][A-Za-z0-9_]+|\d+)\s*\)"
 )
 _LOCATOR_COUNT_ASSIGNMENT_PATTERN = re.compile(
     r"(?im)(?P<prefix>"
@@ -154,7 +152,10 @@ class CanonicalMapping:
     @property
     def dependency_paths(self) -> dict[Path, str]:
         """Map resolved original paths to their canonical names."""
-        return {dependency.original_path: dependency.canonical_name for dependency in self.dependencies}
+        return {
+            dependency.original_path: dependency.canonical_name
+            for dependency in self.dependencies
+        }
 
 
 @dataclass(frozen=True)
@@ -209,9 +210,7 @@ def build_canonical_mapping(
     module_dir = _resolve_env_path(envvars["MODULE"], work_dir)
     toppar_dir = _resolve_env_path(envvars["TOPPAR"], work_dir)
     script = _cns_job_script(input_file, work_dir)
-    scan = dependency_scan or _scan_cns_job_dependencies(
-        input_file, envvars, work_dir
-    )
+    scan = dependency_scan or _scan_cns_job_dependencies(input_file, envvars, work_dir)
     if scan.unresolved_reads:
         # A read this scan could not resolve is a file the job opens whose
         # content is therefore absent from its identity.  Two jobs differing
@@ -225,7 +224,9 @@ def build_canonical_mapping(
 
     paths = list(dict.fromkeys(path.resolve() for path in read_files))
     variables = _script_path_variables(script, work_dir, module_dir, toppar_dir)
-    canonical_names = _canonical_dependency_names(paths, module_dir, toppar_dir, variables)
+    canonical_names = _canonical_dependency_names(
+        paths, module_dir, toppar_dir, variables
+    )
     dependencies = tuple(
         CanonicalDependency(
             path,
@@ -242,7 +243,9 @@ def build_canonical_mapping(
         if output.suffix == ".pdb":
             pdb_outputs.add(output)
     if len(pdb_outputs) != 1 or len(normalized_outputs) not in (1, 2):
-        raise ValueError("A cacheable CNS job must declare exactly one PDB and at most one PSF output.")
+        raise ValueError(
+            "A cacheable CNS job must declare exactly one PDB and at most one PSF output."
+        )
     pdb_output = next(iter(pdb_outputs))
     psf_outputs = [output for output in normalized_outputs if output.suffix == ".psf"]
     if len(psf_outputs) > 1:
@@ -259,7 +262,10 @@ def build_canonical_mapping(
         work_dir,
         module_dir,
         toppar_dir,
-        {dependency.original_path: dependency.canonical_name for dependency in dependencies},
+        {
+            dependency.original_path: dependency.canonical_name
+            for dependency in dependencies
+        },
         output_name_map,
         text_names=_script_dependency_aliases(
             script, work_dir, module_dir, toppar_dir, canonical_names
@@ -389,7 +395,7 @@ def _canonical_mapping_template(mapping: CanonicalMapping) -> CanonicalMappingTe
         assignment_counts[name] = index + 1
         slot = f"__HADDOCK_CANONICAL_{name.upper()}_{index}__"
         assignment_slots.append((slot, name, index))
-        return f'{match.group("prefix")}{slot}{match.group("suffix")}'
+        return f"{match.group('prefix')}{slot}{match.group('suffix')}"
 
     canonical_script_template = _DEPENDENCY_INDEPENDENT_ASSIGNMENT_PATTERN.sub(
         replace_assignment, mapping.canonical_script
@@ -401,7 +407,9 @@ def _canonical_mapping_template(mapping: CanonicalMapping) -> CanonicalMappingTe
     )
 
 
-def _specialize_canonical_mapping(template: CanonicalMappingTemplate, job) -> CanonicalMapping:
+def _specialize_canonical_mapping(
+    template: CanonicalMappingTemplate, job
+) -> CanonicalMapping:
     """Materialize one job's cheap specialization of a canonical template."""
     script = _cns_job_script(job.input_file, Path(job.work_dir).resolve())
     assignment_values: dict[str, list[str]] = {}
@@ -424,9 +432,7 @@ def _specialize_canonical_mapping(template: CanonicalMappingTemplate, job) -> Ca
     normalized_outputs = tuple(
         _absolute_path(path, work_dir) for path in job.output_files
     )
-    pdb_outputs = {
-        _absolute_path(path, work_dir) for path in job.output_pdb_files
-    }
+    pdb_outputs = {_absolute_path(path, work_dir) for path in job.output_pdb_files}
     for output in normalized_outputs:
         if output.suffix == ".pdb":
             pdb_outputs.add(output)
@@ -444,7 +450,9 @@ def _specialize_canonical_mapping(template: CanonicalMappingTemplate, job) -> Ca
     )
 
 
-def precompute_invariant_checksums_for_jobs(jobs) -> tuple[dict[Path, set[str]], dict[Path, str]]:
+def precompute_invariant_checksums_for_jobs(
+    jobs,
+) -> tuple[dict[Path, set[str]], dict[Path, str]]:
     """Scan equivalent jobs once and checksum selected invariants once.
 
     CNS inputs and model-specific files remain deliberately absent from the
@@ -457,7 +465,10 @@ def precompute_invariant_checksums_for_jobs(jobs) -> tuple[dict[Path, set[str]],
     dependency_scans: dict[tuple[Path, Path, Path, str], CNSDependencyScan] = {}
     mapping_groups: dict[tuple, list] = {}
     for job in jobs:
-        if not all(hasattr(job, attribute) for attribute in ("input_file", "envvars", "cns_exec", "work_dir")):
+        if not all(
+            hasattr(job, attribute)
+            for attribute in ("input_file", "envvars", "cns_exec", "work_dir")
+        ):
             continue
         work_dir = Path(job.work_dir).resolve()
         module_dir = _resolve_env_path(job.envvars["MODULE"], work_dir)
@@ -515,13 +526,10 @@ def canonical_wrapper(mapping: CanonicalMapping) -> str:
     normalize = (
         "tmp=canonical-output.pdb.normalize.$$\n"
         "awk '!/^REMARK FILENAME=/ && !/^REMARK initial structure / && !/^REMARK DATE:/' "
-        "canonical-output.pdb > \"$tmp\"\n"
-        "mv \"$tmp\" canonical-output.pdb\n"
+        'canonical-output.pdb > "$tmp"\n'
+        'mv "$tmp" canonical-output.pdb\n'
     )
-    code = (
-        "./canonical-cns < canonical.inp > canonical.out\n"
-        + normalize
-    )
+    code = "./canonical-cns < canonical.inp > canonical.out\n" + normalize
     if mapping.output_shape == "pdb":
         code += "cat canonical-output.pdb\n"
     return code
@@ -557,7 +565,9 @@ def job_checksum(mapping: CanonicalMapping) -> str:
 
 def result_checksum(mapping: CanonicalMapping) -> str:
     """Checksum final normalized result bytes in Seamless-compatible form."""
-    return result_checksum_for_paths(mapping.canonical_output_names, mapping.output_paths)
+    return result_checksum_for_paths(
+        mapping.canonical_output_names, mapping.output_paths
+    )
 
 
 def result_checksum_for_paths(names: Sequence[str], paths: Sequence[Path]) -> str:
@@ -584,7 +594,9 @@ def synthesize_seamless_run(
     for dependency in mapping.dependencies:
         _copy_file(dependency.original_path, stage_dir / dependency.canonical_name)
     wrapper = stage_dir / "run-cns.sh"
-    wrapper.write_text("#!/bin/sh\nset -eu\n" + canonical_wrapper(mapping), encoding="utf-8")
+    wrapper.write_text(
+        "#!/bin/sh\nset -eu\n" + canonical_wrapper(mapping), encoding="utf-8"
+    )
     wrapper.chmod(0o755)
     manifest = stage_dir / "inputs.txt"
     manifest.write_text(
@@ -658,6 +670,8 @@ def write_cns_dependencies(
     temporary = step_dir / f".CNS_DEPENDENCIES.{os.getpid()}.tmp"
     temporary.write_text("\n".join(sorted(current)) + "\n", encoding="utf-8")
     os.replace(temporary, manifest_path)
+
+
 @dataclass
 class CNSDependencyScan:
     """Resolved CNS read dependencies for one job."""
@@ -700,7 +714,9 @@ class _IgnoredReference:
 IGNORED_REFERENCE = _IgnoredReference()
 
 
-def scan_cns_dependencies(input_file: Path, envvars: dict[str, str]) -> CNSDependencyScan:
+def scan_cns_dependencies(
+    input_file: Path, envvars: dict[str, str]
+) -> CNSDependencyScan:
     """Resolve explicit CNS read dependencies for Seamless execution."""
     input_file = input_file.resolve()
     workdir = input_file.parent
@@ -761,7 +777,9 @@ def scan_cns_dependencies(input_file: Path, envvars: dict[str, str]) -> CNSDepen
                     local_vars[match.group("name")] = value
                     dynamic_prefix = _extract_dynamic_toppar_prefix(value)
                     if dynamic_prefix is not None:
-                        local_vars[f"__dynamic_prefix__{match.group('name')}"] = dynamic_prefix
+                        local_vars[f"__dynamic_prefix__{match.group('name')}"] = (
+                            dynamic_prefix
+                        )
                     break
 
             for match in _REFERENCE_PATTERN.finditer(line):
@@ -872,12 +890,12 @@ def make_seamless_wrapper(stage_dir: Path) -> Path:
     wrapper.write_text(
         "#!/bin/sh\n"
         "set -u\n"
-        "cd \"$JOB_DIR\"\n"
+        'cd "$JOB_DIR"\n'
         "export MODDIR=.\n"
-        "export MODULE=\"$MODULE_DIR\"\n"
-        "export TOPPAR=\"$TOPPAR_DIR\"\n"
-        "chmod +x \"$CNS_EXEC\"\n"
-        "\"$CNS_EXEC\" < \"$INPUT_FILE\" > \"$STDOUT_FILE\"\n",
+        'export MODULE="$MODULE_DIR"\n'
+        'export TOPPAR="$TOPPAR_DIR"\n'
+        'chmod +x "$CNS_EXEC"\n'
+        '"$CNS_EXEC" < "$INPUT_FILE" > "$STDOUT_FILE"\n',
         encoding="utf-8",
     )
     wrapper.chmod(0o755)

@@ -257,12 +257,16 @@ class CNSJob:
             if source_record.result_checksum == "FAILED":
                 cached_failure = True
                 continue
-            destinations = tuple(self._absolute_output(path) for path in mapping.output_paths)
+            destinations = tuple(
+                self._absolute_output(path) for path in mapping.output_paths
+            )
             miss_reason = verify_and_restore(
                 source_index,
                 source_record,
                 destinations,
-                lambda paths: result_checksum_for_paths(mapping.canonical_output_names, paths),
+                lambda paths: result_checksum_for_paths(
+                    mapping.canonical_output_names, paths
+                ),
             )
             if miss_reason is None:
                 self.cache_hit = True
@@ -281,7 +285,6 @@ class CNSJob:
             compress_seed=compress_seed,
             compress_err=compress_err,
         )
-
 
     def _run_direct(
         self,
@@ -557,7 +560,9 @@ class CNSJob:
         return self._output_path(output).resolve()
 
     def _psf_output(self) -> Path | None:
-        psf_outputs = [output for output in self.output_files if output.suffix == ".psf"]
+        psf_outputs = [
+            output for output in self.output_files if output.suffix == ".psf"
+        ]
         return self._absolute_output(psf_outputs[0]) if psf_outputs else None
 
     def _validate_cache_outputs(self) -> None:

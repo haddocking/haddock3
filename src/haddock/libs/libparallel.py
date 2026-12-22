@@ -275,9 +275,8 @@ class Worker(Process):
             except HaddockTaskExecutionError as error:
                 log.warning(f"Exception in task execution: {error}")
             finally:
-                if (
-                    self.cache_completion_queue is not None
-                    and hasattr(task, "cache_writer_id")
+                if self.cache_completion_queue is not None and hasattr(
+                    task, "cache_writer_id"
                 ):
                     completion = getattr(task, "cache_writer_completion", None)
                     self.cache_completion_queue.put(
@@ -370,7 +369,6 @@ class Scheduler:
             sorted_task_list, cache_context
         )
         self.worker_list: list[Worker] = []
-
 
         log.info(f"Using {self.num_processes} cores")
         log.debug(f"{self.num_tasks} tasks ready.")
@@ -490,14 +488,15 @@ class Scheduler:
     def _collect_worker_results(self, workers: dict[Connection, Worker]) -> dict:
         """Use the crash-safe collector, then restore original submission indices."""
         results = self._collect_results(workers)
-        indices = [index for worker in self.worker_list for index in worker.task_indices]
+        indices = [
+            index for worker in self.worker_list for index in worker.task_indices
+        ]
         return dict(zip(indices, results))
 
     def finalize_cache_records(self) -> None:
         """Run the final cache cycle immediately before module IO export."""
         if self.cache_writer is not None:
             self.cache_writer.cycle(final=True)
-
 
     def terminate(self) -> None:
         """Terminate tasks in a controlled way."""

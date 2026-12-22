@@ -189,9 +189,11 @@ def main(
 
     current_run = Path(_run_dir).resolve()
     if current_run in cache_sources:
-        raise RuntimeError("A cache source must be different from the current run directory.")
+        raise RuntimeError(
+            "A cache source must be different from the current run directory."
+        )
     if cache_sources and other_params["mode"] != "local":
-        raise RuntimeError("--cache is only supported with global mode = \"local\".")
+        raise RuntimeError('--cache is only supported with global mode = "local".')
 
     if setup_only:
         log.info("We have setup the run, only.")

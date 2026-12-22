@@ -84,10 +84,14 @@ def parse_cache(source_run: Path) -> CacheIndex:
     line_numbers: dict[str, int] = {}
     for line_number, line in enumerate(content.splitlines(), start=1):
         if not line:
-            raise ConfigurationError(f"Blank CACHE record at line {line_number}: {cache_path}")
+            raise ConfigurationError(
+                f"Blank CACHE record at line {line_number}: {cache_path}"
+            )
         fields = line.split("\t")
         if len(fields) != 4:
-            raise ConfigurationError(f"CACHE line {line_number} does not have four fields")
+            raise ConfigurationError(
+                f"CACHE line {line_number} does not have four fields"
+            )
         record = CacheRecord(*fields)
         _validate_record(record, line_number)
         existing = records.get(record.job_checksum)
@@ -107,12 +111,16 @@ def parse_cache(source_run: Path) -> CacheIndex:
     return CacheIndex(source_run=source_run, records=records)
 
 
-def lookup_cache_record(index: CacheIndex | None, job_checksum: str) -> CacheRecord | None:
+def lookup_cache_record(
+    index: CacheIndex | None, job_checksum: str
+) -> CacheRecord | None:
     """Look up a record without mutating the source index."""
     return None if index is None else index.records.get(job_checksum)
 
 
-def source_record_artifact_paths(index: CacheIndex, record: CacheRecord) -> tuple[Path, ...]:
+def source_record_artifact_paths(
+    index: CacheIndex, record: CacheRecord
+) -> tuple[Path, ...]:
     """Resolve every source artifact named by a successful CACHE record."""
     paths = [record.pdb_path] + ([record.psf_path] if record.psf_path else [])
     return tuple(_resolve_source_artifact(index, path) for path in paths)
@@ -126,8 +134,7 @@ def source_cache_has_pdb_path(index: CacheIndex, relative: Path) -> bool:
     worker's normal cache lookup and verification remain authoritative.
     """
     return any(
-        record.result_checksum != _FAILED
-        and record.pdb_path == relative.as_posix()
+        record.result_checksum != _FAILED and record.pdb_path == relative.as_posix()
         for record in index.records.values()
     )
 
@@ -144,7 +151,9 @@ def append_cache_record(
         job_checksum=job_checksum,
         result_checksum=result_checksum,
         pdb_path=_run_relative_path(context.current_run, pdb_path),
-        psf_path="" if psf_path is None else _run_relative_path(context.current_run, psf_path),
+        psf_path=""
+        if psf_path is None
+        else _run_relative_path(context.current_run, psf_path),
     )
     _validate_record(record, 0)
     payload = (
@@ -254,7 +263,12 @@ def _stage_source_artifact(source: Path, destination: Path) -> Path:
                 raise ConfigurationError(
                     "HADDOCK_CACHE_HARDLINK=1 requires a hardlinkable cache artifact"
                 ) from error
-            if error.errno not in (errno.EXDEV, errno.EPERM, errno.EMLINK, errno.EACCES):
+            if error.errno not in (
+                errno.EXDEV,
+                errno.EPERM,
+                errno.EMLINK,
+                errno.EACCES,
+            ):
                 # A copy is also a safe fallback for filesystems that do not
                 # support links, but keep unexpected source errors visible.
                 if not source.is_file():
@@ -273,8 +287,7 @@ def _hardlink_policy() -> bool | None:
     if value == "0":
         return False
     raise ConfigurationError(
-        "HADDOCK_CACHE_HARDLINK must be unset, '0', or '1'; "
-        f"got {value!r}"
+        f"HADDOCK_CACHE_HARDLINK must be unset, '0', or '1'; got {value!r}"
     )
 
 
@@ -306,7 +319,9 @@ def _run_relative_path(run_dir: Path, path: Path) -> str:
     try:
         return path.relative_to(run_dir.resolve()).as_posix()
     except ValueError as error:
-        raise ConfigurationError(f"Cache artifact is outside current run: {path}") from error
+        raise ConfigurationError(
+            f"Cache artifact is outside current run: {path}"
+        ) from error
 
 
 def append_debug_command(
@@ -341,13 +356,19 @@ def _write_all(descriptor: int, payload: bytes) -> None:
 def _validate_record(record: CacheRecord, line_number: int) -> None:
     if not _CHECKSUM.fullmatch(record.job_checksum):
         raise ConfigurationError(f"Invalid job checksum at CACHE line {line_number}")
-    if record.result_checksum != _FAILED and not _CHECKSUM.fullmatch(record.result_checksum):
+    if record.result_checksum != _FAILED and not _CHECKSUM.fullmatch(
+        record.result_checksum
+    ):
         raise ConfigurationError(f"Invalid result checksum at CACHE line {line_number}")
     if record.result_checksum == _FAILED:
         if not record.pdb_path:
-            raise ConfigurationError(f"FAILED CACHE record lacks PDB path at line {line_number}")
+            raise ConfigurationError(
+                f"FAILED CACHE record lacks PDB path at line {line_number}"
+            )
     elif not record.pdb_path:
-        raise ConfigurationError(f"Successful CACHE record lacks PDB path at line {line_number}")
+        raise ConfigurationError(
+            f"Successful CACHE record lacks PDB path at line {line_number}"
+        )
     for path in (record.pdb_path, record.psf_path):
         if path:
             _validate_relative_path(path, line_number)
@@ -355,10 +376,17 @@ def _validate_record(record: CacheRecord, line_number: int) -> None:
 
 def _validate_relative_path(path: str, line_number: int) -> None:
     candidate = Path(path)
-    if "\n" in path or "\t" in path or candidate.is_absolute() or ".." in candidate.parts:
+    if (
+        "\n" in path
+        or "\t" in path
+        or candidate.is_absolute()
+        or ".." in candidate.parts
+    ):
         raise ConfigurationError(f"Unsafe CACHE path at line {line_number}: {path!r}")
     if candidate.as_posix() != path or path in ("", "."):
-        raise ConfigurationError(f"Non-normalized CACHE path at line {line_number}: {path!r}")
+        raise ConfigurationError(
+            f"Non-normalized CACHE path at line {line_number}: {path!r}"
+        )
 
 
 def _arity(record: CacheRecord) -> int:

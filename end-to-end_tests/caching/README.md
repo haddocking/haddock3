@@ -314,7 +314,7 @@ order to decide any verdict.
 | `corpus/` | generated; not in git |
 
 Why this suite exists, who reviews it and when, is
-[`caching-publication-plan.md`](../../caching-publication-plan.md). What must
+[`caching-publication-plan.md`](../../docs/caching/caching-publication-plan.md). What must
 be reused and why, and how that is observed, is this directory: the axis files
 in [`cases/`](cases/) each open by saying what their axis is, and every case
 states its own reasoning.

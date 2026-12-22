@@ -74,7 +74,9 @@ def _plain_expectation(case: Case) -> str:
         ),
         "ignore": "not checked",
     }
-    lines.append(f"By default every CNS output should be {words.get(default, default)}.")
+    lines.append(
+        f"By default every CNS output should be {words.get(default, default)}."
+    )
     for module, verdict in (expect.get("modules") or {}).items():
         lines.append(f"  ... except {module} output, which should be {words[verdict]}.")
     for rule in expect.get("patterns") or []:
@@ -111,7 +113,9 @@ def _describe_perturbation(case: Case) -> list[str]:
         elif op == "duplicate":
             sentences.append(f"repeat the [{operation['module']}] step")
         elif op == "swap_steps":
-            sentences.append(f"swap the [{operation['a']}] and [{operation['b']}] steps")
+            sentences.append(
+                f"swap the [{operation['a']}] and [{operation['b']}] steps"
+            )
         elif op == "molecules":
             if operation.get("swap"):
                 sentences.append("swap two entries in the molecules list")
@@ -146,7 +150,9 @@ def _describe_perturbation(case: Case) -> list[str]:
                 for relative in edits:
                     sentences.append(f"edit the installed HADDOCK3 file {relative}")
             else:
-                sentences.append("run against a second copy of HADDOCK3 at another path")
+                sentences.append(
+                    "run against a second copy of HADDOCK3 at another path"
+                )
         elif op == "cns_wrapper":
             sentences.append("point cns_exec at a shell wrapper around the real CNS")
         elif op == "cosmetic":
@@ -183,7 +189,13 @@ def explain(case: Case) -> str:
     ]
     changes = _describe_perturbation(case)
     out += [f"    - {sentence}" for sentence in changes] or ["    - nothing at all"]
-    out += ["", "What should happen", "------------------", _plain_expectation(case), ""]
+    out += [
+        "",
+        "What should happen",
+        "------------------",
+        _plain_expectation(case),
+        "",
+    ]
     if case.mode != "complete":
         out += [
             f"  This case runs in '{case.mode}' mode rather than running to "
@@ -351,8 +363,10 @@ def run_once(case: Case, corpus: Manifest, corpus_dir: Path, workdir: Path) -> i
 
     workdir.mkdir(parents=True, exist_ok=True)
     prepared = prepare(case, corpus, corpus_dir, workdir)
-    print(f"running: {' '.join(prepared.config_path.parts[-1:])} "
-          f"--cache {' --cache '.join(str(s) for s in prepared.sources.values())}")
+    print(
+        f"running: {' '.join(prepared.config_path.parts[-1:])} "
+        f"--cache {' --cache '.join(str(s) for s in prepared.sources.values())}"
+    )
     result = execute(prepared, timeout=3600)
     print(f"exit code {result.returncode}, {result.duration:.1f} s")
     if not result.run_dir.is_dir():

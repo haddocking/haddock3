@@ -56,7 +56,9 @@ def test_analysis_modules_are_never_served_from_a_cache(
     )
 
 
-def test_non_local_execution_is_refused_rather_than_ignored(micro_config, micro, tmp_path):
+def test_non_local_execution_is_refused_rather_than_ignored(
+    micro_config, micro, tmp_path
+):
     """``--cache`` outside local mode must be a defined error.
 
     Silently ignoring the flag would be the worst of both worlds: the user

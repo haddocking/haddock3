@@ -146,11 +146,11 @@ def corrupt(run_dir: Path, how: str) -> None:
     text = path.read_text(encoding="utf-8")
     lines = text.splitlines()
     if how == "truncated":
-        path.write_text(
-            "\n".join(lines[:-1]) + "\n" + lines[-1][:20], encoding="utf-8"
-        )
+        path.write_text("\n".join(lines[:-1]) + "\n" + lines[-1][:20], encoding="utf-8")
     elif how == "blank-line":
-        path.write_text("\n".join(lines[:1] + [""] + lines[1:]) + "\n", encoding="utf-8")
+        path.write_text(
+            "\n".join(lines[:1] + [""] + lines[1:]) + "\n", encoding="utf-8"
+        )
     elif how == "wrong-arity":
         broken = SEPARATOR.join(lines[0].split(SEPARATOR)[: FIELD_COUNT - 2])
         path.write_text("\n".join([broken] + lines[1:]) + "\n", encoding="utf-8")

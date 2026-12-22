@@ -43,8 +43,15 @@ from pathlib import Path
 # everything else (caprieval, clustfcc, seletop, ...) is cheap analysis and is
 # always recomputed, by design.
 CNS_MODULES = {
-    "topoaa", "topocg", "rigidbody", "flexref", "emref", "mdref",
-    "emscoring", "mdscoring", "cgtoaa",
+    "topoaa",
+    "topocg",
+    "rigidbody",
+    "flexref",
+    "emref",
+    "mdref",
+    "emscoring",
+    "mdscoring",
+    "cgtoaa",
 }
 
 

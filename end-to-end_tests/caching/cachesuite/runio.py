@@ -92,13 +92,13 @@ def _as_ref(node: dict, shared: dict[int, dict] | None = None) -> ModelRef:
         ori_name=node.get("ori_name"),
         score=score,
         seed=node.get("seed"),
-        topology_names=tuple(
-            str(entry.get("file_name", "")) for entry in topologies
-        ),
+        topology_names=tuple(str(entry.get("file_name", "")) for entry in topologies),
     )
 
 
-def _topology_entries(topology: Any, shared: dict[int, dict] | None = None) -> list[dict]:
+def _topology_entries(
+    topology: Any, shared: dict[int, dict] | None = None
+) -> list[dict]:
     """The topology records of one model, in the order recorded.
 
     ``topology`` is a single object for a model built from one molecule and a

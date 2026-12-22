@@ -103,9 +103,7 @@ def load_cases(directory: Path | None = None) -> list[Case]:
 
 #: Perturbation operations that write to the input directory.  Only these
 #: justify giving B a private copy of the inputs.
-_INPUT_OPS = frozenset(
-    {"edit_input", "copy_input", "move_input", "restraints_archive"}
-)
+_INPUT_OPS = frozenset({"edit_input", "copy_input", "move_input", "restraints_archive"})
 
 
 def _touches_inputs(case: "Case") -> bool:

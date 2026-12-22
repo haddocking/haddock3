@@ -374,7 +374,9 @@ def _op_install(spec: dict, context: Context) -> None:
         if isinstance(how, dict):
             wanted, replacement = how["replace"]
             _install_replace(path, wanted, replacement)
-            context.notes.append(f"edited installed {relative}: {wanted!r} -> {replacement!r}")
+            context.notes.append(
+                f"edited installed {relative}: {wanted!r} -> {replacement!r}"
+            )
             continue
         _INSTALL_EDITORS[how](path)
         context.notes.append(f"edited installed {relative} ({how})")
@@ -452,10 +454,16 @@ def _resolve_cns_exec(context: Context) -> Path:
     if context.install is not None:
         existing = environment.get("PYTHONPATH", "")
         environment["PYTHONPATH"] = (
-            f"{context.install}{os.pathsep}{existing}" if existing else str(context.install)
+            f"{context.install}{os.pathsep}{existing}"
+            if existing
+            else str(context.install)
         )
     finished = subprocess.run(
-        [sys.executable, "-c", "from haddock.core.defaults import cns_exec; print(cns_exec)"],
+        [
+            sys.executable,
+            "-c",
+            "from haddock.core.defaults import cns_exec; print(cns_exec)",
+        ],
         capture_output=True,
         text=True,
         env=environment,
@@ -514,7 +522,9 @@ def _op_explicit_default(spec: dict, context: Context) -> None:
     from .systems import REPO_ROOT  # noqa: PLC0415
 
     module, parameter = spec["module"], spec["param"]
-    matches = list((REPO_ROOT / "src" / "haddock" / "modules").glob(f"*/{module}/defaults.yaml"))
+    matches = list(
+        (REPO_ROOT / "src" / "haddock" / "modules").glob(f"*/{module}/defaults.yaml")
+    )
     if not matches:
         raise PerturbationError(f"no defaults.yaml for module {module!r}")
     defaults = yaml.safe_load(matches[0].read_text(encoding="utf-8"))
@@ -573,8 +583,7 @@ def _shift_first_distance(text: str, index: int) -> str:
     if match is None:
         raise PerturbationError("restraint table has no distance triple")
     replaced = (
-        f"{float(match.group(1)) + 0.01 * index:.3f} "
-        f"{match.group(2)} {match.group(3)}"
+        f"{float(match.group(1)) + 0.01 * index:.3f} {match.group(2)} {match.group(3)}"
     )
     return text[: match.start()] + replaced + text[match.end() :]
 

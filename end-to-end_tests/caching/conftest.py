@@ -40,7 +40,10 @@ from cachesuite.systems import SYSTEMS  # noqa: E402
 
 def pytest_configure(config):
     for marker, description in (
-        ("phase0", "validates the measuring instrument; must pass before anything else"),
+        (
+            "phase0",
+            "validates the measuring instrument; must pass before anything else",
+        ),
         ("phase2", "the suite proper; requires a corpus built by Phase 1"),
         ("timing", "asserts a Gate 2 wall-clock budget; machine-dependent"),
         ("slow", "runs CNS to completion rather than killing it at a floor"),
@@ -191,7 +194,11 @@ def work_dir() -> Path:
 @pytest.fixture
 def case_dir(work_dir, request) -> Path:
     """A private directory for one case, beside the corpus."""
-    name = request.node.callspec.id if hasattr(request.node, "callspec") else request.node.name
+    name = (
+        request.node.callspec.id
+        if hasattr(request.node, "callspec")
+        else request.node.name
+    )
     directory = work_dir / _safe(name)
     if directory.exists():
         shutil.rmtree(directory, onexc=_force_remove)
@@ -200,8 +207,10 @@ def case_dir(work_dir, request) -> Path:
 
 
 def _safe(name: str) -> str:
-    return "".join(character if character.isalnum() or character in "-._" else "_"
-                   for character in name)
+    return "".join(
+        character if character.isalnum() or character in "-._" else "_"
+        for character in name
+    )
 
 
 def _force_remove(function, path, _excinfo):

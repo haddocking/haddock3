@@ -101,7 +101,13 @@ def timing_enabled(request) -> bool:
 
 @pytest.mark.parametrize("case", CASES, ids=_identifier)
 def test_case(
-    case, corpus, corpus_dir, case_dir, other_filesystem, record_property, timing_enabled
+    case,
+    corpus,
+    corpus_dir,
+    case_dir,
+    other_filesystem,
+    record_property,
+    timing_enabled,
 ):
     if case.skip:
         pytest.skip(f"{case.taxonomy}: {case.skip}")
@@ -148,9 +154,7 @@ def _run_complete(case, prepared, record_property, timing_enabled):
             f"is stuck.\n{result.tail(30)}"
         )
     if case.expect_failure:
-        assert not result.ok, (
-            f"{case.case} was expected to fail loudly, but exited 0"
-        )
+        assert not result.ok, f"{case.case} was expected to fail loudly, but exited 0"
         return
     assert result.ok, (
         f"{case.case}: haddock3 exited {result.returncode}\n{result.tail(40)}"
@@ -226,7 +230,9 @@ def _run_complete(case, prepared, record_property, timing_enabled):
 
     _report_renamed_hits(case, prepared, expectations, record_property)
     _gate3_content(case, prepared, result, expectations, record_property)
-    _gate2_duration(case, prepared, result, expectations, record_property, timing_enabled)
+    _gate2_duration(
+        case, prepared, result, expectations, record_property, timing_enabled
+    )
 
 
 def _is_expected_source(actual, expectation) -> bool:
@@ -294,7 +300,9 @@ def _run_read_set(case, prepared, record_property, timing_enabled):
     """
     forget_inode_index()
     cached = execute(prepared, timeout=_completion_timeout(case, prepared))
-    assert cached.ok, f"{case.case} (cached): exit {cached.returncode}\n{cached.tail(30)}"
+    assert cached.ok, (
+        f"{case.case} (cached): exit {cached.returncode}\n{cached.tail(30)}"
+    )
     record_property("duration", round(cached.duration, 3))
 
     uncached_dir = prepared.run_dir.parent / f"{prepared.run_dir.name}-uncached"
@@ -321,7 +329,9 @@ def _run_read_set(case, prepared, record_property, timing_enabled):
         fresh = uncached_dir / artifact.relative
         if not exists_any(fresh):
             continue
-        if content_checksum(cached.run_dir / artifact.relative) != content_checksum(fresh):
+        if content_checksum(cached.run_dir / artifact.relative) != content_checksum(
+            fresh
+        ):
             divergent.append(artifact.relative)
     assert not divergent, (
         f"{case.case} ({case.taxonomy}): CATASTROPHIC -- the cache served "

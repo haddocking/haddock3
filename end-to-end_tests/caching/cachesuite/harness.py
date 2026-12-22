@@ -339,7 +339,9 @@ def content_checksum(path: Path) -> str:
         elif variant.suffix == ".zst":
             import zstandard
 
-            data = zstandard.ZstdDecompressor().decompress(data, max_output_size=1 << 30)
+            data = zstandard.ZstdDecompressor().decompress(
+                data, max_output_size=1 << 30
+            )
         return hashlib.sha256(data).hexdigest()
     raise FileNotFoundError(path)
 

@@ -178,7 +178,9 @@ def resolve(
                 "under-specified, not the implementation at fault"
             )
         expectations.append(
-            Expectation(artifact.relative, artifact.module, found, "same job by content")
+            Expectation(
+                artifact.relative, artifact.module, found, "same job by content"
+            )
         )
     return expectations
 

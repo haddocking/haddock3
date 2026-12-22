@@ -290,7 +290,9 @@ def build_damaged(root: Path, manifest: Manifest, skip=None) -> list[Fixture]:
     return fixtures
 
 
-def build_relocated(root: Path, manifest: Manifest, other_fs: Path | None) -> list[Fixture]:
+def build_relocated(
+    root: Path, manifest: Manifest, other_fs: Path | None
+) -> list[Fixture]:
     """Fixtures that move a run rather than damage it (Axes 1.2, 1.8, 12.12)."""
     fixtures = []
     base_fixture = manifest.require("tiny")
@@ -392,9 +394,7 @@ def run_until_and_kill(
 
 
 def _after_topoaa(run_dir: Path) -> bool:
-    return any(
-        entry.name.partition("_")[2] == "rigidbody" for entry in _dirs(run_dir)
-    )
+    return any(entry.name.partition("_")[2] == "rigidbody" for entry in _dirs(run_dir))
 
 
 def _some_rigidbody_models(run_dir: Path) -> bool:
@@ -483,9 +483,7 @@ def build_interrupted(
         outputs = [artifact.relative for artifact in cacheable_artifacts(run_dir)]
         records_present = record_format.available(run_dir)
         recovered = (
-            sorted(record_format.recorded_artifacts(run_dir))
-            if records_present
-            else []
+            sorted(record_format.recorded_artifacts(run_dir)) if records_present else []
         )
         freeze(run_dir)
         fixtures.append(
@@ -518,7 +516,11 @@ def find_other_filesystem(root: Path) -> Path | None:
     cross-filesystem cases unvalidated.
     """
     device = root.stat().st_dev
-    for candidate in (Path("/dev/shm"), Path("/run/user") / str(os.getuid()), Path("/tmp")):
+    for candidate in (
+        Path("/dev/shm"),
+        Path("/run/user") / str(os.getuid()),
+        Path("/tmp"),
+    ):
         try:
             if candidate.is_dir() and os.access(candidate, os.W_OK):
                 if candidate.stat().st_dev != device:
@@ -595,8 +597,7 @@ def build(
             manifest.notes.append(
                 f"COVERAGE HOLE: base run {spec.name!r} could not be built, so "
                 f"the job shapes it carries ({', '.join(spec.tags)}) are "
-                "untested. First line of the error: "
-                + str(error).splitlines()[0]
+                "untested. First line of the error: " + str(error).splitlines()[0]
             )
             manifest.fixtures[spec.name] = Fixture(
                 name=spec.name,

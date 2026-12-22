@@ -50,8 +50,10 @@ def plain(cases) -> None:
 
 def markdown(cases) -> None:
     print("# CNS caching: case matrix\n")
-    print(f"{len(cases)} cases, "
-          f"{sum(1 for case in cases if not case.skip)} of them executable.\n")
+    print(
+        f"{len(cases)} cases, "
+        f"{sum(1 for case in cases if not case.skip)} of them executable.\n"
+    )
     current = None
     for case in cases:
         if case.source_file != current:

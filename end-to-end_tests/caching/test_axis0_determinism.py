@@ -116,9 +116,6 @@ def test_axis0_5_volatile_fields_are_enumerated(micro, tmp_path, record_property
             if a != b:
                 differing_lines[artifact.relative].append(f"{a!r} != {b!r}")
     record_property("differing", {k: v[:3] for k, v in differing_lines.items()})
-    assert not differing_lines, (
-        "unaccounted volatile content:\n"
-        + "\n".join(
-            f"  {name}: {examples[0]}" for name, examples in differing_lines.items()
-        )
+    assert not differing_lines, "unaccounted volatile content:\n" + "\n".join(
+        f"  {name}: {examples[0]}" for name, examples in differing_lines.items()
     )

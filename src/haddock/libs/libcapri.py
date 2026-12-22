@@ -771,6 +771,49 @@ def rank_according_to_score(
     return _data
 
 
+def drop_failed_evaluations(
+    results: list[Optional["CAPRI"]],
+    models: list[PDBFile],
+) -> list["CAPRI"]:
+    """
+    Drop the evaluations that failed and warn about the skipped models.
+
+    Parameters
+    ----------
+    results : list[Optional[CAPRI]]
+        Results of the scheduler, which returns `None` for each failed job.
+    models : list[PDBFile]
+        Models given to the CAPRI jobs, numbered from 1 by `identificator`.
+
+    Returns
+    -------
+    evaluated : list[CAPRI]
+        Successful evaluations, sorted by model.
+
+    Raises
+    ------
+    RuntimeError
+        If none of the models could be evaluated.
+    """
+    evaluated = [capri for capri in results if capri is not None]
+    evaluated.sort(key=lambda capri: capri.identificator)
+
+    evaluated_ids = {capri.identificator for capri in evaluated}
+    skipped = [
+        model.file_name
+        for i, model in enumerate(models, start=1)
+        if i not in evaluated_ids
+    ]
+    if skipped:
+        log.warning(
+            f"skipping {len(skipped)} model(s) that could not be evaluated: "
+            f"{', '.join(skipped)}"
+        )
+    if not evaluated:
+        raise RuntimeError("None of the models could be evaluated.")
+    return evaluated
+
+
 def extract_models_best_references(capri_objects: list["CAPRI"]) -> list["CAPRI"]:
     """
     Extract best reference for each input model.

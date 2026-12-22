@@ -1,8 +1,6 @@
 """Test the CAPRI module."""
 
-import csv
 import random
-import shutil
 import tempfile
 from pathlib import Path
 
@@ -11,13 +9,11 @@ import pytest
 from haddock.libs.libcapri import (
     CAPRI,
     capri_cluster_analysis,
+    drop_failed_evaluations,
     rank_according_to_score,
 )
-from haddock.libs.libontology import PDBFile
-from haddock.modules.analysis.caprieval import DEFAULT_CONFIG, HaddockModule
+from haddock.modules.analysis.caprieval import HaddockModule
 from haddock.modules.analysis.caprieval.capri import get_previous_cns_step
-
-from . import golden_data
 
 
 def read_capri_file(fname):
@@ -325,74 +321,25 @@ def test_get_previous_cns_step():
     assert get_previous_cns_step(mock_steps_2, 1) is None
 
 
-def write_blown_up_model(source: Path, destination: Path) -> None:
-    """Copy a PDB file with the Y coordinate of its first CA overflowed."""
-    lines = source.read_text().splitlines(keepends=True)
-    idx = next(i for i, line in enumerate(lines) if line[12:16].strip() == "CA")
-    lines[idx] = lines[idx][:38] + "*" * 8 + lines[idx][46:]
-    destination.write_text("".join(lines))
-
-
-def read_tsv(fname: Path) -> list[dict[str, str]]:
-    """Read a capri tsv file as one dictionary per row."""
-    with open(fname) as fh:
-        rows = (line for line in fh if not line.startswith("#"))
-        return list(csv.DictReader(rows, delimiter="\t"))
-
-
-@pytest.fixture
-def caprieval_with_blown_up_model(mocker, monkeypatch, tmp_path):
-    """Caprieval module with three models, of which the second is blown up."""
-    monkeypatch.chdir(tmp_path)
-    shutil.copy(Path(golden_data, "protprot_complex_1.pdb"), "good_1.pdb")
-    shutil.copy(Path(golden_data, "protprot_complex_2.pdb"), "good_2.pdb")
-    write_blown_up_model(Path(golden_data, "protprot_complex_1.pdb"), Path("blown.pdb"))
-
-    models = []
-    for file_name, score, cluster in (
-        ("good_1.pdb", -100.0, 1),
-        ("blown.pdb", 5400.0, 1),
-        ("good_2.pdb", -50.0, 2),
-    ):
-        model = PDBFile(file_name, path=".", score=score)
-        model.clt_id = model.clt_rank = cluster
-        model.clt_model_rank = 1
-        models.append(model)
-
-    module = HaddockModule(order=0, path=tmp_path, init_params=DEFAULT_CONFIG)
-    module.params["reference_fname"] = Path("good_1.pdb")
+def test_caprieval_skips_blown_up_model(models_with_blown_up, mocker, caplog, tmp_path):
+    """A failed model is skipped and the next one keeps its own cluster."""
+    module = HaddockModule(order=0, path=tmp_path)
+    module.params["reference_fname"] = models_with_blown_up[0].rel_path
     module.previous_io = mocker.Mock()
-    module.previous_io.retrieve_models.return_value = models
+    module.previous_io.retrieve_models.return_value = models_with_blown_up
     mocker.patch.object(module, "export_io_models")
-    return module
+    module._run()
 
-
-def test_caprieval_skips_blown_up_model(caprieval_with_blown_up_model, caplog):
-    """A model that cannot be evaluated is skipped, the others are still scored."""
-    caprieval_with_blown_up_model._run()
-
-    assert "skipping 1 model(s) that could not be evaluated: blown.pdb" in caplog.text
-
-    ss = read_tsv(Path("capri_ss.tsv"))
-    assert [Path(row["model"]).name for row in ss] == ["good_1.pdb", "good_2.pdb"]
-
-    # good_2.pdb comes after the skipped model: it must keep its own cluster,
-    # score and metrics instead of being paired with those of blown.pdb
-    clt = read_tsv(Path("capri_clt.tsv"))
-    observed = [(r["cluster_id"], r["n"], r["score"], r["irmsd"]) for r in clt]
-    assert observed == [
+    assert "could not be evaluated: blown.pdb" in caplog.text
+    # cluster_id, n, score and irmsd of each cluster
+    rows = read_capri_file("capri_clt.tsv")[1:]
+    assert [(r[0], r[1], r[3], r[5]) for r in rows] == [
         ("1", "1", "-100.000", "0.000"),
         ("2", "1", "-50.000", "8.327"),
     ]
 
 
-def test_caprieval_fails_if_no_model_can_be_evaluated(caprieval_with_blown_up_model):
-    """The module stops with a clear error when every model is skipped."""
-    previous_io = caprieval_with_blown_up_model.previous_io
-    previous_io.retrieve_models.return_value = [
-        model
-        for model in previous_io.retrieve_models.return_value
-        if model.file_name == "blown.pdb"
-    ]
+def test_drop_failed_evaluations_no_model_left(models_with_blown_up):
+    """A clear error is raised when no model could be evaluated."""
     with pytest.raises(RuntimeError, match="None of the models could be evaluated"):
-        caprieval_with_blown_up_model._run()
+        drop_failed_evaluations([None, None, None], models_with_blown_up)

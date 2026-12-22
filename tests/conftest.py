@@ -59,6 +59,22 @@ def fixture_protprot_input_list():
         yield [pdb_obj_1, pdb_obj_2]
 
 
+@pytest.fixture(name="models_with_blown_up")
+def fixture_models_with_blown_up(protprot_input_list, monkeypatch, tmp_path):
+    """Three models, of which the second has an overflowed coordinate."""
+    monkeypatch.chdir(tmp_path)
+    good_1, good_2 = protprot_input_list
+    pdb = Path(golden_data, "protprot_complex_1.pdb").read_text()
+    # Overflow the Y coordinate of the first CA
+    Path("blown.pdb").write_text(pdb.replace("   1.304", "*" * 8))
+    blown = PDBFile("blown.pdb", path=tmp_path)
+
+    good_1.score, blown.score, good_2.score = -100.0, 5400.0, -50.0
+    good_1.clt_id = good_1.clt_rank = blown.clt_id = blown.clt_rank = 1
+    good_2.clt_id = good_2.clt_rank = 2
+    return [good_1, blown, good_2]
+
+
 @pytest.fixture(name="protprot_input_list_cg")
 def fixture_protprot_input_list_cg():
     """Prot-prot input."""

@@ -40,6 +40,7 @@ from haddock.core.typing import FilePath, Union
 from haddock.libs.libaa2cg import martinize
 from haddock.libs.libcapri import (
     CAPRI,
+    drop_failed_evaluations,
     extract_data_from_capri_class,
     extract_models_best_references,
 )
@@ -162,26 +163,7 @@ class HaddockModule(BaseHaddockModule):
         )
         engine.run()
 
-        # The scheduler returns `None` for each job that failed
-        jobs = [capri for capri in engine.results if capri is not None]
-        jobs = sorted(jobs, key=lambda c: c.identificator)
-
-        evaluated_ids = {capri.identificator for capri in jobs}
-        skipped = [
-            model.file_name
-            for i, model in enumerate(models, start=1)
-            if i not in evaluated_ids
-        ]
-        if skipped:
-            self.log(
-                f"skipping {len(skipped)} model(s) that could not be evaluated: "
-                f"{', '.join(skipped)}",
-                level="warning",
-            )
-        if not jobs:
-            self.finish_with_error(
-                "[caprifilter] None of the models could be evaluated."
-            )
+        jobs = drop_failed_evaluations(engine.results, models)
 
         # Best reference per model
         best_ref_jobs = extract_models_best_references(jobs)

@@ -48,6 +48,7 @@ class HaddockModule(BaseCNSModule):
     """HADDOCK3 module for flexible refinement."""
 
     name = RECIPE_PATH.name
+
     def __init__(
         self, order: int, path: Path, initial_params: FilePath = DEFAULT_CONFIG
     ) -> None:

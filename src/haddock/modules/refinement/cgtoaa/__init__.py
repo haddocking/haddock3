@@ -28,6 +28,7 @@ class HaddockModule(BaseCNSModule):
     """HADDOCK3 module for CG to AA conversion."""
 
     name = RECIPE_PATH.name
+
     def __init__(
         self, order: int, path: Path, initial_params: FilePath = DEFAULT_CONFIG
     ) -> None:

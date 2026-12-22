@@ -86,7 +86,7 @@ def test_multiple_ambigs(flexref):
     ambig_fnames = flexref.get_ambig_fnames([])
     assert len(ambig_fnames) == 1
     # Remove file from path
-    Path('ambig_1.tbl').unlink()
+    Path("ambig_1.tbl").unlink()
     with pytest.raises(Exception) as _e:
         ambig_fnames = flexref.get_ambig_fnames([])
         assert ambig_fnames is None

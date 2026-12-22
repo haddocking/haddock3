@@ -64,8 +64,9 @@ def test_canonical_mapping_keeps_model_content_in_identity(tmp_path):
     )
 
     assert first.canonical_script == second.canonical_script
-    assert first.checksums["canonical-input-1.pdb"] != (
-        second.checksums["canonical-input-1.pdb"]
+    assert (
+        first.checksums["canonical-input-1.pdb"]
+        != (second.checksums["canonical-input-1.pdb"])
     )
 
 
@@ -83,9 +84,12 @@ def test_canonical_mapping_erases_count_but_keeps_seed(tmp_path):
 def test_canonical_mapping_resolves_count_suffix_restraint_file(tmp_path):
     mapping = _counted_restraint_mapping(tmp_path, count=3, suffixed_exists=True)
 
-    assert mapping.dependency_paths[
-        (tmp_path / "run" / "03_flexref" / "ambig.tbl_3").resolve()
-    ] == "canonical-ambig.tbl"
+    assert (
+        mapping.dependency_paths[
+            (tmp_path / "run" / "03_flexref" / "ambig.tbl_3").resolve()
+        ]
+        == "canonical-ambig.tbl"
+    )
 
 
 def test_canonical_mapping_erases_count_suffix_base_alias(tmp_path):
@@ -111,9 +115,12 @@ def test_canonical_mapping_erases_count_suffix_base_alias(tmp_path):
 def test_canonical_mapping_falls_back_to_base_restraint_file(tmp_path):
     mapping = _counted_restraint_mapping(tmp_path, count=3, suffixed_exists=False)
 
-    assert mapping.dependency_paths[
-        (tmp_path / "run" / "03_flexref" / "ambig.tbl").resolve()
-    ] == "canonical-ambig.tbl"
+    assert (
+        mapping.dependency_paths[
+            (tmp_path / "run" / "03_flexref" / "ambig.tbl").resolve()
+        ]
+        == "canonical-ambig.tbl"
+    )
 
 
 def test_canonical_mapping_replaces_relative_sibling_dependency_path(tmp_path):
@@ -180,11 +187,13 @@ def test_canonical_dependency_names_follow_first_reference_order(tmp_path):
     )
 
     assert first.canonical_script == second.canonical_script
-    assert first.checksums["canonical-input-1.pdb"] == (
-        second.checksums["canonical-input-1.pdb"]
+    assert (
+        first.checksums["canonical-input-1.pdb"]
+        == (second.checksums["canonical-input-1.pdb"])
     )
-    assert first.checksums["canonical-input-2.pdb"] == (
-        second.checksums["canonical-input-2.pdb"]
+    assert (
+        first.checksums["canonical-input-2.pdb"]
+        == (second.checksums["canonical-input-2.pdb"])
     )
 
 
@@ -199,20 +208,20 @@ def test_canonical_mapping_resolves_module_absolute_suffix_and_toppar_slash(tmp_
     (toppar / "dmso.pdb").write_text("DMSO\n", encoding="utf-8")
 
     mapping = build_canonical_mapping(
-        "inline @@MODULE:/protein-ss-restraints-all.cns\n"
-        "coor @@TOPPAR/dmso.pdb\n",
+        "inline @@MODULE:/protein-ss-restraints-all.cns\ncoor @@TOPPAR/dmso.pdb\n",
         envvars={"MODULE": str(module), "TOPPAR": str(toppar)},
         cns_exec=cns,
         output_files=[work_dir / "result.pdb"],
         work_dir=work_dir,
     )
 
-    assert mapping.dependency_paths[
-        (module / "protein-ss-restraints-all.cns").resolve()
-    ] == "module/protein-ss-restraints-all.cns"
-    assert mapping.dependency_paths[
-        (toppar / "dmso.pdb").resolve()
-    ] == "toppar/dmso.pdb"
+    assert (
+        mapping.dependency_paths[(module / "protein-ss-restraints-all.cns").resolve()]
+        == "module/protein-ss-restraints-all.cns"
+    )
+    assert (
+        mapping.dependency_paths[(toppar / "dmso.pdb").resolve()] == "toppar/dmso.pdb"
+    )
 
 
 def test_canonical_mapping_rejects_unresolved_reads(tmp_path):
@@ -385,8 +394,8 @@ def test_canonical_mapping_resolves_cgtoaa_indexed_variable_references(tmp_path)
         (root / f"input_{index}.psf").write_text("PSF\n", encoding="utf-8")
 
     mapping = build_canonical_mapping(
-        "eval ($input_aa_psf_filename_1=\"input_1.psf\")\n"
-        "eval ($input_aa_psf_filename_2=\"input_2.psf\")\n"
+        'eval ($input_aa_psf_filename_1="input_1.psf")\n'
+        'eval ($input_aa_psf_filename_2="input_2.psf")\n'
         "while ($nchain < 2) loop nloop1\n"
         "  structure @@$input_aa_psf_filename_$nchain end\n"
         "end loop nloop1\n",
@@ -422,7 +431,7 @@ def test_logging_and_count_canonicalizations_are_limited_to_known_cns_uses():
     assert count_lines
     assert all(
         "display STRUCTURE NUMBER $count" in line
-        or "$ambig_fname + \"_\" + encode($count)" in line
+        or '$ambig_fname + "_" + encode($count)' in line
         for line in count_lines
     )
 

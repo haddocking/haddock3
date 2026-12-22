@@ -164,11 +164,30 @@ class HaddockModule(BaseHaddockModule):
         )
         engine.run()
 
-        jobs = engine.results
+        # The scheduler returns `None` for each job that failed
+        jobs = [capri for capri in engine.results if capri is not None]
         jobs = sorted(jobs, key=lambda capri: capri.identificator)
+
+        evaluated_ids = {capri.identificator for capri in jobs}
+        skipped = [
+            model.file_name
+            for i, model in enumerate(models, start=1)
+            if i not in evaluated_ids
+        ]
+        if skipped:
+            self.log(
+                f"skipping {len(skipped)} model(s) that could not be evaluated: "
+                f"{', '.join(skipped)}",
+                level="warning",
+            )
+        if not jobs:
+            self.finish_with_error("None of the models could be evaluated.")
 
         # Extract best references per input model
         best_ref_jobs = extract_models_best_references(jobs)
+        # The cluster analysis pairs jobs and models by position, so skipped
+        # models must be left out of both lists
+        evaluated_models = [models[capri.identificator - 1] for capri in best_ref_jobs]
 
         # Write standard capri_ss file
         extract_data_from_capri_class(
@@ -182,7 +201,7 @@ class HaddockModule(BaseHaddockModule):
         # Perform cluster analysis
         capri_cluster_analysis(
             capri_list=best_ref_jobs,
-            model_list=models,  # type: ignore # ignore this here only if we are checking the return type of `retrieve_models` is not nested!!
+            model_list=evaluated_models,  # type: ignore # ignore this here only if we are checking the return type of `retrieve_models` is not nested!!
             output_fname="capri_clt.tsv",
             clt_threshold=self.params["clt_threshold"],
             # output_count=len(capri_jobs),

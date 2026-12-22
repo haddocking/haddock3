@@ -1,9 +1,9 @@
 # Changelog
 
+- 2026-12-22: The local scheduler counts expected CNS job failures toward tolerance and fails promptly if a worker encounters an unexpected error or exits without returning results - Issue #1673
 - 2026-12-21: Added a `/restrain_ligand` endpoint to the restraints web service, exposing `haddock3-restraints restrain_ligand` so callers (e.g. the HADDOCK3 webapp) can generate unambiguous restraints that keep a ligand in place during refinement - Issue #1852
 - 2026-12-21: `haddock3-restraints restrain_bodies` (and the `/restrain_bodies` web service endpoint) no longer exits with an error / HTTP 500 on structures without CA/P atoms (e.g. a ligand); it now generates no restraints - Issue #1850
 - 2026-12-20: PDB preprocessing for the HADDOCK3 webapp forms (the `/preprocess_pdb` web service endpoint) now writes modified residues as ATOM (MSE becomes MET) so they stay part of the chain, drops waters and bare ions, and keeps the HETATM ligands (supported groups use HADDOCK3's parameters, unknown ligands go to PRODRG) instead of deleting every HETATM; the `delhetatm` option is replaced by `keep_hetatm` (default true). haddock3 command-line runs are unaffected - Issue #1848
-- 2026-12-03: The local scheduler counts expected CNS job failures toward tolerance and fails promptly if a worker encounters an unexpected error or exits without returning results - Issue #1673
 - 2026-11-30: Added log-normal distance restraints as a new restraint class (`logn_fname`) in `rigidbody`, `flexref`, `emref`
   and `mdref` and `logn_sigmin` (default 0.1), the minimum sigma used to scale them  - Issue #1713
 - 2026-12-11: Fixed check_coordinates.cns so a large-negative Y coordinate is detected as a blow-up (it was assigned to `$maxcoor` instead of `$mincoor` in the min-Y branch), in all 8 module copies - Issue #1842

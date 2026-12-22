@@ -3,11 +3,11 @@
 ## Standing of this document
 
 This note records **how** the CNS caching feature is being published and
-reviewed, not what it does or how it works. It sits alongside
-`caching-use-cases.md` (what must hit, what must miss, and why),
-`caching-test-suite-plan.md` (how those verdicts are observed), and
-`canonical-representation-consumption.md` (why the canonical form is not
-executed in production).
+reviewed, not what it does or how it works. What must hit, what must miss, and
+why is written down by the Stage 2 test suite itself, under
+`end-to-end_tests/caching/`. Why the canonical form is not executed in
+production is explained in `canonical-representation-consumption.md`, next to
+this note.
 
 ## Why the work is staged
 
@@ -29,10 +29,10 @@ the diff. It is the content of Stage 3.
 **Reproducibility.** Content-based caching rests on it entirely: reuse is only
 meaningful if the same job, run again, produces the same result, and only safe
 if a job's identity accounts for everything that can change that result.
-Reproducibility is addressed twice — in Stage 1 independently of caching, as
-fixes and a canonicalization library that stand on their own merits, and in
-Stage 4 together with caching, where a job can be dumped and re-executed from
-its declared dependencies alone.
+Reproducibility is addressed twice — in Stages 0 and 1 independently of
+caching, as fixes, a seeding policy and a canonicalization library that stand on
+their own merits, and in Stage 4 together with caching, where a job can be
+dumped and re-executed from its declared dependencies alone.
 
 Keeping these apart is what the staging buys. A user asked to review a diff
 would be reviewing the wrong artifact; a core developer asked whether reusing a
@@ -47,32 +47,52 @@ The stages also order the reviews so that the promised behaviour is fixed
 ## The stages
 
 Each stage is the previous stage's branch with further work applied on top, so
-the stages are cumulative branches rather than four independent pull requests.
+the stages are cumulative branches rather than independent pull requests. The
+branches are `caching-stage0-bugfix`, `caching-stage0-deterministic-seeding`,
+and `caching-stage1` to `caching-stage4`, in that order.
 
 | Stage | Adds | Concern | Reviewed by |
 |---|---|---|---|
+| 0 | Standalone bug fixes + job-derived CNS seeding | Correctness and reproducibility, independent of caching | Core devs |
 | 1 | Reproducibility fixes + canonicalization library | Reproducibility, independent of caching | Core devs |
 | 2 | The caching test suite | Usability, as a written contract | HADDOCK users |
 | 3 | The caching implementation | Usability in practice, then code quality | Users, then core devs |
 | 4 | `seamless-run` job dumps | Reproducibility, together with caching | Core devs |
 
+### Stage 0 — standalone fixes and the seeding policy
+
+Two branches, split out of Stage 1 so that they can be reviewed and merged
+ahead of the rest of the stack:
+
+- **`caching-stage0-bugfix`**: three fixes, each standing on its own —
+  parallel scheduler results returned in submission order, coarse-grain
+  back-mapping inputs kept aligned with their molecules, and the clamped
+  `sampling_factor` honoured in `emref`.
+- **`caching-stage0-deterministic-seeding`**, on top of the first: every CNS
+  seed is derived from the job it belongs to — from `iniseed`, the content of
+  what the job reads, and which repeat of the job it is — instead of from a
+  process-wide random generator or from a model's position in an earlier
+  schedule. This is a policy as much as a fix, which is why it has a branch of
+  its own.
+
+Neither branch contains any caching. Each is worth having on `main` whatever
+becomes of the later stages.
+
 ### Stage 1 — reproducibility and the canonicalization library
 
-Branch: `bitwise-reproducibility`.
+Branch: `caching-stage1`, on top of `caching-stage0-deterministic-seeding`.
 
 Two kinds of work, deliberately kept in separate commits:
 
-- **General reproducibility fixes**, ten commits, each standing on its own:
-  parallel scheduler results returned in submission order; deterministic
-  coarse-grained topology generation and deterministic CNS seeding; a
-  prefix-stable rigid-body sampling schedule; generated CNS input restricted to
-  the parameters the recipes can actually read; run-volatile provenance
-  normalized out of published PDB and PSF artifacts; complete output sets
-  published atomically on the local, batch and grid paths; and three unrelated
-  pre-existing defects corrected along the way (coarse-grain back-mapping input
-  alignment, the unhonoured `sampling_factor` clamp, discarded grid worker
-  exceptions). These contain no caching, and each is justifiable to a reviewer
-  who never hears the word.
+- **General reproducibility fixes**, six commits, each standing on its own: a
+  prefix-stable rigid-body sampling schedule; refinement replicas emitted in
+  rounds in `flexref`, `emref` and `mdref`; generated CNS input restricted to the
+  parameters the recipes can actually read; run-volatile provenance normalized
+  out of published PDB and PSF artifacts; and complete output sets published
+  atomically on the local, batch and grid paths. The grid commit also corrects a
+  pre-existing defect that the new checks depend on: exceptions raised in grid
+  workers were discarded unread. These contain no caching, and each is
+  justifiable to a reviewer who never hears the word.
 - **A canonicalization library**, two commits. It derives a stable canonical
   representation of a CNS transformation — the script with locators erased, plus
   the set of inputs bound to canonical pin names — from which a job identity can
@@ -179,7 +199,7 @@ production execution path.
 ## What this staging is not
 
 - **Not a schedule.** The stages are a review order, not a set of deadlines.
-- **Not four independent pull requests.** Each stage is the previous branch plus
+- **Not independent pull requests.** Each stage is the previous branch plus
   work on top and is reviewed as a whole.
 - **Not two reviews of the same thing.** The user review in Stages 2 and 3
   cannot substitute for core developer code review, and code review cannot

@@ -352,6 +352,9 @@ def setup_run(
     if extend_run is None:
         validate_workflow_order([get_module_name(step) for step in modules_params])
     check_specific_validations(general_params)
+    # on restart, only the steps that are run again
+    _keys = list(modules_params.keys())[restart_from or 0 :]
+    check_reference_insertion_codes({k: modules_params[k] for k in _keys})
 
     # define starting conditions
     # consider a deeper refactor if additional conditions are implemented
@@ -1430,35 +1433,52 @@ def populate_mol_parameters(modules_params: ParamMap) -> None:
     return
 
 
-def check_insertion_codes(molecules: Iterable[FilePath]) -> None:
+def check_insertion_codes(pdb_files: Iterable[FilePath]) -> None:
     """
-    Stop if input molecules have residues with an insertion code (e.g. 52A).
+    Stop if PDB files have residues with an insertion code (e.g. 52A).
 
-    Several steps identify residues by their number only, so that e.g.
-    residues 52 and 52A would be confused. The original input is checked,
-    also when it is preprocessed: preprocessing renumbers insertion codes,
-    which would no longer match the restraints and reference structures.
+    Used for the input molecules and the reference structures. Several steps
+    identify residues by their number only, so that e.g. residues 52 and 52A
+    would be confused. The original input is checked, also when it is
+    preprocessed: preprocessing renumbers insertion codes, which would no
+    longer match the restraints and reference structures.
 
     Raises
     ------
     ConfigurationError
-        If any input molecule has a residue with an insertion code.
+        If any PDB file has a residue with an insertion code.
     """
     found = []
-    for molecule in molecules:
-        check_if_path_exists(molecule)
-        insertions = find_insertion_codes(molecule)
+    for pdb_file in pdb_files:
+        check_if_path_exists(pdb_file)
+        insertions = find_insertion_codes(pdb_file)
         if insertions:
-            found.append(f"{Path(molecule).name}: {'; '.join(insertions)}")
+            found.append(f"{Path(pdb_file).name}: {'; '.join(insertions)}")
     if found:
         raise ConfigurationError(
-            "Residue(s) with an insertion code in the input molecules:\n"
+            "Residue(s) with an insertion code:\n"
             + "\n".join(found)
             + "\nHADDOCK3 does not support insertion codes, as several steps "
             "identify residues by their number only. Renumber the residues "
             "(e.g. with `pdb_fixinsert` from pdb-tools) and apply the same "
             "renumbering to your restraint files and reference structures."
         )
+
+
+def check_reference_insertion_codes(modules_params: ParamMap) -> None:
+    """
+    Stop if reference structures have residues with an insertion code.
+
+    Checks the ``reference_fname`` parameter of all modules given, each
+    file once.
+    """
+    check_insertion_codes(
+        dict.fromkeys(
+            params["reference_fname"]
+            for params in modules_params.values()
+            if params.get("reference_fname")
+        )
+    )
 
 
 def check_if_path_exists(path: FilePath) -> None:

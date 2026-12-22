@@ -11,6 +11,7 @@ from haddock.core.typing import Union
 from haddock.gear.prepare_run import (
     check_if_path_exists,
     check_insertion_codes,
+    check_reference_insertion_codes,
     copy_molecules_to_topology,
     fuzzy_match,
     get_expandable_parameters,
@@ -607,3 +608,16 @@ def test_check_insertion_codes():
         ConfigurationError, match=r"broken.pdb: ALA \(chain A, residue 27A\)"
     ):
         check_insertion_codes([corrected_pdb, broken_pdb])
+
+
+def test_check_reference_insertion_codes():
+    """Reference structures with an insertion code stop the run."""
+    modules_params = {
+        "topoaa.1": {"molecules": [broken_pdb]},
+        "caprieval.1": {"reference_fname": corrected_pdb},
+        "caprieval.2": {"reference_fname": ""},
+    }
+    check_reference_insertion_codes(modules_params)
+    modules_params["caprifilter.1"] = {"reference_fname": broken_pdb}
+    with pytest.raises(ConfigurationError, match="broken.pdb"):
+        check_reference_insertion_codes(modules_params)

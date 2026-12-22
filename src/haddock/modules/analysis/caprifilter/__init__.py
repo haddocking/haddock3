@@ -162,8 +162,26 @@ class HaddockModule(BaseHaddockModule):
         )
         engine.run()
 
-        jobs = engine.results
+        # The scheduler returns `None` for each job that failed
+        jobs = [capri for capri in engine.results if capri is not None]
         jobs = sorted(jobs, key=lambda c: c.identificator)
+
+        evaluated_ids = {capri.identificator for capri in jobs}
+        skipped = [
+            model.file_name
+            for i, model in enumerate(models, start=1)
+            if i not in evaluated_ids
+        ]
+        if skipped:
+            self.log(
+                f"skipping {len(skipped)} model(s) that could not be evaluated: "
+                f"{', '.join(skipped)}",
+                level="warning",
+            )
+        if not jobs:
+            self.finish_with_error(
+                "[caprifilter] None of the models could be evaluated."
+            )
 
         # Best reference per model
         best_ref_jobs = extract_models_best_references(jobs)

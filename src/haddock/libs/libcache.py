@@ -419,9 +419,9 @@ def append_debug_command(
         (
             b"#!/usr/bin/env bash\n"
             b"set -euo pipefail\n"
-            b"script_dir=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd -P)\n"
-            b"checksums=\"$script_dir/cached-commands-dry-checksums.txt\"\n"
-            b": > \"$checksums\"\n"
+            b'script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)\n'
+            b'checksums="$script_dir/cached-commands-dry-checksums.txt"\n'
+            b': > "$checksums"\n'
         ),
         (comment + quoted_dry_command + ' >> "$checksums"\n').encode("utf-8"),
         executable=True,
@@ -458,7 +458,9 @@ def _ensure_identical_script(path: Path, content: bytes) -> None:
         descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o755)
     except FileExistsError:
         if path.read_bytes() != content:
-            raise ConfigurationError(f"Existing debug helper has unexpected content: {path}")
+            raise ConfigurationError(
+                f"Existing debug helper has unexpected content: {path}"
+            )
         path.chmod(path.stat().st_mode | 0o111)
         return
     try:

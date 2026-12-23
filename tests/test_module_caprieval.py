@@ -9,8 +9,10 @@ import pytest
 from haddock.libs.libcapri import (
     CAPRI,
     capri_cluster_analysis,
+    drop_failed_evaluations,
     rank_according_to_score,
 )
+from haddock.modules.analysis.caprieval import HaddockModule
 from haddock.modules.analysis.caprieval.capri import get_previous_cns_step
 
 
@@ -317,3 +319,27 @@ def test_get_previous_cns_step():
     assert get_previous_cns_step(mock_steps, 2) == "1_emscoring"
     mock_steps_2 = ["bla", "test"]
     assert get_previous_cns_step(mock_steps_2, 1) is None
+
+
+def test_caprieval_skips_blown_up_model(models_with_blown_up, mocker, caplog, tmp_path):
+    """A failed model is skipped and the next one keeps its own cluster."""
+    module = HaddockModule(order=0, path=tmp_path)
+    module.params["reference_fname"] = models_with_blown_up[0].rel_path
+    module.previous_io = mocker.Mock()
+    module.previous_io.retrieve_models.return_value = models_with_blown_up
+    mocker.patch.object(module, "export_io_models")
+    module._run()
+
+    assert "could not be evaluated: blown.pdb" in caplog.text
+    # cluster_id, n, score and irmsd of each cluster
+    rows = read_capri_file("capri_clt.tsv")[1:]
+    assert [(r[0], r[1], r[3], r[5]) for r in rows] == [
+        ("1", "1", "-100.000", "0.000"),
+        ("2", "1", "-50.000", "8.327"),
+    ]
+
+
+def test_drop_failed_evaluations_no_model_left(models_with_blown_up):
+    """A clear error is raised when no model could be evaluated."""
+    with pytest.raises(RuntimeError, match="None of the models could be evaluated"):
+        drop_failed_evaluations([None, None, None], models_with_blown_up)

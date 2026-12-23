@@ -41,6 +41,7 @@ from haddock.modules import BaseHaddockModule
 from haddock.libs.libcapri import (
     CAPRI,
     capri_cluster_analysis,
+    drop_failed_evaluations,
     extract_data_from_capri_class,
     extract_models_best_references,
 )
@@ -164,8 +165,7 @@ class HaddockModule(BaseHaddockModule):
         )
         engine.run()
 
-        jobs = engine.results
-        jobs = sorted(jobs, key=lambda capri: capri.identificator)
+        jobs = drop_failed_evaluations(engine.results, models)
 
         # Extract best references per input model
         best_ref_jobs = extract_models_best_references(jobs)
@@ -182,7 +182,9 @@ class HaddockModule(BaseHaddockModule):
         # Perform cluster analysis
         capri_cluster_analysis(
             capri_list=best_ref_jobs,
-            model_list=models,  # type: ignore # ignore this here only if we are checking the return type of `retrieve_models` is not nested!!
+            # jobs and models are paired by position, so skipped models must be
+            # left out of both lists
+            model_list=[capri.model for capri in best_ref_jobs],  # type: ignore # ignore this here only if we are checking the return type of `retrieve_models` is not nested!!
             output_fname="capri_clt.tsv",
             clt_threshold=self.params["clt_threshold"],
             # output_count=len(capri_jobs),

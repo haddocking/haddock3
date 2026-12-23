@@ -589,6 +589,10 @@ class ALIGNError(Exception):
         super().__init__(self.msg)
 
 
+class InvalidCoordinatesError(ValueError):
+    """Raised when the coordinates in a PDB file cannot be read."""
+
+
 def calc_rmsd(V: NDFloat, W: NDFloat) -> float:
     """
     Calculate the RMSD from two vectors.
@@ -731,9 +735,14 @@ def load_coords(
             # Continue parsing of the PDB line
             chain = line[slc_chainid]
             resnum = int(line[slc_resseq])
-            x = float(line[slc_x])
-            y = float(line[slc_y])
-            z = float(line[slc_z])
+            try:
+                x = float(line[slc_x])
+                y = float(line[slc_y])
+                z = float(line[slc_z])
+            except ValueError as e:
+                raise InvalidCoordinatesError(
+                    f"{pdb_f}: unreadable coordinates in line: {line.rstrip()}"
+                ) from e
             coords = np.asarray([x, y, z])
             # Remap chain name
             if model2ref_chain_dict:

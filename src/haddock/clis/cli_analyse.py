@@ -42,6 +42,7 @@ from haddock.core.typing import (
     ParamDict,
     ParamMap,
 )
+from haddock.core.exceptions import ConfigurationError
 from haddock.gear.yaml2cfg import read_from_yaml_config
 from haddock.gear.clean_steps import _unpack_gz
 from haddock.libs.libcli import _ParamsToDict
@@ -329,6 +330,17 @@ def update_capri_dict(default_capri: ParamDict, kwargs: ParamMap) -> ParamDict:
                 kwargs[param] = _param
             capri_dict[param] = kwargs[param]
             log.info(f"setting {param} to {kwargs[param]}")
+
+    # missing files are reported when the analysis copies them
+    reference = capri_dict["reference_fname"]
+    if reference and Path(reference).exists():
+        # imported here to avoid a circular import (prepare_run imports this module)
+        from haddock.gear.prepare_run import check_reference_insertion_codes
+
+        try:
+            check_reference_insertion_codes({"caprieval": capri_dict})
+        except ConfigurationError as err:
+            sys.exit(f"* ERROR * {err}")
 
     return capri_dict
 

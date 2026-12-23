@@ -619,5 +619,7 @@ def test_check_reference_insertion_codes():
     }
     check_reference_insertion_codes(modules_params)
     modules_params["caprifilter.1"] = {"reference_fname": broken_pdb}
-    with pytest.raises(ConfigurationError, match="broken.pdb"):
+    with pytest.raises(
+        ConfigurationError, match=r"(?s)broken.pdb.*restraint files do not need"
+    ):
         check_reference_insertion_codes(modules_params)

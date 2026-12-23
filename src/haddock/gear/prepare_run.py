@@ -353,8 +353,8 @@ def setup_run(
         validate_workflow_order([get_module_name(step) for step in modules_params])
     check_specific_validations(general_params)
     # on restart, only the steps that are run again
-    _keys = list(modules_params.keys())[restart_from or 0 :]
-    check_reference_insertion_codes({k: modules_params[k] for k in _keys})
+    steps_to_run = list(modules_params)[restart_from or 0 :]
+    check_reference_insertion_codes({k: modules_params[k] for k in steps_to_run})
 
     # define starting conditions
     # consider a deeper refactor if additional conditions are implemented
@@ -452,8 +452,7 @@ def setup_run(
 
     elif restarting_from:
         # copies only the input molecules needed
-        _keys = list(modules_params.keys())
-        _partial_params = {k: modules_params[k] for k in _keys[restart_from:]}
+        _partial_params = {k: modules_params[k] for k in steps_to_run}
         copy_input_files_to_data_dir(
             data_dir,
             _partial_params,
@@ -1433,7 +1432,14 @@ def populate_mol_parameters(modules_params: ParamMap) -> None:
     return
 
 
-def check_insertion_codes(pdb_files: Iterable[FilePath]) -> None:
+def check_insertion_codes(
+    pdb_files: Iterable[FilePath],
+    hint: str = (
+        "Renumber the residues (e.g. with `pdb_fixinsert` from pdb-tools) and "
+        "apply the same renumbering to your restraint files and reference "
+        "structures."
+    ),
+) -> None:
     """
     Stop if PDB files have residues with an insertion code (e.g. 52A).
 
@@ -1442,6 +1448,13 @@ def check_insertion_codes(pdb_files: Iterable[FilePath]) -> None:
     would be confused. The original input is checked, also when it is
     preprocessed: preprocessing renumbers insertion codes, which would no
     longer match the restraints and reference structures.
+
+    Parameters
+    ----------
+    pdb_files : Iterable[FilePath]
+        The PDB files to check.
+    hint : str
+        How to fix the files, added to the error message.
 
     Raises
     ------
@@ -1459,9 +1472,7 @@ def check_insertion_codes(pdb_files: Iterable[FilePath]) -> None:
             "Residue(s) with an insertion code:\n"
             + "\n".join(found)
             + "\nHADDOCK3 does not support insertion codes, as several steps "
-            "identify residues by their number only. Renumber the residues "
-            "(e.g. with `pdb_fixinsert` from pdb-tools) and apply the same "
-            "renumbering to your restraint files and reference structures."
+            f"identify residues by their number only. {hint}"
         )
 
 
@@ -1472,12 +1483,19 @@ def check_reference_insertion_codes(modules_params: ParamMap) -> None:
     Checks the ``reference_fname`` parameter of all modules given, each
     file once.
     """
+    references = []
+    for params in modules_params.values():
+        reference = params.get("reference_fname")
+        if reference and reference not in references:
+            references.append(reference)
     check_insertion_codes(
-        dict.fromkeys(
-            params["reference_fname"]
-            for params in modules_params.values()
-            if params.get("reference_fname")
-        )
+        references,
+        hint=(
+            "Renumber the residues of the reference structure (e.g. with "
+            "`pdb_fixinsert` from pdb-tools). Its numbering is matched to the "
+            "models by alignment, so your input molecules and restraint files "
+            "do not need to change."
+        ),
     )
 
 

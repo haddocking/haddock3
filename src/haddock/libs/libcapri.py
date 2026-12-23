@@ -16,6 +16,7 @@ from pdbtools import pdb_segxchain
 from scipy.spatial.distance import cdist
 
 from haddock import log
+from haddock.core.exceptions import HaddockTaskExecutionError
 from haddock.core.typing import (
     Any,
     AtomsDict,
@@ -29,6 +30,7 @@ from haddock.core.typing import (
 )
 from haddock.libs.libalign import (
     ALIGNError,
+    InvalidCoordinatesError,
     calc_rmsd,
     centroid,
     check_chains,
@@ -572,6 +574,15 @@ class CAPRI:
                 f"and {self.model}, skipping..."
             )
             return
+        try:
+            self._calc_metrics()
+        except InvalidCoordinatesError as e:
+            raise HaddockTaskExecutionError(str(e)) from e
+        # The scheduler will use the return of the `run` method as the output of the tasks
+        return copy.deepcopy(self)
+
+    def _calc_metrics(self) -> None:
+        """Calculate the metrics selected in the parameters."""
         # print(f"model2ref_numbering {self.model2ref_numbering}")
         # print(f"model2ref_chain_dict {self.model2ref_chain_dict}")
         if self.params["fnat"]:
@@ -594,8 +605,6 @@ class CAPRI:
 
         if self.params["global_rmsd"]:
             self.calc_global_rmsd()
-        # The scheduler will use the return of the `run` method as the output of the tasks
-        return copy.deepcopy(self)
 
     def __eq__(self, other):
         if self.params["dockq"] and not (isnan(self.dockq) or isnan(other.dockq)):

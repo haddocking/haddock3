@@ -300,6 +300,32 @@ def test_handle_ensemble_reference(tmp_path, monkeypatch):
     assert all(p.exists() for p in result)
 
 
+@pytest.mark.parametrize("record", ["ATOM  ", "HETATM"])
+def test_handle_reference_insertion_code_raises(tmp_path, record):
+    ref = tmp_path / "insertions.pdb"
+    inserted = record + f"{2:5d}" + _ATOM_LINE[11:26] + "A" + _ATOM_LINE[27:]
+    ref.write_text(f"{_ATOM_LINE}\n{inserted}\nEND\n")
+    with pytest.raises(
+        ValueError, match=r"insertions.pdb: ALA \(chain A, residue 1A\)"
+    ):
+        handle_input_reference(ref)
+
+
+def test_handle_ensemble_later_insertion_code_raises(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    ref = tmp_path / "ensemble.pdb"
+    inserted = _ATOM_LINE[:26] + "A" + _ATOM_LINE[27:]
+    ref.write_text(
+        f"MODEL        1\n{_ATOM_LINE}\nENDMDL\n"
+        f"MODEL        2\n{inserted}\nENDMDL\n"
+        "END\n"
+    )
+    with pytest.raises(ValueError, match="insertion code"):
+        handle_input_reference(ref)
+    # The full input is checked before creating any split model files.
+    assert not list(tmp_path.glob("reference_model_*.pdb"))
+
+
 def test_handle_empty_file_raises(tmp_path):
     ref = tmp_path / "empty.pdb"
     ref.write_text("")

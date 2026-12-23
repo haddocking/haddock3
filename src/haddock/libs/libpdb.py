@@ -623,7 +623,7 @@ def check_mol_shape(input_mol: Path) -> bool:
 
 
 def handle_input_reference(reference: Path) -> list[Path]:
-    """Validate the reference file by returning only one model.
+    """Validate the reference file and return paths to its models.
 
     Parameters
     ----------
@@ -633,8 +633,13 @@ def handle_input_reference(reference: Path) -> list[Path]:
 
     Returns
     -------
-    reference or first_model_path : Path
-        Path to the reference structure to be used downstream.
+    list[Path]
+        Paths to the reference structures to be used downstream.
+
+    Raises
+    ------
+    ValueError
+        If the reference contains no atoms or has residue insertion codes.
     """
     # Check that the file contains at least one coordinate record before
     # doing anything else — catches empty files, REMARK-only files, non-PDB text.
@@ -644,6 +649,17 @@ def handle_input_reference(reference: Path) -> list[Path]:
         raise ValueError(
             f"No atoms found in reference file! "
             "Please check that it is a valid PDB file containing ATOM/HETATM records."
+        )
+
+    # Standalone CAPRI analysis bypasses the early workflow setup checks.
+    insertions = find_insertion_codes(reference)
+    if insertions:
+        raise ValueError(
+            "Residue(s) with an insertion code:\n"
+            f"{reference.name}: {'; '.join(insertions)}\n"
+            "HADDOCK3 does not support insertion codes, as several steps "
+            "identify residues by their number only. Renumber the residues "
+            "of the reference structure (e.g. with `pdb_fixinsert` from pdb-tools)."
         )
 
     # pdb_wc writes to stdout; capture it without touching sys.stdout globally.

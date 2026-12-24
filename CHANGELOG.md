@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-24: Added deeprankab scoring module, ranking antibody-antigen models by DockQ predicted by DeepRank-Ab 1.3.1 (x86-64 Linux only) - Issue #1839
 - 2026-12-22: `caprieval` and `caprifilter` skip models that cannot be evaluated (e.g. blown-up models with overflowed coordinates) and name them in a warning, instead of crashing - Issues #1841, #1855
 - 2026-12-22: Runs stop before starting when a reference structure (`reference_fname` of `caprieval`/`caprifilter`) has residues with an insertion code; the protein-ligand example reference is renumbered - Issue #1746
 - 2026-12-22: The local scheduler counts expected CNS job failures toward tolerance and fails promptly if a worker encounters an unexpected error or exits without returning results - Issue #1673

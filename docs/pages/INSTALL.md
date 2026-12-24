@@ -50,6 +50,14 @@ pip install 'haddock3[deeprank-gnn-esm]'
 > `pip install torch --extra-index-url https://download.pytorch.org/whl/cpu`.
 > At its first use, the ESM model (about 2.5 GB) is downloaded into `~/.cache/torch/hub/checkpoints`.
 
+The `[deeprankab]` scoring module, for antibody-antigen complexes, needs `deeprank-ab` and runs only on x86-64 Linux:
+
+```bash
+pip install 'haddock3[deeprank-ab]'
+```
+
+> It uses the same ESM model as `deeprank-gnn-esm`, downloaded at its first use into the same folder.
+
 ## (Optional) Install image export dependencies
 
 `haddock3-analyse` produces HTML plots. Exporting them as images (`--format png`, `pdf`, `svg`, ...) needs `kaleido` and Google Chrome or Chromium:

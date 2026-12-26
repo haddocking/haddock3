@@ -29,7 +29,11 @@ from pathlib import Path
 from haddock.core.defaults import MODULE_DEFAULT_YAML
 from haddock.core.typing import FilePath
 from haddock.gear.haddockmodel import HaddockModel
-from haddock.libs.libcns import prepare_cns_input, prepare_expected_pdb
+from haddock.libs.libcns import (
+    derive_seed,
+    prepare_cns_input,
+    prepare_expected_pdb,
+)
 from haddock.libs.libontology import PDBFile
 from haddock.libs.libsubprocess import CNSJob
 from haddock.modules import get_engine
@@ -103,14 +107,9 @@ class HaddockModule(BaseCNSModule):
             else:
                 ambig_fname = self.params["ambig_fname"]
 
-            for s_ind in range(sampling_factor):
-                # offset the seed per sampling_factor
-                # so that each refinement with same staring point
-                # gets different seed and produce different end models
-                if isinstance(model, PDBFile) and model.seed is not None:
-                    offsetted_seed = model.seed + s_ind
-                else:
-                    offsetted_seed = None
+            for replica in range(sampling_factor):
+                # prepare cns input
+                seed = derive_seed(self.params["iniseed"], model, replica)
                 flexref_input = prepare_cns_input(
                     idx,
                     model,
@@ -121,7 +120,7 @@ class HaddockModule(BaseCNSModule):
                     ambig_fname=ambig_fname,
                     native_segid=True,
                     debug=self.params["debug"],
-                    seed=offsetted_seed,
+                    seed=seed,
                 )
 
                 out_file = f"{self.name}_{idx}.out"
@@ -129,6 +128,7 @@ class HaddockModule(BaseCNSModule):
 
                 # create the expected PDBobject
                 expected_pdb = prepare_expected_pdb(model, idx, ".", self.name)
+                expected_pdb.seed = seed
                 expected_pdb.restr_fname = ambig_fname
                 try:
                     expected_pdb.ori_name = model.file_name

@@ -15,8 +15,7 @@ from pathlib import Path
 from haddock.core.defaults import MODULE_DEFAULT_YAML
 from haddock.core.typing import FilePath
 from haddock.gear.haddockmodel import HaddockModel
-from haddock.libs.libcns import prepare_cns_input, prepare_expected_pdb
-from haddock.libs.libontology import PDBFile
+from haddock.libs.libcns import derive_seed, prepare_cns_input, prepare_expected_pdb
 from haddock.libs.libsubprocess import CNSJob
 from haddock.modules import get_engine
 from haddock.modules.base_cns_module import BaseCNSModule
@@ -73,10 +72,8 @@ class HaddockModule(BaseCNSModule):
 
         idx = 1
         for model in models_to_refine:
-            if isinstance(model, PDBFile):
-                if not model.seed:
-                    model.seed = self.params["iniseed"]
             for s_ind in range(sampling_factor):
+                seed = derive_seed(self.params["iniseed"], model, s_ind)
                 # Prepare CNS input
                 cgtoaa_input = prepare_cns_input(
                     idx,
@@ -87,7 +84,7 @@ class HaddockModule(BaseCNSModule):
                     self.name,
                     native_segid=True,
                     debug=self.params["debug"],
-                    seed=(model.seed + s_ind) if isinstance(model, PDBFile) else None,
+                    seed=seed,
                     cgtoaa=True,
                 )
                 # Build CNS Job
@@ -99,6 +96,7 @@ class HaddockModule(BaseCNSModule):
                 # create the expected PDBobject
                 expected_pdb = prepare_expected_pdb(model, idx, ".", self.name)
                 expected_pdb.topology = expected_pdb.aa_topology
+                expected_pdb.seed = seed
                 try:
                     expected_pdb.ori_name = model.file_name
                 except AttributeError:

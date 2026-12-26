@@ -98,7 +98,11 @@ ambig_fname = "data/e2a-hpr_air.tbl"
 
 In this example only very few parameters are defined as most correspond to the default ones defined for each module. The sampling in this case would be 1000 rigidbody models and 200 for the refinement stages. Clustering is based on the fraction of common contacts and the final clusters are analysed using the best model generated as a reference (the `caprieval` module).
 
-Every CNS random seed is derived from the job itself: from `iniseed`, from the content of the models the job starts from, and from which repeat of that job it is. A job therefore keeps its seed when the run around it grows, shrinks or is reordered, and changing `iniseed` still changes every seed in the run.
+For `rigidbody`, `sampling` is the exact number of jobs. When several input-model combinations are available, jobs are assigned round-robin across them.
+
+Every CNS random seed is derived from the job itself: from `iniseed`, from the content of the models the job starts from, and from which repeat of that job it is. A job therefore keeps its seed when the run around it grows, shrinks or is reordered, and changing `iniseed` still changes every seed in the run. This applies to `rigidbody`, `flexref`, `emref`, `mdref`, `mdscoring` and `cgtoaa`; topology recipes retain their use of `iniseed`.
+
+For `flexref`, `emref` and `mdref`, the `sampling_factor` replicas of the input models are emitted in rounds: every model is refined once before any model is refined a second time, so raising `sampling_factor` appends model numbers rather than renumbering them. Each replica carries its own seed and is genuinely additional sampling.
 
 Detailed explanations on how to configure a workflow through the configuration files can be found
 <a href="https://github.com/haddocking/haddock3/blob/main/docs/tutorials/user_config.rst">here</a>.

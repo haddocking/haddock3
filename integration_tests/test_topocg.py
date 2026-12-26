@@ -58,9 +58,15 @@ def run_topocg(module: TopocgModule, input_pdb: Path) -> tuple[Path, Path]:
             force_field=module.params["cgffversion"],
             seed=module.params["iniseed"],
         )
-    CNSJob(inp, envvars=module.default_envvars(), cns_exec=CNS_EXEC).run()
     cg_stem = f"{input_pdb.stem}_cg_{module.params['cgffversion']}"
-    return Path(f"{cg_stem}.psf"), Path(f"{cg_stem}.pdb")
+    psf, pdb = Path(f"{cg_stem}.psf"), Path(f"{cg_stem}.pdb")
+    CNSJob(
+        inp,
+        envvars=module.default_envvars(),
+        cns_exec=CNS_EXEC,
+        output_files=[psf, pdb],
+    ).run()
+    return psf, pdb
 
 
 def backbone_links(psf: Path) -> set[tuple]:

@@ -1,16 +1,15 @@
-import pytest
-import pytest_mock  # noqa : F401
 import random
 import tempfile
-
 from pathlib import Path
 from typing import Generator
 
+import pytest
+import pytest_mock  # noqa : F401
+
+from haddock.core.exceptions import CNSRunningError
 from haddock.gear.known_cns_errors import KNOWN_ERRORS
 from haddock.libs.libsubprocess import CNSJob
-
-from integration_tests import GOLDEN_DATA, CNS_EXEC
-
+from integration_tests import CNS_EXEC, GOLDEN_DATA
 
 
 @pytest.fixture
@@ -33,10 +32,10 @@ def fixture_cns_error_filename() -> Generator[str, None, None]:
 
 @pytest.fixture
 def cnsjob(
-        cns_input_filename,
-        cns_output_filename,
-        cns_error_filename,
-        ) -> Generator[CNSJob, None, None]:
+    cns_input_filename,
+    cns_output_filename,
+    cns_error_filename,
+) -> Generator[CNSJob, None, None]:
     yield CNSJob(
         input_file=Path(cns_input_filename),
         output_file=Path(cns_output_filename),
@@ -49,7 +48,7 @@ def cnsjob(
 def cnsjob_no_files(
     cns_inp_str,
     cns_error_filename,
-    ) -> Generator[CNSJob, None, None]:
+) -> Generator[CNSJob, None, None]:
     yield CNSJob(
         input_file=cns_inp_str,
         error_file=Path(cns_error_filename),
@@ -75,7 +74,7 @@ coor @@{GOLDEN_DATA}/prot.pdb
 write coordinates format=pdbo output={cns_output_pdb_filename} end
 
 set display={cns_seed_filename} end
-display evaluate($seed=42)
+display 42
 close {cns_seed_filename} end
 
 stop"""
@@ -132,46 +131,48 @@ def test_cnsjob_run_compress_out(cnsjob, cns_output_filename, cns_output_pdb_fil
 
 
 def test_cnsjob_run_uncompressed_err(
-        mocker,
-        cnsjob,
-        cns_error_filename,
-        ):
+    mocker,
+    cnsjob,
+    cns_error_filename,
+):
     """Test uncompressed error file."""
     # Mock generation of an error in STDOUT
     random_error = random.choice(list(KNOWN_ERRORS.keys()))
     mocker.patch(
         "haddock.libs.libsubprocess.subprocess.Popen.communicate",
         return_value=(bytes(random_error, encoding="utf-8"), b""),
-        )
-    cnsjob.run(
-        compress_inp=False,
-        compress_out=False,
-        compress_err=False,
-        compress_seed=False,
     )
+    with pytest.raises(CNSRunningError):
+        cnsjob.run(
+            compress_inp=False,
+            compress_out=False,
+            compress_err=False,
+            compress_seed=False,
+        )
     # Check that error file was created
     assert Path(f"{cns_error_filename}").exists()
     assert Path(f"{cns_error_filename}").stat().st_size > 0
 
 
 def test_cnsjob_run_compress_err(
-        mocker,
-        cnsjob,
-        cns_error_filename,
-        ):
+    mocker,
+    cnsjob,
+    cns_error_filename,
+):
     """Test compressed error file."""
     # Mock generation of an error in STDOUT
     random_error = random.choice(list(KNOWN_ERRORS.keys()))
     mocker.patch(
         "haddock.libs.libsubprocess.subprocess.Popen.communicate",
         return_value=(bytes(random_error, encoding="utf-8"), b""),
-        )
-    cnsjob.run(
-        compress_inp=False,
-        compress_out=False,
-        compress_err=True,
-        compress_seed=False,
     )
+    with pytest.raises(CNSRunningError):
+        cnsjob.run(
+            compress_inp=False,
+            compress_out=False,
+            compress_err=True,
+            compress_seed=False,
+        )
     # Check that error file was created and compressed !
     assert Path(f"{cns_error_filename}.gz").exists()
     assert Path(f"{cns_error_filename}.gz").stat().st_size > 0

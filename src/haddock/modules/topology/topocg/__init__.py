@@ -25,22 +25,21 @@ from pathlib import Path
 from haddock.core.defaults import MODULE_DEFAULT_YAML, cns_exec
 from haddock.core.typing import FilePath, Optional, ParamDict, ParamMap, Union
 from haddock.libs import libpdb
+from haddock.libs.libaa2cg import (
+    gen_cg_filename,
+    gen_cg_tbl_backmapping_fname,
+    martinize,
+)
 from haddock.libs.libcns import (
     generate_default_header,
     load_workflow_params,
     prepare_output,
     prepare_single_input,
 )
-from haddock.libs.libaa2cg import (
-    martinize,
-    gen_cg_filename,
-    gen_cg_tbl_backmapping_fname,
-)
 from haddock.libs.libontology import Format, PDBFile, TopologyFile
 from haddock.libs.libsubprocess import CNSJob
 from haddock.modules import get_engine
 from haddock.modules.base_cns_module import BaseCNSModule
-
 
 RECIPE_PATH = Path(__file__).resolve().parent
 DEFAULT_CONFIG = Path(RECIPE_PATH, MODULE_DEFAULT_YAML)
@@ -261,7 +260,7 @@ class HaddockModule(BaseCNSModule):
                     model,
                     self.path.resolve().parent,
                     self.recipe_str,
-                    self.params,
+                    self.cns_params(),
                     parameters_for_this_molecule,
                     default_params_path=self.toppar_path,
                     write_to_disk=self.params["debug"],
@@ -274,12 +273,28 @@ class HaddockModule(BaseCNSModule):
                 # Add new job to the pool
                 output_filename = Path(f"{model.stem}.{Format.CNS_OUTPUT}")
                 err_fname = f"{model.stem}.cnserr"
+                if shape_dic[i]:
+                    output_pdb = Path(f"{model.stem}.{Format.PDB}")
+                    output_topology = Path(f"{model.stem}.{Format.TOPOLOGY}")
+                else:
+                    output_pdb = Path(
+                        gen_cg_filename("", model.stem, force_field=force_field)
+                    )
+                    output_topology = Path(
+                        gen_cg_filename(
+                            "",
+                            model.stem,
+                            force_field=force_field,
+                            ext=Format.TOPOLOGY,
+                        )
+                    )
                 job = CNSJob(
                     topocg_input,
                     output_filename,
                     err_fname,
                     envvars=self.envvars,
                     cns_exec=cns_exec,
+                    output_files=[output_pdb, output_topology],
                 )
 
                 jobs.append(job)

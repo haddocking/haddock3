@@ -33,12 +33,12 @@ from haddock.libs.libcns import (
     derive_seed,
     prepare_cns_input,
     prepare_expected_pdb,
+    refinement_schedule,
 )
 from haddock.libs.libontology import PDBFile
 from haddock.libs.libsubprocess import CNSJob
 from haddock.modules import get_engine
 from haddock.modules.base_cns_module import BaseCNSModule
-
 
 RECIPE_PATH = Path(__file__).resolve().parent
 DEFAULT_CONFIG = Path(RECIPE_PATH, MODULE_DEFAULT_YAML)
@@ -98,49 +98,57 @@ class HaddockModule(BaseCNSModule):
             prev_ambig_fnames = [None for model in models_to_refine]
 
         ambig_fnames = self.get_ambig_fnames(prev_ambig_fnames)
+        cns_params = self.cns_params()
 
-        idx = 1
-        for model_idx, model in enumerate(models_to_refine):
+        # Replicas are emitted in rounds -- every model gets its first replica
+        # before any model gets its second -- so raising `sampling_factor`
+        # appends model numbers instead of renumbering the models of every
+        # input after the first.
+        schedule = refinement_schedule(len(models_to_refine), sampling_factor)
+        for idx, (model_idx, replica) in enumerate(schedule, start=1):
+            model = models_to_refine[model_idx]
             # assign ambig_fname
             if ambig_fnames:
                 ambig_fname = ambig_fnames[model_idx]
             else:
                 ambig_fname = self.params["ambig_fname"]
 
-            for replica in range(sampling_factor):
-                # prepare cns input
-                seed = derive_seed(self.params["iniseed"], model, replica)
-                flexref_input = prepare_cns_input(
-                    idx,
-                    model,
-                    self.path,
-                    self.recipe_str,
-                    self.params,
-                    self.name,
-                    ambig_fname=ambig_fname,
-                    native_segid=True,
-                    debug=self.params["debug"],
-                    seed=seed,
-                )
+            seed = derive_seed(self.params["iniseed"], model, replica)
+            flexref_input = prepare_cns_input(
+                idx,
+                model,
+                self.path,
+                self.recipe_str,
+                cns_params,
+                self.name,
+                ambig_fname=ambig_fname,
+                native_segid=True,
+                debug=self.params["debug"],
+                seed=seed,
+            )
 
-                out_file = f"{self.name}_{idx}.out"
-                err_fname = f"{self.name}_{idx}.cnserr"
+            out_file = f"flexref_{idx}.out"
+            err_fname = f"flexref_{idx}.cnserr"
 
-                # create the expected PDBobject
-                expected_pdb = prepare_expected_pdb(model, idx, ".", self.name)
-                expected_pdb.seed = seed
-                expected_pdb.restr_fname = ambig_fname
-                try:
-                    expected_pdb.ori_name = model.file_name
-                except AttributeError:
-                    expected_pdb.ori_name = None
-                self.output_models.append(expected_pdb)
+            # create the expected PDBobject
+            expected_pdb = prepare_expected_pdb(model, idx, ".", self.name)
+            expected_pdb.seed = seed
+            expected_pdb.restr_fname = ambig_fname
+            try:
+                expected_pdb.ori_name = model.file_name
+            except AttributeError:
+                expected_pdb.ori_name = None
+            self.output_models.append(expected_pdb)
 
-                job = CNSJob(flexref_input, out_file, err_fname, envvars=self.envvars)
+            job = CNSJob(
+                flexref_input,
+                out_file,
+                err_fname,
+                envvars=self.envvars,
+                output_pdb_files=[expected_pdb.file_name],
+            )
 
-                jobs.append(job)
-
-                idx += 1
+            jobs.append(job)
 
         # Run CNS Jobs
         self.log(f"Running CNS Jobs n={len(jobs)}")

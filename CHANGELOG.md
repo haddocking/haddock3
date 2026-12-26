@@ -1,5 +1,12 @@
 # Changelog
 
+- 2026-11-17: Rebased reproducible CNS jobs onto the November release; retain replica seeding in CG-to-AA with job-derived seeds and refresh canonical recipe checksums.
+- 2026-09-01: Restored per-model `tolerance` handling for concatenated batch CNS jobs and made CNS stderr, stdout error markers, and non-zero exit statuses fail explicitly.
+- 2026-09-01: Published CNS PDB/PSF outputs only after complete-set validation and normalization, using same-filesystem atomic replacement on local, batch, and grid paths.
+- 2026-09-01: Removed run-volatile CNS provenance headers (`REMARK FILENAME=`, `REMARK DATE:`, `REMARK HADDOCK stats for`, and `REMARK initial structure`) from published PDB files, and volatile filename/date title lines from PSF files.
+- 2026-09-01: Preserved all CNS parameter families assembled through symbol splicing, including interaction matrices, random AIRs, flexible segments, symmetry, and NCS parameters.
+- 2026-09-02: Emitted the `sampling_factor` replicas of `flexref`, `emref` and `mdref` in rounds - every model is refined once before any model is refined a second time - so raising `sampling_factor` appends model numbers instead of renumbering the models of every input after the first.
+- 2026-09-01: Made rigid-body sampling prefix-stable: it now schedules exactly `sampling` jobs round-robin across model combinations, so raising `sampling` appends jobs instead of renumbering them.
 - 2026-12-22: Derive CNS sampling, refinement, and MD scoring seeds from `iniseed`, input model contents, and the repeat number so job numbering no longer affects the seed. This can change results from previous releases.
 - 2026-12-22: `caprieval` and `caprifilter` skip models that cannot be evaluated (e.g. blown-up models with overflowed coordinates) and name them in a warning, instead of crashing - Issues #1841, #1855
 - 2026-12-22: Runs stop before starting when a reference structure (`reference_fname` of `caprieval`/`caprifilter`) has residues with an insertion code; the protein-ligand example reference is renumbered - Issue #1746

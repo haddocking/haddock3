@@ -12,11 +12,9 @@ from pathlib import Path
 from haddock.core.defaults import MODULE_DEFAULT_YAML
 from haddock.core.typing import FilePath
 from haddock.libs.libcns import prepare_cns_input, prepare_expected_pdb
-from haddock.libs.libontology import PDBFile
 from haddock.libs.libsubprocess import CNSJob
 from haddock.modules import get_engine
 from haddock.modules.scoring import CNSScoringModule
-
 
 RECIPE_PATH = Path(__file__).resolve().parent
 DEFAULT_CONFIG = Path(RECIPE_PATH, MODULE_DEFAULT_YAML)
@@ -54,13 +52,14 @@ class HaddockModule(CNSScoringModule):
 
         # Itereate over models to prepare CNS inputs
         self.output_models = []
+        cns_params = self.cns_params()
         for model_num, model in enumerate(models_to_score, start=1):
             scoring_input = prepare_cns_input(
                 model_num,
                 model,
                 self.path,
                 self.recipe_str,
-                self.params,
+                cns_params,
                 self.name,
                 native_segid=True,
                 debug=self.params["debug"],
@@ -78,7 +77,13 @@ class HaddockModule(CNSScoringModule):
 
             self.output_models.append(expected_pdb)
 
-            job = CNSJob(scoring_input, scoring_out, err_fname, envvars=self.envvars)
+            job = CNSJob(
+                scoring_input,
+                scoring_out,
+                err_fname,
+                envvars=self.envvars,
+                output_pdb_files=[expected_pdb.file_name],
+            )
 
             jobs.append(job)
 

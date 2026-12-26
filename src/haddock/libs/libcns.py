@@ -18,7 +18,6 @@ from haddock.libs.libontology import PDBFile, Persistent
 from haddock.libs.libpdb import check_combination_chains
 from haddock.libs.libutil import transform_to_list
 
-
 #: Ceiling for a derived CNS seed.
 #:
 #: CNS holds numbers as double-precision floats, so an integer above 2**53
@@ -104,6 +103,38 @@ def derive_seed(
     for model in transform_to_list(inputs):
         digest.update(f"{content_checksum(model_path(model))}\n".encode())
     return 1 + int.from_bytes(digest.digest(), "big") % (SEED_CEILING - 1)
+
+
+def refinement_schedule(
+    n_models: int,
+    sampling_factor: int,
+) -> list[tuple[int, int]]:
+    """Return ``(model index, replica index)`` for every refinement job.
+
+    Replicas are emitted in rounds: every input model gets its first replica
+    before any model gets its second.  The alternative -- all of one model's
+    replicas, then all of the next model's -- makes a model's number depend
+    on ``sampling_factor``, so raising it renumbers every job belonging to an
+    input after the first.
+
+    This is a numbering property, not a reuse property.  Seeds are derived
+    from content (see :func:`derive_seed`), so the order in which jobs are
+    emitted changes neither what any of them computes nor whether it can be
+    recognised again.  What it changes is whether ``flexref_3.pdb`` means the
+    same thing in two runs that differ only in ``sampling_factor`` -- for a
+    person comparing two runs, and for every downstream step that carries a
+    model's number.
+
+    The three refinement modules share this schedule.  They are one job shape
+    and are tested through one representative, so a change applied to one of
+    them and not the others would leave the representative representing
+    nothing while every test stayed green.
+    """
+    return [
+        (model_index, replica)
+        for replica in range(sampling_factor)
+        for model_index in range(n_models)
+    ]
 
 
 def generate_default_header(
@@ -488,6 +519,7 @@ def prepare_cns_input(
     default_params_path: Optional[Path] = None,
     debug: Optional[bool] = False,
     seed: Optional[int] = None,
+    chainid_list: Optional[list[str]] = None,
 ) -> Union[Path, str]:
     """
     Generate the .inp file needed by the CNS engine.
@@ -500,16 +532,48 @@ def prepare_cns_input(
     input_element : `libs.libontology.Persisten`, list of those
     """
     # TODO: Refactor this function into smaller functions or classes
+    pdb_files = transform_to_list(input_element)
+    if isinstance(input_element, (list, tuple)):
+        component_count = len(input_element)
+    elif isinstance(input_element.topology, (list, tuple)):
+        component_count = len(input_element.topology)
+    else:
+        component_count = 1
+
+    # Direct module callers do not pass through workflow IO and therefore do
+    # not trigger BaseCNSModule's molecule-parameter expansion. Complete each
+    # ``mol_*`` family here from its declared molecule-1 default, where the
+    # actual input structure provides an authoritative component count.
+    default_values = dict(defaults)
+    molecule_defaults = {
+        match.group("base"): value
+        for name, value in default_values.items()
+        if (match := re.fullmatch(r"(?P<base>mol_.+)_1", name)) is not None
+    }
+    for base, value in molecule_defaults.items():
+        for molecule_index in range(2, component_count + 1):
+            default_values.setdefault(f"{base}_{molecule_index}", value)
+
     # read the default parameters
-    default_params = load_workflow_params(**defaults)
+    # ``ambig_fname`` can name an archive in the configuration, but CNS reads the
+    # per-job extracted table supplied below.  Do not leave the stale archive
+    # assignment in the generated input.
+    default_values.pop("ambig_fname", None)
+    default_params = load_workflow_params(**default_values)
     default_params += write_eval_line("ambig_fname", ambig_fname)
 
     # Check if any PDBFile has ligand files and override global parameters
     # This is important for ensembles with autotoppar where each model has different ligand files
-    pdb_files = transform_to_list(input_element)
+    #
+    # Only the parameter file is emitted.  `$ligand_top_fname` is read solely
+    # by the two topology recipes, and neither of them comes through this
+    # function -- so for every module that does, the assignment is dead text.
+    # Its value is a step-folder path, and being unread it is not a declared
+    # dependency and nothing rewrites it, so it would otherwise carry that
+    # locator into the job's canonical form and make the same job
+    # unrecognisable from another directory.  `tests/test_libcns.py` pins the
+    # premise, so a recipe that starts reading it cannot go unnoticed.
     for pdb in pdb_files:
-        if hasattr(pdb, "ligand_top_fname") and pdb.ligand_top_fname:
-            default_params += write_eval_line("ligand_top_fname", pdb.ligand_top_fname)
         if hasattr(pdb, "ligand_param_fname") and pdb.ligand_param_fname:
             default_params += write_eval_line(
                 "ligand_param_fname", pdb.ligand_param_fname
@@ -564,7 +628,8 @@ def prepare_cns_input(
     segid_str = ""
     if native_segid:
         if isinstance(input_element, (list, tuple)):
-            chainid_list = check_combination_chains(input_element)
+            if chainid_list is None:
+                chainid_list = check_combination_chains(input_element)
 
             for i, _chainseg in enumerate(chainid_list, start=1):
                 segid_str += write_eval_line(f"prot_segid_{i}", _chainseg)

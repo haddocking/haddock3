@@ -64,7 +64,6 @@ from haddock.libs.libsubprocess import CNSJob
 from haddock.modules import get_engine
 from haddock.modules.base_cns_module import BaseCNSModule
 
-
 RECIPE_PATH = Path(__file__).resolve().parent
 DEFAULT_CONFIG = Path(RECIPE_PATH, MODULE_DEFAULT_YAML)
 
@@ -336,7 +335,7 @@ class HaddockModule(BaseCNSModule):
                         overwrite=True,
                         custom_topology=custom_top,
                     )
-                    _params = self.params
+                    _params = self.cns_params()
 
                 elif self.params["autotoppar"]:
                     # No `ligand_top_fname` was provided, check if there are any unknown molecules
@@ -394,7 +393,7 @@ class HaddockModule(BaseCNSModule):
                             )
                         # Inject the automated toppar into the params for module
                         _params = {
-                            **self.params,
+                            **self.cns_params(),
                             "ligand_top_fname": top_path,
                             "ligand_param_fname": par_path,
                         }
@@ -418,11 +417,11 @@ class HaddockModule(BaseCNSModule):
                     else:
                         self.log("No unknown atoms found")
                         libpdb.sanitize(model, overwrite=True)
-                        _params = self.params
+                        _params = self.cns_params()
                 else:
                     self._warn_discarded_residues(model)
                     libpdb.sanitize(model, overwrite=True)
-                    _params = self.params
+                    _params = self.cns_params()
 
                 # Prepare generation of topologies jobs
                 topoaa_input = generate_topology(
@@ -439,12 +438,15 @@ class HaddockModule(BaseCNSModule):
                 # Add new job to the pool
                 output_filename = Path(f"{model.stem}.{Format.CNS_OUTPUT}")
                 err_fname = f"{model.stem}.cnserr"
+                output_pdb = Path(f"{model.stem}_haddock.{Format.PDB}")
+                output_topology = Path(f"{model.stem}_haddock.{Format.TOPOLOGY}")
                 job = CNSJob(
                     topoaa_input,
                     output_filename,
                     err_fname,
                     envvars=self.envvars,
                     cns_exec=cns_exec,
+                    output_files=[output_pdb, output_topology],
                 )
 
                 jobs.append(job)

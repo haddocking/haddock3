@@ -20,7 +20,6 @@ from haddock.libs.libsubprocess import CNSJob
 from haddock.modules import get_engine
 from haddock.modules.base_cns_module import BaseCNSModule
 
-
 RECIPE_PATH = Path(__file__).resolve().parent
 DEFAULT_CONFIG = Path(RECIPE_PATH, MODULE_DEFAULT_YAML)
 
@@ -70,6 +69,7 @@ class HaddockModule(BaseCNSModule):
                 " decrease the sampling_factor."
             )
 
+        cns_params = self.cns_params()
         idx = 1
         for model in models_to_refine:
             for s_ind in range(sampling_factor):
@@ -80,7 +80,7 @@ class HaddockModule(BaseCNSModule):
                     model,
                     self.path,
                     self.recipe_str,
-                    self.params,
+                    cns_params,
                     self.name,
                     native_segid=True,
                     debug=self.params["debug"],
@@ -90,9 +90,6 @@ class HaddockModule(BaseCNSModule):
                 # Build CNS Job
                 out_file = f"{self.name}_{idx}.out"
                 err_fname = f"{self.name}_{idx}.cnserr"
-                job = CNSJob(cgtoaa_input, out_file, err_fname, envvars=self.envvars)
-                jobs.append(job)
-
                 # create the expected PDBobject
                 expected_pdb = prepare_expected_pdb(model, idx, ".", self.name)
                 expected_pdb.topology = expected_pdb.aa_topology
@@ -102,6 +99,15 @@ class HaddockModule(BaseCNSModule):
                 except AttributeError:
                     expected_pdb.ori_name = None
                 self.output_models.append(expected_pdb)
+
+                job = CNSJob(
+                    cgtoaa_input,
+                    out_file,
+                    err_fname,
+                    envvars=self.envvars,
+                    output_pdb_files=[expected_pdb.file_name],
+                )
+                jobs.append(job)
 
                 idx += 1
 

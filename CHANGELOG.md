@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-11-17: Rebased CNS result caching onto the November release; keep scheduler annotations importable on Python 3.10–3.13 and leave stage-4-only Seamless dependencies out of stage 3.
+- 2026-09-02: Added an opt-in content-addressed cache for CNS jobs (`--cache`). A job is identified by its canonical CNS input and the content of everything that input reads, so a result computed in one run can be reused by any run that asks the same question - in a different directory, with different filenames, or on a different machine. Which CNS executable evaluates the script is deliberately not part of that identity.
 - 2026-11-17: Rebased reproducible CNS jobs onto the November release; retain replica seeding in CG-to-AA with job-derived seeds and refresh canonical recipe checksums.
 - 2026-09-01: Restored per-model `tolerance` handling for concatenated batch CNS jobs and made CNS stderr, stdout error markers, and non-zero exit statuses fail explicitly.
 - 2026-09-01: Published CNS PDB/PSF outputs only after complete-set validation and normalization, using same-filesystem atomic replacement on local, batch, and grid paths.

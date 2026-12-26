@@ -263,7 +263,7 @@ class HaddockModule(BaseCNSModule):
                     self.cns_params(),
                     parameters_for_this_molecule,
                     default_params_path=self.toppar_path,
-                    write_to_disk=self.params["debug"],
+                    write_to_disk=self.cns_input_as_file(),
                     force_field=force_field,
                     shape=shape_dic[i],
                     seed=self.params["iniseed"],
@@ -301,8 +301,9 @@ class HaddockModule(BaseCNSModule):
 
         # Run CNS Jobs
         self.log(f"Running CNS Jobs n={len(jobs)}")
-        Engine = get_engine(self.params["mode"], self.params)
+        Engine = get_engine(self.params["mode"], self.params, self.cache_context)
         engine = Engine(jobs)
+        self.register_cache_scheduler(engine)
         engine.run()
         self.log("CNS jobs have finished")
 

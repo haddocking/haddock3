@@ -16,6 +16,7 @@ from pdbtools import pdb_segxchain
 from scipy.spatial.distance import cdist
 
 from haddock import log
+from haddock.core.exceptions import HaddockTaskExecutionError
 from haddock.core.typing import (
     Any,
     AtomsDict,
@@ -29,6 +30,7 @@ from haddock.core.typing import (
 )
 from haddock.libs.libalign import (
     ALIGNError,
+    InvalidCoordinatesError,
     calc_rmsd,
     centroid,
     check_chains,
@@ -572,6 +574,15 @@ class CAPRI:
                 f"and {self.model}, skipping..."
             )
             return
+        try:
+            self._calc_metrics()
+        except InvalidCoordinatesError as e:
+            raise HaddockTaskExecutionError(str(e)) from e
+        # The scheduler will use the return of the `run` method as the output of the tasks
+        return copy.deepcopy(self)
+
+    def _calc_metrics(self) -> None:
+        """Calculate the metrics selected in the parameters."""
         # print(f"model2ref_numbering {self.model2ref_numbering}")
         # print(f"model2ref_chain_dict {self.model2ref_chain_dict}")
         if self.params["fnat"]:
@@ -594,8 +605,6 @@ class CAPRI:
 
         if self.params["global_rmsd"]:
             self.calc_global_rmsd()
-        # The scheduler will use the return of the `run` method as the output of the tasks
-        return copy.deepcopy(self)
 
     def __eq__(self, other):
         if self.params["dockq"] and not (isnan(self.dockq) or isnan(other.dockq)):
@@ -769,6 +778,49 @@ def rank_according_to_score(
         _data[i + 1] = data[data_idx]
 
     return _data
+
+
+def drop_failed_evaluations(
+    results: list[Optional["CAPRI"]],
+    models: list[PDBFile],
+) -> list["CAPRI"]:
+    """
+    Drop the evaluations that failed and warn about the skipped models.
+
+    Parameters
+    ----------
+    results : list[Optional[CAPRI]]
+        Results of the scheduler, which returns `None` for each failed job.
+    models : list[PDBFile]
+        Models given to the CAPRI jobs, numbered from 1 by `identificator`.
+
+    Returns
+    -------
+    evaluated : list[CAPRI]
+        Successful evaluations, sorted by model.
+
+    Raises
+    ------
+    RuntimeError
+        If none of the models could be evaluated.
+    """
+    evaluated = [capri for capri in results if capri is not None]
+    evaluated.sort(key=lambda capri: capri.identificator)
+
+    evaluated_ids = {capri.identificator for capri in evaluated}
+    skipped = [
+        model.file_name
+        for i, model in enumerate(models, start=1)
+        if i not in evaluated_ids
+    ]
+    if skipped:
+        log.warning(
+            f"skipping {len(skipped)} model(s) that could not be evaluated: "
+            f"{', '.join(skipped)}"
+        )
+    if not evaluated:
+        raise RuntimeError("None of the models could be evaluated.")
+    return evaluated
 
 
 def extract_models_best_references(capri_objects: list["CAPRI"]) -> list["CAPRI"]:

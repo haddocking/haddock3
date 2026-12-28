@@ -40,6 +40,7 @@ from haddock.core.typing import FilePath, Union
 from haddock.libs.libaa2cg import martinize
 from haddock.libs.libcapri import (
     CAPRI,
+    drop_failed_evaluations,
     extract_data_from_capri_class,
     extract_models_best_references,
 )
@@ -162,8 +163,7 @@ class HaddockModule(BaseHaddockModule):
         )
         engine.run()
 
-        jobs = engine.results
-        jobs = sorted(jobs, key=lambda c: c.identificator)
+        jobs = drop_failed_evaluations(engine.results, models)
 
         # Best reference per model
         best_ref_jobs = extract_models_best_references(jobs)

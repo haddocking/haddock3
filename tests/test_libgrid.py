@@ -1,5 +1,6 @@
 import subprocess
 import zipfile
+from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -76,6 +77,17 @@ def test_jobstatus_from_string():
     assert JobStatus.from_string("Running") == JobStatus.RUNNING
     assert JobStatus.from_string("unknown") == JobStatus.UNKNOWN
     assert JobStatus.from_string("Stalled") == JobStatus.FAILED
+
+
+def test_job_completed_for_too_long_fails(dummy_paths):
+    toppar, module = dummy_paths
+    job = GridJob(input="input", toppar_path=toppar, module_path=module)
+    job.set_status({"Status": "Completed"})
+    assert job.status == JobStatus.COMPLETED
+    job.timings[JobStatus.COMPLETED] -= timedelta(hours=2)
+    job.set_status({"Status": "Completed"})
+    assert job.status == JobStatus.FAILED
+    job.clean()
 
 
 def test_parse_output():
@@ -236,6 +248,20 @@ def test_given_up_job_is_cleaned(dummy_paths):
             unsubmitted.submit()
     assert not failed.loc.exists()
     assert not unsubmitted.loc.exists()
+
+
+def test_resubmission_bans_only_last_failing_site(dummy_paths):
+    toppar, module = dummy_paths
+    job = GridJob(input="input", toppar_path=toppar, module_path=module)
+    job.packaged = True
+    with patch.object(GridJob, "submit"):
+        for site in ("EGI.SARA.nl", "EGI.RAL.uk"):
+            job.status, job.site = JobStatus.FAILED, site
+            GRIDScheduler.process_job(job)
+    jdl = job.jdl.read_text()
+    assert 'BannedSites = {"EGI.RAL.uk"};' in jdl
+    assert "EGI.SARA.nl" not in jdl
+    job.clean()
 
 
 def test_wait_for_completion_checks_all_jobs_at_once(dummy_paths):

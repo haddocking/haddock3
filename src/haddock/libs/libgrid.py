@@ -9,7 +9,7 @@ import uuid
 import zipfile
 from abc import ABC, abstractmethod
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import Enum
 from pathlib import Path
 from typing import Optional, Tuple, Union
@@ -29,13 +29,17 @@ from haddock.libs.libutil import parse_ncores
 # There is an explanation about this in the user manual.
 # =====================================================================#
 JOB_TYPE = os.getenv("HADDOCK3_GRID_JOB_TYPE", "WeNMR")
-MAX_RETRIES = 10
+MAX_RETRIES = 5
 # Seconds to wait before retrying a failed submission, doubled after each
-#  retry up to SUBMIT_RETRY_MAX_DELAY (10 retries then cover ~37 minutes)
+#  retry up to SUBMIT_RETRY_MAX_DELAY (5 retries then cover ~12 minutes)
 SUBMIT_RETRY_DELAY = 30
 SUBMIT_RETRY_MAX_DELAY = 300
 # Seconds between two status checks of the submitted jobs
 POLL_INTERVAL = 30
+# DIRAC keeps a job `Completed` when it cannot store its output ("Pending
+#  Requests"), sometimes for days. After this time the job is handled as failed
+#  and resubmitted
+COMPLETED_TIMEOUT = timedelta(minutes=30)
 
 # Number of models (CNS jobs) packed into one grid job, per module.
 #  Chosen from grid tests on the protein-protein docking example (#1768):
@@ -97,6 +101,7 @@ class JobStatus(Enum):
     DONE = "Done"
     MATCHED = "Matched"
     COMPLETING = "Completing"
+    COMPLETED = "Completed"
     FAILED = "Failed"
     STAGED = "Staged"
 
@@ -160,6 +165,8 @@ class GridInterface(ABC):
         self.toppar_path = toppar_path
         # Indicator if this job has been packaged
         self.packaged = False
+        # Site where the job last failed, banned when it is resubmitted
+        self.banned_site = None
 
         # `parse_input` is an abstract compatibility method that will handle
         #  different types of input. It can be either a string, a path or
@@ -215,6 +222,8 @@ class GridInterface(ABC):
             'InputSandbox = {"job.sh", "payload.zip"};',
             "OutputSandbox = {" + f"{output_sandbox_str}" + "};",
         ]
+        if self.banned_site:
+            jdl_lines.append(f'BannedSites = {{"{self.banned_site}"}};')
 
         jdl_string = "[\n    " + "\n    ".join(jdl_lines) + "\n]\n"
         # log.debug(f"JDL for job {self.name}:\n{jdl_string}")
@@ -252,6 +261,13 @@ class GridInterface(ABC):
         elif self.status == JobStatus.DONE and JobStatus.DONE not in self.timings:
             # job is done and we have not tracked it yet, save the time
             self.timings[JobStatus.DONE] = datetime.now()
+        elif self.status == JobStatus.COMPLETED:
+            completed = self.timings.setdefault(JobStatus.COMPLETED, datetime.now())
+            if datetime.now() - completed > COMPLETED_TIMEOUT:
+                log.warning(
+                    f"> Job {self.name} is Completed for too long, failing it <"
+                )
+                self.status = JobStatus.FAILED
 
     def prepare_payload(self, cns_script_path: Path, toppar_path: Path) -> None:
         """Prepare the payload.zip file containing all necessary files."""
@@ -706,6 +722,10 @@ class GRIDScheduler:
                     f"> Job {job.name} ({expected_output_str}) failed on {job.site}, re-submitting - {job.retries}/{MAX_RETRIES} <"
                 )
                 log.debug(f"job {job.name} at {job.loc}")
+                # Only ban the last failing site, so a job never bans all sites
+                if job.site not in (None, "Unknown", "ANY"):
+                    job.banned_site = job.site
+                    job.create_jdl()
                 job.submit()
             else:
                 # TODO: Add some sort of fallback mechanism here

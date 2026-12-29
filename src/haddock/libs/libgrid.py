@@ -160,6 +160,8 @@ class GridInterface(ABC):
         self.toppar_path = toppar_path
         # Indicator if this job has been packaged
         self.packaged = False
+        # Site where the job last failed, banned when it is resubmitted
+        self.banned_site = None
 
         # `parse_input` is an abstract compatibility method that will handle
         #  different types of input. It can be either a string, a path or
@@ -215,6 +217,8 @@ class GridInterface(ABC):
             'InputSandbox = {"job.sh", "payload.zip"};',
             "OutputSandbox = {" + f"{output_sandbox_str}" + "};",
         ]
+        if self.banned_site:
+            jdl_lines.append(f'BannedSites = {{"{self.banned_site}"}};')
 
         jdl_string = "[\n    " + "\n    ".join(jdl_lines) + "\n]\n"
         # log.debug(f"JDL for job {self.name}:\n{jdl_string}")
@@ -706,6 +710,10 @@ class GRIDScheduler:
                     f"> Job {job.name} ({expected_output_str}) failed on {job.site}, re-submitting - {job.retries}/{MAX_RETRIES} <"
                 )
                 log.debug(f"job {job.name} at {job.loc}")
+                # Only ban the last failing site, so a job never bans all sites
+                if job.site not in (None, "Unknown", "ANY"):
+                    job.banned_site = job.site
+                    job.create_jdl()
                 job.submit()
             else:
                 # TODO: Add some sort of fallback mechanism here

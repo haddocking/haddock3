@@ -238,6 +238,20 @@ def test_given_up_job_is_cleaned(dummy_paths):
     assert not unsubmitted.loc.exists()
 
 
+def test_resubmission_bans_only_last_failing_site(dummy_paths):
+    toppar, module = dummy_paths
+    job = GridJob(input="input", toppar_path=toppar, module_path=module)
+    job.packaged = True
+    with patch.object(GridJob, "submit"):
+        for site in ("EGI.SARA.nl", "EGI.RAL.uk"):
+            job.status, job.site = JobStatus.FAILED, site
+            GRIDScheduler.process_job(job)
+    jdl = job.jdl.read_text()
+    assert 'BannedSites = {"EGI.RAL.uk"};' in jdl
+    assert "EGI.SARA.nl" not in jdl
+    job.clean()
+
+
 def test_wait_for_completion_checks_all_jobs_at_once(dummy_paths):
     toppar, module = dummy_paths
     jobs = [

@@ -38,7 +38,7 @@ def example_capri_ss():
     return Path(golden_data, "capri_ss_example.tsv")
 
 
-def test_update_capri_dict(default_capri):
+def test_update_capri_dict(default_capri, tmp_path):
     """Test update_capri_dict."""
     ext_params = {"reference_fname": "example.pdb"}
     wrong_ext_params = {"wrong_parameter_name": 32}
@@ -50,6 +50,9 @@ def test_update_capri_dict(default_capri):
     # a reference with an insertion code stops the analysis
     with pytest.raises(SystemExit, match=r"broken.pdb: ALA \(chain A, residue 27A\)"):
         update_capri_dict(default_capri, {"reference_fname": broken_pdb})
+    # a directory given as reference stops the analysis
+    with pytest.raises(SystemExit, match="is a directory"):
+        update_capri_dict(default_capri, {"reference_fname": tmp_path})
 
 
 def test_get_cluster_ranking(example_capri_clt):

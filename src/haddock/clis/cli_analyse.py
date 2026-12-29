@@ -333,6 +333,8 @@ def update_capri_dict(default_capri: ParamDict, kwargs: ParamMap) -> ParamDict:
 
     # missing files are reported when the analysis copies them
     reference = capri_dict["reference_fname"]
+    if reference and Path(reference).is_dir():
+        sys.exit(f"* ERROR * reference_fname {reference} is a directory, not a file")
     if reference and Path(reference).exists():
         # imported here to avoid a circular import (prepare_run imports this module)
         from haddock.gear.prepare_run import check_reference_insertion_codes

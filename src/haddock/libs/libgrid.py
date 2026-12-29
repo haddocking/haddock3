@@ -9,7 +9,7 @@ import uuid
 import zipfile
 from abc import ABC, abstractmethod
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import Enum
 from pathlib import Path
 from typing import Optional, Tuple, Union
@@ -36,6 +36,10 @@ SUBMIT_RETRY_DELAY = 30
 SUBMIT_RETRY_MAX_DELAY = 300
 # Seconds between two status checks of the submitted jobs
 POLL_INTERVAL = 30
+# DIRAC keeps a job `Completed` when it cannot store its output ("Pending
+#  Requests"), sometimes for days. After this time the job is handled as failed
+#  and resubmitted
+COMPLETED_TIMEOUT = timedelta(minutes=30)
 
 # Number of models (CNS jobs) packed into one grid job, per module.
 #  Chosen from grid tests on the protein-protein docking example (#1768):
@@ -97,6 +101,7 @@ class JobStatus(Enum):
     DONE = "Done"
     MATCHED = "Matched"
     COMPLETING = "Completing"
+    COMPLETED = "Completed"
     FAILED = "Failed"
     STAGED = "Staged"
 
@@ -256,6 +261,13 @@ class GridInterface(ABC):
         elif self.status == JobStatus.DONE and JobStatus.DONE not in self.timings:
             # job is done and we have not tracked it yet, save the time
             self.timings[JobStatus.DONE] = datetime.now()
+        elif self.status == JobStatus.COMPLETED:
+            completed = self.timings.setdefault(JobStatus.COMPLETED, datetime.now())
+            if datetime.now() - completed > COMPLETED_TIMEOUT:
+                log.warning(
+                    f"> Job {self.name} is Completed for too long, failing it <"
+                )
+                self.status = JobStatus.FAILED
 
     def prepare_payload(self, cns_script_path: Path, toppar_path: Path) -> None:
         """Prepare the payload.zip file containing all necessary files."""

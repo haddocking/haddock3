@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-29: `mode=grid` resubmits a grid job that stays `Completed` in DIRAC for more than 30 minutes; before, the run waited for it forever - Issue #1868
 - 2026-12-29: `mode=grid` gives up on a grid job after 5 failed submissions or runs instead of 10 - Issue #1869
 - 2026-12-29: `mode=grid` bans the site where a grid job last failed when it resubmits the job; only that job avoids the site - Issue #1837
 - 2026-12-22: `caprieval` and `caprifilter` skip models that cannot be evaluated (e.g. blown-up models with overflowed coordinates) and name them in a warning, instead of crashing - Issues #1841, #1855

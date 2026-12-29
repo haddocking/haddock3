@@ -29,9 +29,9 @@ from haddock.libs.libutil import parse_ncores
 # There is an explanation about this in the user manual.
 # =====================================================================#
 JOB_TYPE = os.getenv("HADDOCK3_GRID_JOB_TYPE", "WeNMR")
-MAX_RETRIES = 10
+MAX_RETRIES = 5
 # Seconds to wait before retrying a failed submission, doubled after each
-#  retry up to SUBMIT_RETRY_MAX_DELAY (10 retries then cover ~37 minutes)
+#  retry up to SUBMIT_RETRY_MAX_DELAY (5 retries then cover ~12 minutes)
 SUBMIT_RETRY_DELAY = 30
 SUBMIT_RETRY_MAX_DELAY = 300
 # Seconds between two status checks of the submitted jobs

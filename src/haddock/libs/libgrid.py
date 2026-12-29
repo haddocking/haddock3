@@ -39,7 +39,7 @@ POLL_INTERVAL = 30
 # DIRAC keeps a job `Completed` when it cannot store its output ("Pending
 #  Requests"), sometimes for days. After this time the job is handled as failed
 #  and resubmitted
-COMPLETED_TIMEOUT = timedelta(hours=1)
+COMPLETED_TIMEOUT = timedelta(minutes=30)
 
 # Number of models (CNS jobs) packed into one grid job, per module.
 #  Chosen from grid tests on the protein-protein docking example (#1768):

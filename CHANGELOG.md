@@ -4,7 +4,7 @@
 - 2026-12-29: `mode=grid` gives up on a grid job after 5 failed submissions or runs instead of 10 - Issue #1869
 - 2026-12-29: `mode=grid` bans the site where a grid job last failed when it resubmits the job; only that job avoids the site - Issue #1837
 - 2026-12-22: `caprieval` and `caprifilter` skip models that cannot be evaluated (e.g. blown-up models with overflowed coordinates) and name them in a warning, instead of crashing - Issues #1841, #1855
-- 2026-12-22: Runs stop before starting when a reference structure (`reference_fname` of `caprieval`/`caprifilter`) has residues with an insertion code; the protein-ligand example reference is renumbered - Issue #1746
+- 2026-12-22: Runs, and `haddock3-analyse -p reference_fname`, stop before starting when a reference structure (`reference_fname` of `caprieval`/`caprifilter`) has residues with an insertion code; the protein-ligand example reference is renumbered - Issues #1746, #1863
 - 2026-12-22: The local scheduler counts expected CNS job failures toward tolerance and fails promptly if a worker encounters an unexpected error or exits without returning results - Issue #1673
 - 2026-12-21: Added a `/restrain_ligand` endpoint to the restraints web service, exposing `haddock3-restraints restrain_ligand` so callers (e.g. the HADDOCK3 webapp) can generate unambiguous restraints that keep a ligand in place during refinement - Issue #1852
 - 2026-12-21: `haddock3-restraints restrain_bodies` (and the `/restrain_bodies` web service endpoint) no longer exits with an error / HTTP 500 on structures without CA/P atoms (e.g. a ligand); it now generates no restraints - Issue #1850

@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-30: `cgtoaa` backmaps proteins correctly when a shape precedes them in the molecule list - Issue #1857
+- 2026-12-30: The local scheduler returns results in submission order, even when jobs finish out of order - Issue #1857
 - 2026-12-29: `mode=grid` resubmits a grid job that stays `Completed` in DIRAC for more than 30 minutes; before, the run waited for it forever - Issue #1868
 - 2026-12-29: `mode=grid` gives up on a grid job after 5 failed submissions or runs instead of 10 - Issue #1869
 - 2026-12-29: `mode=grid` bans the site where a grid job last failed when it resubmits the job; only that job avoids the site - Issue #1837

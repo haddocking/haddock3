@@ -10,6 +10,7 @@ import pytest
 from haddock import EmptyPath
 from haddock.libs import libcns
 from haddock.libs.libcns import (
+    _add_cg_backmapping_arguments,
     prepare_cns_input,
     prepare_expected_pdb,
     prepare_multiple_input,
@@ -149,6 +150,51 @@ eval ($count=1)
 """
 
     assert observed_cns_input == expected_cns_input
+
+
+@pytest.mark.parametrize(
+    ("components", "expected"),
+    [
+        (("shape", "protein"), {2: "protein"}),
+        (("protein_a", "shape", "protein_b"), {1: "protein_a", 3: "protein_b"}),
+        (("protein", "shape"), {1: "protein"}),
+    ],
+)
+def test_cg_backmapping_keeps_molecule_numbers(tmp_path, components, expected):
+    """CNS reads each set of backmapping files by its original molecule number."""
+    model = PDBFile(file_name="complex.pdb", path=tmp_path)
+    model.aa_topology = [
+        Persistent(f"{name}.psf", Format.TOPOLOGY, tmp_path) for name in components
+    ]
+    model.cgtoaa_tbl = [
+        None if name == "shape" else Path(f"{name}.tbl") for name in components
+    ]
+    model.shape = [name == "shape" for name in components]
+
+    observed = _add_cg_backmapping_arguments(model)
+
+    expected_lines = []
+    for ind, name in expected.items():
+        psf = model.aa_topology[ind - 1].rel_path
+        expected_lines.extend(
+            [
+                f'eval ($input_aa_psf_filename_{ind}="{psf.as_posix()}")',
+                f'eval ($input_aa_pdb_filename_{ind}="{psf.with_suffix(".pdb").as_posix()}")',
+                f'eval ($input_cgtbl_filename_{ind}="{name}.tbl")',
+            ]
+        )
+    assert observed.splitlines() == expected_lines
+
+
+def test_cg_backmapping_rejects_mismatched_component_counts(tmp_path):
+    """A missing entry in a component list must be detected."""
+    model = PDBFile(file_name="complex.pdb", path=tmp_path)
+    model.aa_topology = [Persistent("protein.psf", Format.TOPOLOGY, tmp_path)]
+    model.cgtoaa_tbl = [Path("protein.tbl")]
+    model.shape = [False, True]
+
+    with pytest.raises(ValueError, match="zip"):
+        _add_cg_backmapping_arguments(model)
 
 
 def test_prepare_multiple_input(mocker):

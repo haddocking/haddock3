@@ -308,87 +308,60 @@ def prepare_single_input(
     return input_str
 
 
-def _add_cg_backmapping_arguments(
-    input_element: Union[PDBFile, list[PDBFile]],
-) -> str:
-    """Build CG backmapping CNS arguments string.
+def _add_cg_backmapping_arguments(input_element: PDBFile) -> str:
+    """Build CNS backmapping arguments indexed by original molecule number.
 
     Args:
-        input_element (Union[PDBFile, list[PDBFile]]):
-            Input structure.
+        input_element: Input structure containing one or more molecules.
 
     Raises:
         ValueError: All atom topology not found.
         ValueError: CG-to-AA restraints not found.
+        ValueError: Component lists have different lengths.
 
     Returns:
         input_str: str
             String of arguments understood by CNS.
     """
-    aa_psf_list: list[Path] = []
-    cgtoaa_tbl_list: list[Path] = []
-    input_str: str = ""
-    # Structure composed of multiple entries
-    if isinstance(
-        input_element.aa_topology,
-        (
-            list,
-            tuple,
-        ),
-    ):
-        for psf, tbl, is_shape in zip(
+    if isinstance(input_element.aa_topology, (list, tuple)):
+        components = zip(
             input_element.aa_topology,
             input_element.cgtoaa_tbl,
             input_element.shape,
-        ):
-            if psf is None:
-                raise ValueError(
-                    f"All-Atom Topology not found {input_element.rel_path}. "
-                    "Conversion to all-atom requires a topology generated "
-                    "with [topoaa] and [topocg]."
-                )
-            if tbl is None and not is_shape:
-                raise ValueError(
-                    "Coarse-Grain to All-Atom restraint file not found "
-                    f"{input_element.rel_path}. Conversion to all-atom "
-                    "requires a restraint file generated with [topocg]."
-                )
-            if not is_shape:
-                aa_psf_list.append(psf.rel_path.as_posix())
-                cgtoaa_tbl_list.append(tbl.as_posix())
-    # Structure composed of only one entry
-    else:
-        pdb = input_element
-        shape = libpdb.check_mol_shape(pdb.rel_path)
-        if pdb.aa_topology is None:
-            raise ValueError(
-                f"All-Atom Topology not found {input_element.rel_path}."
-                "Conversion to all-atom requires a topology generated with"
-                " [topoaa] and [topocg]."
-            )
-        if pdb.cgtoaa_tbl is None and not shape:
-            raise ValueError(
-                "Coarse-Crain to All-Atom restraint file not found for"
-                f" entry: {input_element.rel_path}. Conversion to all-atom"
-                " requires a restraint file generated with [topocg]."
-            )
-        if not shape:
-            aa_psf_list.append(pdb.aa_topology.rel_path.as_posix())
-            cgtoaa_tbl_list.append(pdb.cgtoaa_tbl.as_posix())
-
-    # Loop over all the files that need to be added
-    for ind, (aa_psf, cg2aa_tbl) in enumerate(
-        zip(aa_psf_list, cgtoaa_tbl_list),
-        start=1,
-    ):
-        # eval line for psf
-        input_str += write_eval_line(f"input_aa_psf_filename_{ind}", aa_psf)
-        # eval line for pdb
-        input_str += write_eval_line(
-            f"input_aa_pdb_filename_{ind}", f"{aa_psf[:-4]}.pdb"
+            strict=True,
         )
-        # eval line for tbl
-        input_str += write_eval_line(f"input_cgtbl_filename_{ind}", cg2aa_tbl)
+    else:
+        components = (
+            (
+                input_element.aa_topology,
+                input_element.cgtoaa_tbl,
+                libpdb.check_mol_shape(input_element.rel_path),
+            ),
+        )
+
+    input_str = ""
+    for ind, (psf, tbl, is_shape) in enumerate(components, start=1):
+        if psf is None:
+            raise ValueError(
+                f"All-Atom Topology not found {input_element.rel_path}. "
+                "Conversion to all-atom requires a topology generated "
+                "with [topoaa] and [topocg]."
+            )
+        if is_shape:
+            continue
+        if tbl is None:
+            raise ValueError(
+                "Coarse-Grain to All-Atom restraint file not found for "
+                f"{input_element.rel_path}. Conversion to all-atom "
+                "requires a restraint file generated with [topocg]."
+            )
+
+        aa_psf = psf.rel_path
+        input_str += write_eval_line(f"input_aa_psf_filename_{ind}", aa_psf.as_posix())
+        input_str += write_eval_line(
+            f"input_aa_pdb_filename_{ind}", aa_psf.with_suffix(".pdb").as_posix()
+        )
+        input_str += write_eval_line(f"input_cgtbl_filename_{ind}", tbl.as_posix())
     return input_str
 
 

@@ -57,9 +57,8 @@ KNOWN_ERRORS = {
         "Possibly try turning off the sampling of 180 degrees rotation."
     ),
     "SWEEPOUT2 error encountered: THERE IS A ZERO DETERMINANT": (
-        "CNS hit a singular matrix while minimizing and stopped. "
-        "Check your input molecules and your restraint definitions; "
-        "note that this can also happen with geometrically valid input."
+        "CNS found a singular matrix during torsion-angle dynamics and stopped. "
+        "Check your input molecules, flexible segment definitions and restraints."
     ),
 }
 

@@ -10,7 +10,6 @@ from pathlib import Path
 from string import ascii_letters
 
 from haddock.gear.known_cns_errors import (
-    CNS_FATAL_ABORT,
     KNOWN_ERRORS,
     find_cns_errors,
     find_all_cns_errors,
@@ -79,16 +78,6 @@ def test_find_all_cns_errors(gen_fake_cns_errors):
         assert len(error["files"]) == 4  # 2 * 2
         # Check that error hint is well reported
         assert KNOWN_ERRORS[cns_error] in str(error["error"])
-
-
-def test_fatal_abort_marker_is_not_a_known_error():
-    """The generic abort banner has to stay out of `KNOWN_ERRORS`.
-
-    `_find_cns_errors` reads a file backwards and CNS prints the banner
-    *after* the specific error, so listing it here would match first and hide
-    the specific error and its hint from the user.
-    """
-    assert CNS_FATAL_ABORT not in KNOWN_ERRORS
 
 
 def test_specific_error_wins_over_abort_banner(gen_random_text):

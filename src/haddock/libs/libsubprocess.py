@@ -267,16 +267,15 @@ class CNSJob:
         # Reverse loop on lines (read backward)
         for bytes_line in reversed(sout):
             line = bytes_line.decode("utf-8")
-            # This checks for an unknown CNS error
-            # triggered when CNS is about to crash due to internal error
-            if "^^^^^" in line:
-                return True
-            # Check if a known error is found
-            elif any([error in line for error in KNOWN_CNS_ERRORS.keys()]):
-                return True
-            # Catch a fatal error that is not in the list above. CNS always
-            # prints this banner before stopping, so without it such a job is
-            # reported as a success and silently produces no model.
-            elif CNS_FATAL_ABORT in line:
+            # An error is any of:
+            # - "^^^^^", printed when CNS is about to crash on an internal error
+            # - the banner CNS prints before it stops on any fatal error, which
+            #   also catches an error that is not in the list of known errors
+            # - a known error
+            if (
+                "^^^^^" in line
+                or CNS_FATAL_ABORT in line
+                or any(error in line for error in KNOWN_CNS_ERRORS)
+            ):
                 return True
         return False

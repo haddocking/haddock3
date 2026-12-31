@@ -13,7 +13,7 @@
 
 - [ ] Tests cover the new and/or changed code
 - [ ] Documentation updated if needed (also in the [haddock3 user-manual](https://github.com/haddocking/haddock3-user-manual)
-- [ ] `CHANGELOG.md` updated for user-facing changes
+- [ ] Do not change `CHANGELOG.md` here: add the entry in a separate PR after the merge (see [CONTRIBUTING.md](CONTRIBUTING.md))
 
 ## Related issues
 <!-- Link any relevant GitHub issues or user-manual PRs -->

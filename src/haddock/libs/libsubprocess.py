@@ -13,6 +13,7 @@ from haddock.core.exceptions import (
     KnownCNSError,
 )
 from haddock.core.typing import Any, FilePath, Optional, ParamDict
+from haddock.gear.known_cns_errors import CNS_FATAL_ABORT
 from haddock.gear.known_cns_errors import KNOWN_ERRORS as KNOWN_CNS_ERRORS
 from haddock.libs.libio import gzip_files
 
@@ -272,5 +273,10 @@ class CNSJob:
                 return True
             # Check if a known error is found
             elif any([error in line for error in KNOWN_CNS_ERRORS.keys()]):
+                return True
+            # Catch a fatal error that is not in the list above. CNS always
+            # prints this banner before stopping, so without it such a job is
+            # reported as a success and silently produces no model.
+            elif CNS_FATAL_ABORT in line:
                 return True
         return False

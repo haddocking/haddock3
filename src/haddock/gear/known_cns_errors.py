@@ -56,7 +56,22 @@ KNOWN_ERRORS = {
         "Check your input parameters and restraints. "
         "Possibly try turning off the sampling of 180 degrees rotation."
     ),
+    "SWEEPOUT2 error encountered: THERE IS A ZERO DETERMINANT": (
+        "CNS hit a singular matrix while minimizing and stopped. "
+        "Check your input molecules and your restraint definitions; "
+        "note that this can also happen with geometrically valid input."
+    ),
 }
+
+# Printed by the CNS abort handler when it stops on a fatal error, whatever
+# the cause. Unlike the entries above it carries no hint, so it is only used
+# as a last-resort signal that a job died: without it a fatal error that is
+# not listed above leaves no trace at all, because no `.cnserr` file is
+# written and the module only notices at the end, when it counts the output
+# files that are missing. The string comes from the CNS executable itself and
+# appears in none of the bundled CNS scripts, so an input script cannot echo
+# it back into stdout by accident.
+CNS_FATAL_ABORT = "ABORT mode will terminate program execution"
 
 
 def find_cns_errors(cns_out_fpath: FilePath) -> Optional[KnownCNSError]:

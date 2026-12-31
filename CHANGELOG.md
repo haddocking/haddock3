@@ -1,6 +1,5 @@
 # Changelog
 
-- 2026-12-31: A CNS job that stops on a fatal error that is not listed in `known_cns_errors.py` is detected from the abort banner CNS prints before stopping, instead of being reported as a success and leaving no `.cnserr` file behind; `%SWEEPOUT2 ... THERE IS A ZERO DETERMINANT` was added to the known errors - Issue #1878
 - 2026-12-29: `mode=grid` resubmits a grid job that stays `Completed` in DIRAC for more than 30 minutes; before, the run waited for it forever - Issue #1868
 - 2026-12-29: `mode=grid` gives up on a grid job after 5 failed submissions or runs instead of 10 - Issue #1869
 - 2026-12-29: `mode=grid` bans the site where a grid job last failed when it resubmits the job; only that job avoids the site - Issue #1837

@@ -396,3 +396,13 @@ def test_process_pdbs():
 
     for i, (rline, eline) in enumerate(zip_longest(result[0], expected)):
         assert rline == eline, i
+
+
+def test_process_pdbs_tpo_to_top():
+    """Phosphothreonine TPO becomes ATOM TOP, as issue #1879 requires."""
+    tpo = (
+        "HETATM    1  P   TPO A 197      13.000  15.000  10.000  1.00  0.00           P"
+    )
+    result = pp.process_pdbs([tpo])
+    assert result[0][0][:6] == "ATOM  "
+    assert result[0][0][17:20] == "TOP"

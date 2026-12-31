@@ -13,7 +13,7 @@ from haddock.gear.known_cns_errors import (
     KNOWN_ERRORS,
     find_cns_errors,
     find_all_cns_errors,
-    )
+)
 from haddock.core.exceptions import KnownCNSError
 
 

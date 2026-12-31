@@ -18,14 +18,14 @@ KNOWN_ERRORS = {
     "CHAIN LENGTH FOR SYMMETRY RESTRAINTS DOES NOT MATCH": (
         "Mismatch between chain length for symmetry restraints. "
         "Check your input molecules and symmetry restraints."
-        ),
+    ),
     "NCS-restraints error encountered: Improperly defined non-crystallographic symmetry": (  # noqa : E501
         "Improperly defined non-crystallographic symmetry (NCS). "
         "Check your symmetry restraints definition."
-        ),
+    ),
     "error in SYMMETRY potential, check NOE table": (
         "Check your symmetry restraints definition."
-        ),
+    ),
     "exceeded allocation for NOE-restraints": (
         "Too many distance restraints defined. "
         "Try to reduce this number by checking your definition of active "
@@ -33,32 +33,30 @@ KNOWN_ERRORS = {
         "Make sure to filter those for solvent accessibility. "
         "Or alternatively increase the nres parameter in the noe statements"
         " in the relevant CNS scripts."
-        ),
-    "SELRPN error encountered: parsing error": (
-        "Check your restraint files."
-        ),
+    ),
+    "SELRPN error encountered: parsing error": ("Check your restraint files."),
     "PARSER error encountered: Encountered too many parsing errors": (
         "Encountered too many parsing errors. "
         "Check your input molecules and symmetry restraints."
-        ),
+    ),
     "XMREAD error encountered:  sectioning of map incompatible with resolution": (  # noqa : E501
         "Check your EM map resolution and sectioning."
-        ),
+    ),
     "ALLHP error encountered: not enough memory available": (
         "Too many distance restraints defined. "
         "Try to reduce this number by checking your definition of active and "
         "passive residues. "
         "Make sure to filter those for solvent accessibility. "
         "Try to decrease the size of your system where possible."
-        ),
+    ),
     "error encountered: missing SCATter definition for SELEcted atoms": (
         "Unsupported atoms/molecules for cryo-EM restraints."
-        ),
+    ),
     "ROTMAT error encountered: rotation vector has zero length": (
         "Check your input parameters and restraints. "
         "Possibly try turning off the sampling of 180 degrees rotation."
-        )
-    }
+    ),
+}
 
 
 def find_cns_errors(cns_out_fpath: FilePath) -> Optional[KnownCNSError]:
@@ -90,15 +88,15 @@ def find_cns_errors(cns_out_fpath: FilePath) -> Optional[KnownCNSError]:
             "An unfortunate CNS error occured at exection time...",
             f"Manually check the file `{cns_out_fpath}` to understand why!",
             cns_out_fpath,
-            )
+        )
 
 
 def _find_cns_errors(
-        file_handle: Union[gzip.GzipFile, BufferedReader],
-        known_errors: dict[str, str],
-        chunk_size: int = 4096,
-        filepath: FilePath = "",
-        ) -> None:
+    file_handle: Union[gzip.GzipFile, BufferedReader],
+    known_errors: dict[str, str],
+    chunk_size: int = 4096,
+    filepath: FilePath = "",
+) -> None:
     """Backward reading and detect first known CNS error in file.
 
     Parameters
@@ -120,7 +118,7 @@ def _find_cns_errors(
     # Find file size
     file_handle.seek(0, 2)
     size = file_handle.tell()
-    buffer = b''
+    buffer = b""
     # Set the number of lines to parse
     # initiated with high value to read all lines the first time
     # updated to the number of lines that were already parsed
@@ -133,10 +131,10 @@ def _find_cns_errors(
         chunk = file_handle.read(min(chunk_size, i + 1))
         # Increment buffer
         buffer = chunk + buffer
-        lines = buffer.split(b'\n')
+        lines = buffer.split(b"\n")
         # Read lines
-        for line in reversed(lines[-len(lines):parsed_lines]):
-            decoded_line = line.decode('utf-8', errors='replace')
+        for line in reversed(lines[-len(lines) : parsed_lines]):
+            decoded_line = line.decode("utf-8", errors="replace")
             # Loop over known errors
             for error_string, hint in known_errors.items():
                 # Check if this error is known
@@ -146,14 +144,14 @@ def _find_cns_errors(
                         error_string,
                         hint,
                         filepath,
-                        )
+                    )
         # Update number of parsed lines so we do not check them again
         parsed_lines = -len(lines)
 
 
 def find_all_cns_errors(
-        directory_path: FilePath,
-        ) -> dict[str, dict[str, Union[int, KnownCNSError]]]:
+    directory_path: FilePath,
+) -> dict[str, dict[str, Union[int, KnownCNSError]]]:
     """Find all errors in a directory.
 
     Parameters
@@ -173,11 +171,10 @@ def find_all_cns_errors(
     # Loop over all .cnserr files
     for fpath in all_cns_out_files:
         # Try to dectect an error
-        if (detected_error := find_cns_errors(fpath)):
+        if detected_error := find_cns_errors(fpath):
             # Hold data if an error is present in that file
             error_type = all_errors.setdefault(
-                detected_error.cns_error,
-                {"files": [], "error": detected_error}
-                )
+                detected_error.cns_error, {"files": [], "error": detected_error}
+            )
             error_type["files"].append(detected_error.filepath)
     return all_errors

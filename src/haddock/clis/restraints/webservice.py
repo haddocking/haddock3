@@ -68,6 +68,7 @@ from haddock.core.supported_molecules import (
 from haddock.gear.preprocessing import (
     convert_HETATM_to_ATOM,
     replace_MSE_to_MET,
+    replace_TPO_to_TOP,
 )
 from haddock.libs.librestraints import (
     active_passive_to_ambig,
@@ -356,10 +357,11 @@ def preprocess_pdb(request: PDBPreprocessRequest) -> str:
     cat pdb | pdb_tidy -strict | pdb_selchain -<from_chain> | pdb_chain -<to_chain> | pdb_fixinsert | pdb_selaltloc | pdb_tidy -strict
     ```
 
-    Modified residues are written as ``ATOM`` (``MSE`` becomes ``MET``) so they
-    are kept as part of the chain, and waters and bare ions are removed. The
-    remaining HETATM are kept when `keep_hetatm` is true (the default): supported
-    groups use HADDOCK3's parameters and unknown ligands are handled by PRODRG.
+    Modified residues are written as ``ATOM`` (``MSE`` becomes ``MET`` and
+    ``TPO`` becomes ``TOP``) so they are kept as part of the chain, and waters
+    and bare ions are removed. The remaining HETATM are kept when `keep_hetatm`
+    is true (the default): supported groups use HADDOCK3's parameters and
+    unknown ligands are handled by PRODRG.
     Set `keep_hetatm` to false to drop all HETATM.
 
     With `keepcoord` set to true, `pdb_keepcoord` drops all non-coordinate
@@ -372,6 +374,7 @@ def preprocess_pdb(request: PDBPreprocessRequest) -> str:
     lines = list(alter_chain(lines, request.to_chain))
     # Keep modified residues as part of the chain, and drop waters and bare ions
     lines = list(replace_MSE_to_MET(lines))
+    lines = list(replace_TPO_to_TOP(lines))
     lines = list(convert_HETATM_to_ATOM(lines))
     lines = [
         line

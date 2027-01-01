@@ -167,6 +167,8 @@ class GridInterface(ABC):
         self.packaged = False
         # Site where the job last failed, banned when it is resubmitted
         self.banned_site = None
+        # Counter for failed output downloads
+        self.download_retries = 0
 
         # `parse_input` is an abstract compatibility method that will handle
         #  different types of input. It can be either a string, a path or
@@ -351,30 +353,33 @@ class GridInterface(ABC):
         # Update the status
         self.update_status()
 
-    def retrieve_output(self) -> None:
+    def retrieve_output(self) -> bool:
         """Retrieve the output files from DIRAC.
 
         The `dirac-wms-job-get-output` command downloads the output sandbox, this means that
          anything that was specified in the `OutputSandbox` section of the JDL file will be
          put in the current working directory following the pattern: `working_dir/job_id/`
+
+        Returns False if the download failed.
         """
-        try:
-            subprocess.run(
-                ["dirac-wms-job-get-output", str(self.id)],
-                shell=False,
-                capture_output=True,
-                text=True,
-                cwd=self.loc,
-            )
-        except subprocess.CalledProcessError as e:
-            log.error(
-                f"Retrieving output failed: {e}\nStdout: {e.stdout}\nStderr: {e.stderr}"
-            )
-            raise
+        result = subprocess.run(
+            ["dirac-wms-job-get-output", str(self.id)],
+            shell=False,
+            capture_output=True,
+            text=True,
+            cwd=self.loc,
+        )
 
         # NOTE: This is the output of the `job.sh`
         self.stdout_f = Path(f"{self.loc}/{self.id}/job.out")
         self.stderr_f = Path(f"{self.loc}/{self.id}/job.err")
+
+        # The sandbox always has `job.out`, without it the download failed.
+        #  Remove a partial sandbox so that the next download starts clean
+        if result.returncode != 0 or not self.stdout_f.exists():
+            log.debug(f"Download of job {self.name} failed: {result.stdout.strip()}")
+            shutil.rmtree(self.loc / str(self.id), ignore_errors=True)
+            return False
 
         # If the job failed for some reason, save the output
         if self.stderr_f.exists():
@@ -394,6 +399,7 @@ class GridInterface(ABC):
                 continue
             dst = Path(self.wd / f"{output_f}")
             shutil.copy(src, dst)
+        return True
 
     def clean_timings(self) -> None:
         """Clean the timings dictionary."""
@@ -712,6 +718,24 @@ class GRIDScheduler:
          are here. If you are adding new functionality, consider if it should be here or in the
          sequential part of the code.
         """
+        if job.status == JobStatus.DONE:
+            log.debug(f"Job {job.name} is done, retrieving output...")
+            if job.retrieve_output():
+                log.debug(f"job {job.name} at {job.loc}")
+                job.clean()
+            elif job.download_retries < MAX_RETRIES:
+                # Keep the job: DIRAC reports it `Done` again in the next
+                #  status check, and the download is tried again
+                job.download_retries += 1
+                log.warning(
+                    f"> Downloading the output of job {job.name} failed, trying again in the next round - {job.download_retries}/{MAX_RETRIES} <"
+                )
+                job.status = JobStatus.UNKNOWN
+            else:
+                # Handle the job as failed so that it is resubmitted below
+                job.download_retries = 0
+                job.status = JobStatus.FAILED
+
         if job.status == JobStatus.FAILED:
             # Jobs on the grid can fail for many reasons outside our control
             #  So if the job is failed, resubmit it up to MAX_RETRIES times
@@ -731,9 +755,3 @@ class GRIDScheduler:
                 # TODO: Add some sort of fallback mechanism here
                 log.error(f"> Job {job.name} failed {MAX_RETRIES} times, giving up <")
                 job.clean()
-
-        if job.status == JobStatus.DONE:
-            log.debug(f"Job {job.name} is done, retrieving output...")
-            job.retrieve_output()
-            log.debug(f"job {job.name} at {job.loc}")
-            job.clean()

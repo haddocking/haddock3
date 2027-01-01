@@ -29,6 +29,7 @@ The following actions are perfomed sequentially over all PDBs:
 #. from ``pdb-tools``: ``pdb_selaltloc``
 #. from ``pdb-tools``: ``pdb_pdb_occ`` with ``occupancy=1.00``
 #. replace ``MSE`` to ``MET``
+#. replace ``TPO`` to ``TOP``
 #. replace ``HSD`` to ``HIS``
 #. replace ``HSE`` to ``HIS``
 #. replace ``HID`` to ``HIS``
@@ -83,6 +84,7 @@ preprocessing module, visit:
 
 https://github.com/haddocking/haddock3/projects/16
 """
+
 import io
 import itertools as it
 import re
@@ -376,6 +378,7 @@ def process_pdbs(
         wrep_pdb_selaltloc,
         partial(wrep_pdb_occ, occupancy=1.00),
         replace_MSE_to_MET,
+        replace_TPO_to_TOP,
         replace_HSD_to_HIS,
         replace_HSE_to_HIS,
         replace_HID_to_HIS,
@@ -391,9 +394,7 @@ def process_pdbs(
         convert_HETATM_to_ATOM,
         partial(wrep_pdb_fixinsert, option_list=[]),
         #####
-        partial(
-            remove_unsupported_hetatm, user_defined=user_supported_residues
-        ),  # noqa: E501
+        partial(remove_unsupported_hetatm, user_defined=user_supported_residues),  # noqa: E501
         partial(remove_unsupported_atom),
         ####
         # partial(wrep_pdb_shiftres, shifting_factor=0),
@@ -453,9 +454,7 @@ wrep_pdb_segxchain = _report("pdb_segxchain")(pdb_segxchain.run)
 wrep_pdb_selaltloc = _report("pdb_selaltloc")(pdb_selaltloc.run)
 wrep_pdb_tidy = _report("pdb_tidy")(pdb_tidy.run)
 wrep_pdb_tidy_strict = _report("pdb_tidy")(partial(pdb_tidy.run, strict=True))
-wrep_rstrip = _report("str.rstrip")(
-    partial(map, lambda x: x.rstrip(linesep))
-)  # noqa: E501
+wrep_rstrip = _report("str.rstrip")(partial(map, lambda x: x.rstrip(linesep)))  # noqa: E501
 
 
 @_report("Replacing HETATM to ATOM for residue {!r}")
@@ -525,6 +524,15 @@ def replace_residue(
 replace_MSE_to_MET = partial(replace_residue, resin="MSE", resout="MET")
 """
 Replace ``MSE`` to ``MET``.
+
+See Also
+--------
+* :py:func:`replace_residue`
+"""
+
+replace_TPO_to_TOP = partial(replace_residue, resin="TPO", resout="TOP")
+"""
+Replace ``TPO`` to ``TOP`` (phosphothreonine).
 
 See Also
 --------

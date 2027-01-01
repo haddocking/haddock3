@@ -1,5 +1,14 @@
 # Changelog
 
+- 2027-01-01: `gdock` kept below version 3 for compatibility with the current implementation - Issue #1888
+- 2027-01-01: Preprocessing and the `/preprocess_pdb` web service rename phosphothreonine `TPO` to `TOP` - Issue #1879
+- 2026-12-31: `contactmap` ignores shape beads (residue `SHA`), both in the contacts and in the heavy-atom count for the memory estimate - Issue #1867
+- 2026-12-29: `mode=grid` resubmits a grid job that stays `Completed` in DIRAC for more than 30 minutes; before, the run waited for it forever - Issue #1868
+- 2026-12-29: `mode=grid` gives up on a grid job after 5 failed submissions or runs instead of 10 - Issue #1869
+- 2026-12-29: `mode=grid` bans the site where a grid job last failed when it resubmits the job; only that job avoids the site - Issue #1837
+- 2026-12-22: `caprieval` and `caprifilter` skip models that cannot be evaluated (e.g. blown-up models with overflowed coordinates) and name them in a warning, instead of crashing - Issues #1841, #1855
+- 2026-12-22: Runs, and `haddock3-analyse -p reference_fname`, stop before starting when a reference structure (`reference_fname` of `caprieval`/`caprifilter`) has residues with an insertion code; the protein-ligand example reference is renumbered - Issues #1746, #1863
+- 2026-12-22: The local scheduler counts expected CNS job failures toward tolerance and fails promptly if a worker encounters an unexpected error or exits without returning results - Issue #1673
 - 2026-12-21: Added a `/restrain_ligand` endpoint to the restraints web service, exposing `haddock3-restraints restrain_ligand` so callers (e.g. the HADDOCK3 webapp) can generate unambiguous restraints that keep a ligand in place during refinement - Issue #1852
 - 2026-12-21: `haddock3-restraints restrain_bodies` (and the `/restrain_bodies` web service endpoint) no longer exits with an error / HTTP 500 on structures without CA/P atoms (e.g. a ligand); it now generates no restraints - Issue #1850
 - 2026-12-20: PDB preprocessing for the HADDOCK3 webapp forms (the `/preprocess_pdb` web service endpoint) now writes modified residues as ATOM (MSE becomes MET) so they stay part of the chain, drops waters and bare ions, and keeps the HETATM ligands (supported groups use HADDOCK3's parameters, unknown ligands go to PRODRG) instead of deleting every HETATM; the `delhetatm` option is replaced by `keep_hetatm` (default true). haddock3 command-line runs are unaffected - Issue #1848

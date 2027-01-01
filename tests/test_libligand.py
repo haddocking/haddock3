@@ -8,6 +8,7 @@ import shutil
 from haddock.libs.libligand import (
     identify_unknown_hetatms,
     extract_ligand,
+    merge_toppar,
     run_prodrg,
     _remove_nbonds,
     _sanitize_atom_names,
@@ -79,7 +80,7 @@ def test_identify_unknown_hetatms_in_protlig_complex(protlig_complex_pdb):
 
 def test_run_prodrg(ligand_pdb, tmp_path):
     """run_prodrg writes named .top/.param files and returns their paths."""
-    top, par = run_prodrg(ligand_pdb, tmp_path)
+    top, par, _ = run_prodrg(ligand_pdb, tmp_path)
     assert top.exists()
     assert par.exists()
     assert top.suffix == ".top"
@@ -92,11 +93,27 @@ def test_run_prodrg(ligand_pdb, tmp_path):
 def test_run_prodrg_with_relative_output_dir(ligand_pdb, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     # Simulate topoaa passing Path(".") while CWD == the module output dir
-    top, par = run_prodrg(ligand_pdb, Path("."))
+    top, par, _ = run_prodrg(ligand_pdb, Path("."))
     assert top.parent == tmp_path
     assert par.parent == tmp_path
     assert top.exists()
     assert par.exists()
+
+
+def test_run_prodrg_avoids_excluded_separators(ligand_pdb, tmp_path):
+    """The CNSSEP character of a ligand avoids the excluded ones (issue #1873).
+
+    Two molecules parameterised separately must not reuse each other's
+    separator, or their atom type names clash when the parameter files are
+    merged into the complex.
+    """
+    _, _, first = run_prodrg(ligand_pdb, tmp_path, ligand_resnames=["G39"])
+    assert first
+    _, _, second = run_prodrg(
+        ligand_pdb, tmp_path, ligand_resnames=["G39"], excluded_separators=first
+    )
+    assert second
+    assert not set(first) & set(second)
 
 
 def test_run_prodrg_fails_on_complex(azs_complex_pdb, tmp_path):
@@ -203,7 +220,7 @@ def test_run_prodrg_on_complex_with_ligand_resnames(azs_complex_pdb, tmp_path):
     The ligand is extracted from the surrounding protein before prodrg runs,
     which is the fix for feeding a full system to prodrg.
     """
-    top, par = run_prodrg(azs_complex_pdb, tmp_path, ligand_resnames=["GSP"])
+    top, par, _ = run_prodrg(azs_complex_pdb, tmp_path, ligand_resnames=["GSP"])
     assert top.exists()
     assert par.exists()
     assert "MASS" in top.read_text()
@@ -229,7 +246,7 @@ def test_run_prodrg_concatenates_multiple_ligands(tmp_path, monkeypatch):
 
     monkeypatch.setattr("haddock.libs.libligand._run_prodrg_single", fake_single)
 
-    top, par = run_prodrg(pdb, tmp_path, ligand_resnames=["LGA", "LGB"])
+    top, par, _ = run_prodrg(pdb, tmp_path, ligand_resnames=["LGA", "LGB"])
 
     # prodrg is invoked once per distinct ligand
     assert [c[0] for c in calls] == ["LGA", "LGB"]
@@ -463,3 +480,53 @@ def test_find_linked_sugars(tmp_path):
         "XGA (chain B, residue 1) linked to SER 1 OG",
         "XIA (chain C, residue 2) linked to GAL 1 O3",
     ]
+
+
+def test_merge_toppar_single_pair_unchanged(tmp_path):
+    """One molecule's files are returned as-is, nothing new is written."""
+    top = tmp_path / "a.top"
+    param = tmp_path / "a.param"
+    top.write_text("MASS CA82\n")
+    param.write_text("NONBONDED CA82\n")
+    dest = tmp_path / "out"
+    dest.mkdir()
+
+    out_top, out_param = merge_toppar([(top, param)], dest)
+
+    assert (out_top, out_param) == (top, param)
+    assert not list(dest.iterdir())
+
+
+def test_merge_toppar_concatenates_distinct(tmp_path):
+    """Files of several molecules are concatenated into one top and one param."""
+    a_top, a_par = tmp_path / "a.top", tmp_path / "a.param"
+    b_top, b_par = tmp_path / "b.top", tmp_path / "b.param"
+    a_top.write_text("MASS CB1\n")
+    a_par.write_text("NONBONDED CB1\n")
+    b_top.write_text("MASS CD1\n")
+    b_par.write_text("NONBONDED CD1\n")
+
+    # a repeated to check de-duplication by path
+    out_top, out_param = merge_toppar(
+        [(a_top, a_par), (b_top, b_par), (a_top, a_par)], tmp_path
+    )
+
+    assert out_top.read_text().count("MASS") == 2  # a and b once each
+    assert "CB1" in out_param.read_text()
+    assert "CD1" in out_param.read_text()
+
+
+def test_merge_toppar_reuses_existing_merge(tmp_path):
+    """The same inputs map to the same merged file, written only once."""
+    a_top, a_par = tmp_path / "a.top", tmp_path / "a.param"
+    b_top, b_par = tmp_path / "b.top", tmp_path / "b.param"
+    for f in (a_top, a_par, b_top, b_par):
+        f.write_text(f"MASS {f.stem}\n")
+    pairs = [(a_top, a_par), (b_top, b_par)]
+
+    first = merge_toppar(pairs, tmp_path)
+    first[0].write_text("edited\n")  # detect a rewrite
+    second = merge_toppar(pairs, tmp_path)
+
+    assert second == first
+    assert first[0].read_text() == "edited\n"  # not rebuilt

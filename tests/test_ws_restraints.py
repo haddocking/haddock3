@@ -153,6 +153,14 @@ def test_preprocess_pdb_keep_hetatm(client: TestClient):
     ]
 
 
+def test_preprocess_pdb_keep_waters(client: TestClient):
+    structure = b64encode(gzip.compress(PREPROCESS_HETATM_PDB.encode())).decode()
+    body = {"structure": structure, "from_chain": "A", "to_chain": "A"}
+    response = client.post("/preprocess_pdb", json=body | {"keep_waters": True})
+    assert response.status_code == 200
+    assert ("HETATM", "HOH") in _records(response.text)
+
+
 def test_preprocess_pdb_drop_hetatm(client: TestClient):
     structure = b64encode(gzip.compress(PREPROCESS_HETATM_PDB.encode())).decode()
     body = {

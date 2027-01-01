@@ -329,23 +329,31 @@ class PDBPreprocessRequest(BaseModel):
     keep_hetatm: bool = Field(
         description="Keep HETATM ligands (supported cofactors and unknown ligands "
         "for which HADDOCK3 generates parameters with PRODRG). Modified residues "
-        "are always written as ATOM, and waters and bare ions are always removed. "
-        "Set to false to drop all HETATM.",
+        "are always written as ATOM. Set to false to drop all HETATM, waters "
+        "included.",
         examples=[True],
         default=True,
+    )
+    keep_waters: bool = Field(
+        description="Keep the water molecules (HOH, WAT, TIP3, DOD). Other solvents "
+        "are always removed.",
+        examples=[False],
+        default=False,
     )
     keepcoord: bool = Field(
         description="Remove all non-coordinate records", examples=[True], default=False
     )
 
 
-# Waters are always removed. Bare ions (e.g. a PDB `ZN`) are mapped to their
+# Waters are removed unless `keep_waters` is true. Bare ions (e.g. a PDB `ZN`) are mapped to their
 #  HADDOCK3 residue (`ZN2`) by add_charges_to_ions; the ones that have no
 #  HADDOCK3 residue for their charge stay bare and are removed. `U` and `I`
 #  are nucleotides in the PDB, not ions, so they are kept.
 DISCARDED_HETATM = set(supported_solvents_resnames) | (
     set(supported_single_ions_elements) - set(supported_HETATM) - {"U", "I"}
 )
+# `TIP` is `TIP3` in the three-letter residue name column
+WATERS = {"HOH", "WAT", "TIP", "DOD"}
 
 
 @app.post("/preprocess_pdb", response_class=PlainTextResponse, tags=["pdb"])
@@ -361,7 +369,8 @@ def preprocess_pdb(request: PDBPreprocessRequest) -> str:
     Modified residues are written as ``ATOM`` (``MSE`` becomes ``MET`` and
     ``TPO`` becomes ``TOP``) so they are kept as part of the chain. Bare ions
     get their HADDOCK3 residue (``ZN`` becomes ``ZN2``), or are removed if
-    HADDOCK3 has no residue for their charge. Waters are removed. The remaining
+    HADDOCK3 has no residue for their charge. Waters are removed, unless
+    `keep_waters` is true, and other solvents are always removed. The remaining
     HETATM are kept when `keep_hetatm` is true (the default): supported groups
     use HADDOCK3's parameters and unknown ligands are handled by PRODRG.
     Set `keep_hetatm` to false to drop all HETATM.
@@ -380,10 +389,11 @@ def preprocess_pdb(request: PDBPreprocessRequest) -> str:
     lines = list(replace_TPO_to_TOP(lines))
     lines = list(add_charges_to_ions(lines))
     lines = list(convert_HETATM_to_ATOM(lines))
+    discarded = DISCARDED_HETATM - WATERS if request.keep_waters else DISCARDED_HETATM
     lines = [
         line
         for line in lines
-        if not (line.startswith("HETATM") and line[17:20].strip() in DISCARDED_HETATM)
+        if not (line.startswith("HETATM") and line[17:20].strip() in discarded)
     ]
     if not request.keep_hetatm:
         lines = [line for line in lines if not line.startswith("HETATM")]

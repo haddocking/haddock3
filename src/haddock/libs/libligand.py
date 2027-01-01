@@ -1,5 +1,6 @@
 """Ligand topology utilities."""
 
+import hashlib
 import math
 import re
 import subprocess
@@ -731,10 +732,10 @@ def merge_toppar(
     When only one distinct pair is left, its files are returned unchanged and
     nothing is written.
 
-    The merged file names are derived from the source file names, so the same
-    set of inputs always maps to the same merged files: they are written once
-    and reused, instead of being rebuilt for every one of the many models a
-    module generates.
+    The merged file names are derived from the source file paths, so the same
+    set of inputs always maps to the same merged files (and different inputs
+    never to the same name): they are written once and reused, instead of being
+    rebuilt for every one of the many models a module generates.
 
     The caller must ensure the merged files have no clashing atom type names.
     ``run_prodrg`` gives each molecule a distinct ``CNSSEP`` character for this
@@ -755,12 +756,12 @@ def merge_toppar(
         The merged (or single) topology and parameter file paths. A single
         remaining pair is returned unchanged; a merge returns ``Path`` objects.
     """
-    # De-duplicate by path, keeping the first occurrence. The paths are kept as
-    # given, so a single remaining pair is returned unchanged (e.g. a plain
-    # string passed by the caller stays a string).
-    unique: dict[str, tuple[FilePath, FilePath]] = {}
+    # De-duplicate by the (top, param) pair, keeping the first occurrence. The
+    # paths are kept as given, so a single remaining pair is returned unchanged
+    # (e.g. a plain string passed by the caller stays a string).
+    unique: dict[tuple[str, str], tuple[FilePath, FilePath]] = {}
     for top, param in pairs:
-        unique.setdefault(str(top), (top, param))
+        unique.setdefault((str(top), str(param)), (top, param))
     items = list(unique.values())
 
     if len(items) == 1:
@@ -768,13 +769,16 @@ def merge_toppar(
 
     tops = [Path(top) for top, _ in items]
     params = [Path(param) for _, param in items]
-    # Absolute path so the reference stays valid from the CNS working directory
+    # Absolute paths so the references stay valid from the CNS working directory
     dest_dir = Path(dest_dir).resolve()
-    stem = "-".join(sorted(top.stem for top in tops))
-    top_dest = dest_dir / f"{stem}_merged.top"
-    param_dest = dest_dir / f"{stem}_merged.param"
-    # The name identifies the inputs, so an existing file is already correct
-    if not top_dest.exists():
+    sources = sorted(str(p.resolve()) for p in tops + params)
+    # The name identifies the inputs, so the same inputs reuse the same merged
+    # file instead of rebuilding it for each of the many models of a run, and
+    # different inputs never map to the same name
+    digest = hashlib.sha1("\n".join(sources).encode()).hexdigest()[:12]
+    top_dest = dest_dir / f"ligand_{digest}_merged.top"
+    param_dest = dest_dir / f"ligand_{digest}_merged.param"
+    if not (top_dest.exists() and param_dest.exists()):
         dest_dir.mkdir(parents=True, exist_ok=True)
         top_dest.write_text("\n".join(top.read_text() for top in tops))
         param_dest.write_text("\n".join(param.read_text() for param in params))

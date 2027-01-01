@@ -530,3 +530,32 @@ def test_merge_toppar_reuses_existing_merge(tmp_path):
 
     assert second == first
     assert first[0].read_text() == "edited\n"  # not rebuilt
+
+
+def test_merge_toppar_keeps_pairs_with_same_top_different_param(tmp_path):
+    """Two pairs sharing a top but not a param are both kept."""
+    top = tmp_path / "a.top"
+    p1, p2 = tmp_path / "a.param", tmp_path / "b.param"
+    top.write_text("MASS CB1\n")
+    p1.write_text("NONBONDED CB1\n")
+    p2.write_text("NONBONDED CD1\n")
+
+    _, out_param = merge_toppar([(top, p1), (top, p2)], tmp_path)
+
+    assert "CB1" in out_param.read_text()
+    assert "CD1" in out_param.read_text()
+
+
+def test_merge_toppar_rebuilds_when_param_missing(tmp_path):
+    """A merged param that was removed is written again."""
+    a_top, a_par = tmp_path / "a.top", tmp_path / "a.param"
+    b_top, b_par = tmp_path / "b.top", tmp_path / "b.param"
+    for f in (a_top, a_par, b_top, b_par):
+        f.write_text(f"NONBONDED {f.stem}\n")
+    pairs = [(a_top, a_par), (b_top, b_par)]
+
+    _, param_dest = merge_toppar(pairs, tmp_path)
+    param_dest.unlink()
+    merge_toppar(pairs, tmp_path)
+
+    assert param_dest.exists()

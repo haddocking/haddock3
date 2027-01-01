@@ -1,5 +1,6 @@
 # Changelog
 
+- 2027-01-01: Preprocessing and the `/preprocess_pdb` web service rename phosphothreonine `TPO` to `TOP` - Issue #1879
 - 2026-12-31: `contactmap` ignores shape beads (residue `SHA`), both in the contacts and in the heavy-atom count for the memory estimate - Issue #1867
 - 2026-12-29: `mode=grid` resubmits a grid job that stays `Completed` in DIRAC for more than 30 minutes; before, the run waited for it forever - Issue #1868
 - 2026-12-29: `mode=grid` gives up on a grid job after 5 failed submissions or runs instead of 10 - Issue #1869

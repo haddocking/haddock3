@@ -717,7 +717,7 @@ def run_prodrg(
 def merge_toppar(
     pairs: Iterable[tuple[FilePath, FilePath]],
     dest_dir: FilePath,
-) -> tuple[Path, Path]:
+) -> tuple[FilePath, FilePath]:
     """Merge the ligand topology and parameter files of several molecules.
 
     A CNS module reads a single ``ligand_top_fname`` and ``ligand_param_fname``.
@@ -751,28 +751,33 @@ def merge_toppar(
 
     Returns
     -------
-    tuple[Path, Path]
-        The merged (or single) topology and parameter file paths.
+    tuple[FilePath, FilePath]
+        The merged (or single) topology and parameter file paths. A single
+        remaining pair is returned unchanged; a merge returns ``Path`` objects.
     """
-    # De-duplicate by path, keeping the first occurrence
-    unique: dict[str, tuple[Path, Path]] = {}
+    # De-duplicate by path, keeping the first occurrence. The paths are kept as
+    # given, so a single remaining pair is returned unchanged (e.g. a plain
+    # string passed by the caller stays a string).
+    unique: dict[str, tuple[FilePath, FilePath]] = {}
     for top, param in pairs:
-        unique.setdefault(str(top), (Path(top), Path(param)))
+        unique.setdefault(str(top), (top, param))
     items = list(unique.values())
 
     if len(items) == 1:
         return items[0]
 
+    tops = [Path(top) for top, _ in items]
+    params = [Path(param) for _, param in items]
     # Absolute path so the reference stays valid from the CNS working directory
     dest_dir = Path(dest_dir).resolve()
-    stem = "-".join(sorted(top.stem for top, _ in items))
+    stem = "-".join(sorted(top.stem for top in tops))
     top_dest = dest_dir / f"{stem}_merged.top"
     param_dest = dest_dir / f"{stem}_merged.param"
     # The name identifies the inputs, so an existing file is already correct
     if not top_dest.exists():
         dest_dir.mkdir(parents=True, exist_ok=True)
-        top_dest.write_text("\n".join(top.read_text() for top, _ in items))
-        param_dest.write_text("\n".join(param.read_text() for _, param in items))
+        top_dest.write_text("\n".join(top.read_text() for top in tops))
+        param_dest.write_text("\n".join(param.read_text() for param in params))
     return top_dest, param_dest
 
 

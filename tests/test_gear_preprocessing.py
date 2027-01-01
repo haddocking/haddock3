@@ -311,9 +311,9 @@ ion_cases = [
     # 2
     "HETATM 3833 ZN+2 ZN  A  42      21.391  -8.794  33.944  1.00 24.37          ZN  ",
     "HETATM 3833 ZN+2 ZN2 A  42      21.391  -8.794  33.944  1.00 24.37          ZN+2",
-    # 3 no charge anywhere: not a supported ion (neutral ions were removed)
+    # 3 bare ion, as in PDB entries: charge from the CCD, issue #1881
     "HETATM 3833 ZN   ZN  A  42      21.391  -8.794  33.944  1.00 24.37          ZN  ",
-    "HETATM 3833 ZN   ZN  A  42      21.391  -8.794  33.944  1.00 24.37          ZN  ",
+    "HETATM 3833 ZN+2 ZN2 A  42      21.391  -8.794  33.944  1.00 24.37          ZN+2",
     # 4
     "HETATM 3833 ZN    ZN A  42      21.391  -8.794  33.944  1.00 24.37          ZN+2",
     "HETATM 3833 ZN+2 ZN2 A  42      21.391  -8.794  33.944  1.00 24.37          ZN+2",
@@ -342,6 +342,18 @@ ion_cases = [
     # 12 exception: neutral fluorine is not supported, left unchanged
     "HETATM 3834  F    FA A  42      21.391  -8.794  33.944  1.00 24.37              ",
     "HETATM 3834  F    FA A  42      21.391  -8.794  33.944  1.00 24.37              ",
+    # 13 bare ion with a PDB format charge; the end of line is kept
+    "HETATM 3833 FE   FE  A  42      21.391  -8.794  33.944  1.00 24.37          FE2+\n",
+    "HETATM 3833 FE+2 FE2 A  42      21.391  -8.794  33.944  1.00 24.37          FE+2\n",
+    # 14 bare ion without a HADDOCK3 residue for its CCD charge: left unchanged
+    "HETATM 3833 IR   IR  A  42      21.391  -8.794  33.944  1.00 24.37          IR  ",
+    "HETATM 3833 IR   IR  A  42      21.391  -8.794  33.944  1.00 24.37          IR  ",
+    # 15 `I` is inosine in the PDB, not an ion: left unchanged
+    "HETATM 3833  I    I  A  42      21.391  -8.794  33.944  1.00 24.37           I  ",
+    "HETATM 3833  I    I  A  42      21.391  -8.794  33.944  1.00 24.37           I  ",
+    # 16 atom of an unknown ligand: left unchanged
+    "HETATM    6  C1  G39 A 400      50.000  50.000  50.000  1.00  0.00           C  ",
+    "HETATM    6  C1  G39 A 400      50.000  50.000  50.000  1.00  0.00           C  ",
 ]
 
 
@@ -396,3 +408,13 @@ def test_process_pdbs():
 
     for i, (rline, eline) in enumerate(zip_longest(result[0], expected)):
         assert rline == eline, i
+
+
+def test_process_pdbs_tpo_to_top():
+    """Phosphothreonine TPO becomes ATOM TOP, as issue #1879 requires."""
+    tpo = (
+        "HETATM    1  P   TPO A 197      13.000  15.000  10.000  1.00  0.00           P"
+    )
+    result = pp.process_pdbs([tpo])
+    assert result[0][0][:6] == "ATOM  "
+    assert result[0][0][17:20] == "TOP"

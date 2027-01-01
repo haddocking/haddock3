@@ -48,7 +48,7 @@ dependencies = [
   'plotly==7.3.0',
   'freesasa>=2.2.1',
   'psutil>=7.2.2',
-  'gdock>=0.5.0',
+  'gdock>=0.5.0,<3',
 ]
 
 [project.optional-dependencies]
@@ -57,9 +57,9 @@ dev = [
   "pytest==9.2.0",
   "pytest-cov==7.1.0",
   "pytest-mock==3.17.0",
-  "fastapi==0.162.0",
+  "fastapi==0.162.5",
   "httpx==0.29.0",
-  "kaleido==1.4.0",
+  "kaleido==1.5.2",
   "pytest-random-order==1.2.0",
   "ruff>=0.14",
 ]

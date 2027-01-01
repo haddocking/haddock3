@@ -224,9 +224,28 @@ def test_retrieve_output_skips_missing_cns_log(tmp_path, monkeypatch, dummy_path
     sandbox = job.loc / "123"
     sandbox.mkdir()
     (sandbox / "model_1.pdb").write_text("ATOM")
-    with patch("haddock.libs.libgrid.subprocess.run"):
-        job.retrieve_output()
+    (sandbox / "job.out").write_text("")
+    ok = subprocess.CompletedProcess([], 0, stdout="")
+    with patch("haddock.libs.libgrid.subprocess.run", return_value=ok):
+        assert job.retrieve_output()
     assert (tmp_path / "model_1.pdb").read_text() == "ATOM"
+    job.clean()
+
+
+def test_failed_download_is_retried_then_resubmitted(dummy_paths):
+    toppar, module = dummy_paths
+    job = GridJob(input="input", toppar_path=toppar, module_path=module)
+    job.id = 123
+    failed = subprocess.CompletedProcess([], 1, stdout="Connection refused")
+    with (
+        patch("haddock.libs.libgrid.subprocess.run", return_value=failed),
+        patch.object(GridJob, "submit") as submit,
+    ):
+        for _ in range(MAX_RETRIES + 1):
+            job.status = JobStatus.DONE
+            GRIDScheduler.process_job(job)
+    assert job.loc.exists()
+    submit.assert_called_once()
     job.clean()
 
 

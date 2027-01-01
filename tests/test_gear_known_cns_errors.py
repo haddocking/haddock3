@@ -13,7 +13,7 @@ from haddock.gear.known_cns_errors import (
     KNOWN_ERRORS,
     find_cns_errors,
     find_all_cns_errors,
-    )
+)
 from haddock.core.exceptions import KnownCNSError
 
 
@@ -78,3 +78,21 @@ def test_find_all_cns_errors(gen_fake_cns_errors):
         assert len(error["files"]) == 4  # 2 * 2
         # Check that error hint is well reported
         assert KNOWN_ERRORS[cns_error] in str(error["error"])
+
+
+def test_specific_error_wins_over_abort_banner(gen_random_text):
+    """A listed error keeps its own hint although the banner follows it."""
+    error = "SWEEPOUT2 error encountered: THERE IS A ZERO DETERMINANT"
+    banner = (
+        f"{linesep} ABORT mode will terminate program execution. "
+        f"{linesep} Program will stop immediately.{linesep}"
+    )
+
+    with tempfile.TemporaryDirectory("errored_module") as tmp:
+        errored_filepath = Path(tmp, "errored_cns.cnserr")
+        errored_filepath.write_text(gen_random_text + error + banner)
+
+        detected_error = find_cns_errors(errored_filepath)
+
+        assert type(detected_error) == KnownCNSError
+        assert KNOWN_ERRORS[error] in str(detected_error)

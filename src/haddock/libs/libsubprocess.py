@@ -13,6 +13,7 @@ from haddock.core.exceptions import (
     KnownCNSError,
 )
 from haddock.core.typing import Any, FilePath, Optional, ParamDict
+from haddock.gear.known_cns_errors import CNS_FATAL_ABORT
 from haddock.gear.known_cns_errors import KNOWN_ERRORS as KNOWN_CNS_ERRORS
 from haddock.libs.libio import gzip_files
 
@@ -266,11 +267,15 @@ class CNSJob:
         # Reverse loop on lines (read backward)
         for bytes_line in reversed(sout):
             line = bytes_line.decode("utf-8")
-            # This checks for an unknown CNS error
-            # triggered when CNS is about to crash due to internal error
-            if "^^^^^" in line:
-                return True
-            # Check if a known error is found
-            elif any([error in line for error in KNOWN_CNS_ERRORS.keys()]):
+            # An error is any of:
+            # - "^^^^^", printed when CNS is about to crash on an internal error
+            # - the banner CNS prints before it stops on any fatal error, which
+            #   also catches an error that is not in the list of known errors
+            # - a known error
+            if (
+                "^^^^^" in line
+                or CNS_FATAL_ABORT in line
+                or any(error in line for error in KNOWN_CNS_ERRORS)
+            ):
                 return True
         return False

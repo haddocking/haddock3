@@ -1,5 +1,9 @@
 # Changelog
 
+- 2027-01-01: `topoaa` with automatic ligand parameterisation no longer loses the parameters of a molecule when a complex has more than one molecule with auto-generated topology - Issue #1873
+- 2027-01-01: The `/preprocess_pdb` web service has the new option `keep_waters` (default `false`) to keep the water molecules (`HOH`, `WAT`, `TIP3`, `DOD`) - Issue #1893
+- 2027-01-01: Preprocessing and the `/preprocess_pdb` web service map bare PDB ions (e.g. `ZN`) to their HADDOCK3 residue (`ZN2`) - Issue #1881
+- 2027-01-01: `mode=grid` tries a failed output download again, and resubmits the job after 5 failed downloads - Issue #1874
 - 2027-01-01: `gdock` kept below version 3 for compatibility with the current implementation - Issue #1888
 - 2027-01-01: Preprocessing and the `/preprocess_pdb` web service rename phosphothreonine `TPO` to `TOP` - Issue #1879
 - 2026-12-31: `contactmap` ignores shape beads (residue `SHA`), both in the contacts and in the heavy-atom count for the memory estimate - Issue #1867

@@ -66,6 +66,7 @@ from haddock.core.supported_molecules import (
     supported_solvents_resnames,
 )
 from haddock.gear.preprocessing import (
+    add_charges_to_ions,
     convert_HETATM_to_ATOM,
     replace_MSE_to_MET,
     replace_TPO_to_TOP,
@@ -338,12 +339,12 @@ class PDBPreprocessRequest(BaseModel):
     )
 
 
-# Waters and bare single ions are always removed. Bare ions (e.g. a PDB `ZN`)
-#  are the ion elements whose supported residue carries its charge (`ZN2`), so
-#  they are not in supported_HETATM; the uncharged noble gases (AR, KR, XE, AS)
-#  are supported and kept.
+# Waters are always removed. Bare ions (e.g. a PDB `ZN`) are mapped to their
+#  HADDOCK3 residue (`ZN2`) by add_charges_to_ions; the ones that have no
+#  HADDOCK3 residue for their charge stay bare and are removed. `U` and `I`
+#  are nucleotides in the PDB, not ions, so they are kept.
 DISCARDED_HETATM = set(supported_solvents_resnames) | (
-    set(supported_single_ions_elements) - set(supported_HETATM)
+    set(supported_single_ions_elements) - set(supported_HETATM) - {"U", "I"}
 )
 
 
@@ -358,10 +359,11 @@ def preprocess_pdb(request: PDBPreprocessRequest) -> str:
     ```
 
     Modified residues are written as ``ATOM`` (``MSE`` becomes ``MET`` and
-    ``TPO`` becomes ``TOP``) so they are kept as part of the chain, and waters
-    and bare ions are removed. The remaining HETATM are kept when `keep_hetatm`
-    is true (the default): supported groups use HADDOCK3's parameters and
-    unknown ligands are handled by PRODRG.
+    ``TPO`` becomes ``TOP``) so they are kept as part of the chain. Bare ions
+    get their HADDOCK3 residue (``ZN`` becomes ``ZN2``), or are removed if
+    HADDOCK3 has no residue for their charge. Waters are removed. The remaining
+    HETATM are kept when `keep_hetatm` is true (the default): supported groups
+    use HADDOCK3's parameters and unknown ligands are handled by PRODRG.
     Set `keep_hetatm` to false to drop all HETATM.
 
     With `keepcoord` set to true, `pdb_keepcoord` drops all non-coordinate
@@ -372,9 +374,11 @@ def preprocess_pdb(request: PDBPreprocessRequest) -> str:
     lines = list(tidy_pdbfile(lines, strict=True))
     lines = list(select_chain(lines, request.from_chain))
     lines = list(alter_chain(lines, request.to_chain))
-    # Keep modified residues as part of the chain, and drop waters and bare ions
+    # Keep modified residues as part of the chain, map bare ions, and drop
+    #  waters and the bare ions that are left
     lines = list(replace_MSE_to_MET(lines))
     lines = list(replace_TPO_to_TOP(lines))
+    lines = list(add_charges_to_ions(lines))
     lines = list(convert_HETATM_to_ATOM(lines))
     lines = [
         line

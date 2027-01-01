@@ -141,12 +141,13 @@ def test_preprocess_pdb_keep_hetatm(client: TestClient):
     body = {"structure": structure, "from_chain": "A", "to_chain": "A"}
     response = client.post("/preprocess_pdb", json=body)
     assert response.status_code == 200
-    # MSE -> ATOM MET, TPO -> ATOM TOP; water and bare ion dropped; supported NAG and unknown
-    # ligand G39 kept as HETATM (G39 goes to PRODRG)
+    # MSE -> ATOM MET, TPO -> ATOM TOP; bare ZN -> ZN2; water dropped; supported
+    # NAG and unknown ligand G39 kept as HETATM (G39 goes to PRODRG)
     assert _records(response.text) == [
         ("ATOM", "ALA"),
         ("ATOM", "MET"),
         ("ATOM", "TOP"),
+        ("HETATM", "ZN2"),
         ("HETATM", "NAG"),
         ("HETATM", "G39"),
     ]

@@ -1,5 +1,6 @@
 """Ligand topology utilities."""
 
+import hashlib
 import math
 import re
 import subprocess
@@ -24,7 +25,7 @@ from haddock.libs.libpdb import (
 from haddock import log
 import shutil
 
-from haddock.core.typing import FilePath, Optional
+from haddock.core.typing import FilePath, Iterable, Optional
 
 
 def identify_unknown_hetatms(pdb_file: FilePath) -> list[str]:
@@ -609,7 +610,8 @@ def run_prodrg(
     pdb_file: FilePath,
     output_dir: FilePath,
     ligand_resnames: Optional[list[str]] = None,
-) -> tuple[Path, Path]:
+    excluded_separators: Optional[Iterable[str]] = None,
+) -> tuple[Path, Path, list[str]]:
     """Run prodrg on a ligand PDB and write CNS topology and parameter files.
 
     The resulting files are written to ``output_dir`` named after the input
@@ -639,11 +641,18 @@ def run_prodrg(
         to prodrg separately, stripping out the rest of the system (e.g. the
         protein). When ``None``, the whole ``pdb_file`` is passed to prodrg
         unchanged.
+    excluded_separators : Optional[Iterable[str]]
+        ``CNSSEP`` characters that must not be used, in addition to those of
+        the built-in cofactors. Pass the separators used for the other input
+        molecules so that the atom types of ligands from different molecules do
+        not clash once their parameter files are merged into the complex.
 
     Returns
     -------
-    tuple[Path, Path]
-        Paths to the written ``<stem>_prodrg.top`` and ``<stem>_prodrg.param`` files.
+    tuple[Path, Path, list[str]]
+        Paths to the written ``<stem>_prodrg.top`` and ``<stem>_prodrg.param``
+        files, and the ``CNSSEP`` characters used (empty when prodrg ran with
+        its default separator).
 
     Raises
     ------
@@ -662,6 +671,7 @@ def run_prodrg(
 
     top_path = output_dir / f"{pdb_file.stem}_prodrg.top"
     par_path = output_dir / f"{pdb_file.stem}_prodrg.param"
+    used_separators: list[str] = []
 
     if ligand_resnames:
         top_parts: list[str] = []
@@ -671,8 +681,9 @@ def run_prodrg(
         distinct_resnames = list(dict.fromkeys(ligand_resnames))
         # Give each ligand a unique CNSSEP character so their prodrg atom type
         # names do not overlap once concatenated, avoiding the separators
-        # already used by the built-in cofactors topology.
-        excluded = _used_cofactor_separators()
+        # already used by the built-in cofactors topology and by the other
+        # input molecules.
+        excluded = _used_cofactor_separators() | set(excluded_separators or ())
         separators = [c for c in ascii_uppercase + digits if c not in excluded]
         if len(distinct_resnames) > len(separators):
             raise RuntimeError(
@@ -681,6 +692,7 @@ def run_prodrg(
             )
         for idx, resname in enumerate(distinct_resnames):
             cnssep = separators[idx]
+            used_separators.append(cnssep)
             with tempfile.TemporaryDirectory() as tmpdir:
                 ligand_pdb = extract_ligand(
                     pdb_file, [resname], Path(tmpdir, f"{resname}.pdb")
@@ -700,7 +712,77 @@ def run_prodrg(
         top_path.write_text(top_content)
         par_path.write_text(par_content)
 
-    return top_path, par_path
+    return top_path, par_path, used_separators
+
+
+def merge_toppar(
+    pairs: Iterable[tuple[FilePath, FilePath]],
+    dest_dir: FilePath,
+) -> tuple[FilePath, FilePath]:
+    """Merge the ligand topology and parameter files of several molecules.
+
+    A CNS module reads a single ``ligand_top_fname`` and ``ligand_param_fname``.
+    When a complex is built from more than one molecule with auto-generated
+    ligand files, their files must be joined into one topology and one
+    parameter file; otherwise only one molecule's atom types reach CNS and it
+    aborts on the missing nonbonded parameters of the others (issue #1873).
+
+    Files are de-duplicated by path, keeping the first occurrence, so a file
+    shared by several molecules (e.g. a user-provided one) is written once.
+    When only one distinct pair is left, its files are returned unchanged and
+    nothing is written.
+
+    The merged file names are derived from the source file paths, so the same
+    set of inputs always maps to the same merged files (and different inputs
+    never to the same name): they are written once and reused, instead of being
+    rebuilt for every one of the many models a module generates.
+
+    The caller must ensure the merged files have no clashing atom type names.
+    ``run_prodrg`` gives each molecule a distinct ``CNSSEP`` character for this
+    (see ``excluded_separators``); user-provided files are the caller's
+    responsibility.
+
+    Parameters
+    ----------
+    pairs : Iterable[tuple[FilePath, FilePath]]
+        ``(top, param)`` path pairs, one per molecule that has ligand files.
+    dest_dir : FilePath
+        Directory where the merged files are written when there is more than
+        one pair.
+
+    Returns
+    -------
+    tuple[FilePath, FilePath]
+        The merged (or single) topology and parameter file paths. A single
+        remaining pair is returned unchanged; a merge returns ``Path`` objects.
+    """
+    # De-duplicate by the (top, param) pair, keeping the first occurrence. The
+    # paths are kept as given, so a single remaining pair is returned unchanged
+    # (e.g. a plain string passed by the caller stays a string).
+    unique: dict[tuple[str, str], tuple[FilePath, FilePath]] = {}
+    for top, param in pairs:
+        unique.setdefault((str(top), str(param)), (top, param))
+    items = list(unique.values())
+
+    if len(items) == 1:
+        return items[0]
+
+    tops = [Path(top) for top, _ in items]
+    params = [Path(param) for _, param in items]
+    # Absolute paths so the references stay valid from the CNS working directory
+    dest_dir = Path(dest_dir).resolve()
+    sources = sorted(str(p.resolve()) for p in tops + params)
+    # The name identifies the inputs, so the same inputs reuse the same merged
+    # file instead of rebuilding it for each of the many models of a run, and
+    # different inputs never map to the same name
+    digest = hashlib.sha1("\n".join(sources).encode()).hexdigest()[:12]
+    top_dest = dest_dir / f"ligand_{digest}_merged.top"
+    param_dest = dest_dir / f"ligand_{digest}_merged.param"
+    if not (top_dest.exists() and param_dest.exists()):
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        top_dest.write_text("\n".join(top.read_text() for top in tops))
+        param_dest.write_text("\n".join(param.read_text() for param in params))
+    return top_dest, param_dest
 
 
 def _sanitize_atom_names(content: str) -> str:

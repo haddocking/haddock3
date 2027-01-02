@@ -266,12 +266,22 @@ class HaddockModule(BaseCNSModule):
         # Dictionary to store ligand files for each model
         model_ligand_files: dict[str, tuple[Path, Path]] = {}
 
+        # CNSSEP characters already used by auto-generated ligands of earlier
+        #  molecules. A later molecule must avoid them so that, when the complex
+        #  merges the ligand files, atom types of different molecules do not
+        #  clash (issue #1873).
+        used_ligand_separators: set[str] = set()
+
         models_dic: dict[int, list[Path]] = {}
         ens_dic: dict[int, dict[int, str]] = {}
         origi_ens_dic: dict[int, dict[int, str]] = {}
         for i, molecule in enumerate(molecules, start=1):
             self.log(f"Molecule {i}: {molecule.file_name.name}")
             models_dic[i] = []
+            # CNSSEP characters used by this molecule's auto-generated ligands,
+            #  shared by all its conformers and kept distinct from the other
+            #  molecules
+            molecule_separators: set[str] = set()
             # Copy the molecule to the step folder
 
             # Split models
@@ -377,9 +387,13 @@ class HaddockModule(BaseCNSModule):
                         top_path = ""
                         par_path = ""
                         try:
-                            top_path, par_path = libligand.run_prodrg(
-                                model, Path("."), ligand_resnames=unknown
+                            top_path, par_path, seps = libligand.run_prodrg(
+                                model,
+                                Path("."),
+                                ligand_resnames=unknown,
+                                excluded_separators=used_ligand_separators,
                             )
+                            molecule_separators.update(seps)
                         except RuntimeError as e:
                             ion_hint = libligand.ion_naming_hint(model, unknown)
                             self.finish_with_error(
@@ -448,6 +462,9 @@ class HaddockModule(BaseCNSModule):
                 )
 
                 jobs.append(job)
+
+            # The next molecule must not reuse this molecule's CNSSEP characters
+            used_ligand_separators |= molecule_separators
 
         # Run CNS Jobs
         self.log(f"Running CNS Jobs n={len(jobs)}")

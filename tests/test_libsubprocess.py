@@ -5,6 +5,7 @@ from pathlib import Path
 import tempfile
 import shlex
 from unittest.mock import MagicMock
+from haddock.gear.known_cns_errors import CNS_FATAL_ABORT, KNOWN_ERRORS
 from haddock.libs.libsubprocess import BaseJob, Job, CNSJob
 
 
@@ -137,3 +138,30 @@ def test_cnsjob_run(cnsjob, mocker):
         )
 
         assert result == b"output"
+
+
+def test_contains_cns_stdout_error_unlisted_fatal_abort():
+    """A fatal error that is not listed is detected from the abort banner.
+
+    Without this the job returns no error although CNS stopped before
+    writing its output, and the module only notices at the end of the run
+    that the model is missing.
+    """
+    # Tail of a real CNS run that stopped on a fatal error: the specific
+    # error, then the banner, then the memory and timing summary.
+    lines = [
+        " %SOMETHING error encountered: AN ERROR NOBODY LISTED YET",
+        "   (CNS is in mode: SET ABORT=NORMal END)",
+        " *****************************************************",
+        " ABORT mode will terminate program execution. ",
+        " *****************************************************",
+        " Program will stop immediately.",
+        "          ====================================================",
+        "           Maximum dynamic memory allocation:  4936473744 bytes",
+        "           CPU time used:    5575.4004 seconds",
+        "          ====================================================",
+    ]
+    out = bytes(os.linesep.join(lines), encoding="utf-8")
+
+    assert CNS_FATAL_ABORT not in "".join(KNOWN_ERRORS)
+    assert CNSJob.contains_cns_stdout_error(out) is True

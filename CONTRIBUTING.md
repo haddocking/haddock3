@@ -77,7 +77,10 @@ for how to build the docs locally and how docstrings should be formatted.
 
 1. **Testing**: All tests must pass
 2. **Documentation**: Updated for new features
-3. **CHANGELOG**: Add entry for significant changes
+3. **CHANGELOG**: Add an entry for significant changes only after the PR is merged.
+   Add it in a separate PR that changes only `CHANGELOG.md`.
+   This prevents merge conflicts in `CHANGELOG.md` when you update your branch with the GitHub button.
+   CI does not run the tests for a PR that changes only `CHANGELOG.md`.
 4. **Version**: Update `pyproject.toml` if applicable
 5. **Code Review**: Address all feedback
 

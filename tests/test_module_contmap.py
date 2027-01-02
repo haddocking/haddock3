@@ -626,6 +626,15 @@ def _expected_gb(n_atoms: int) -> float:
     return DIST_MATRIX_PEAK_FACTOR * n_atoms * n_atoms * 8 / (1024**3)
 
 
+def test_shape_beads_ignored(pdbline, tmp_path):
+    """Shape beads are not part of the contact map."""
+    pdb = Path(tmp_path, "shape.pdb")
+    shape = "ATOM      1 SHA  SHA S   1       8.886  13.558 100.283  0.00  0.00"
+    pdb.write_text(f"{pdbline}\n{shape}\n")
+    assert extract_pdb_dt(pdb)["chain_order"] == ["A"]
+    assert count_heavy_atoms(pdb) == 1
+
+
 def test_get_available_memory():
     """Test get_available_memory function."""
     memory = get_available_memory()

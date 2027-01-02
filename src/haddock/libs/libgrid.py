@@ -9,7 +9,7 @@ import uuid
 import zipfile
 from abc import ABC, abstractmethod
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import Enum
 from pathlib import Path
 from typing import Optional, Tuple, Union
@@ -29,13 +29,17 @@ from haddock.libs.libutil import parse_ncores
 # There is an explanation about this in the user manual.
 # =====================================================================#
 JOB_TYPE = os.getenv("HADDOCK3_GRID_JOB_TYPE", "WeNMR")
-MAX_RETRIES = 10
+MAX_RETRIES = 5
 # Seconds to wait before retrying a failed submission, doubled after each
-#  retry up to SUBMIT_RETRY_MAX_DELAY (10 retries then cover ~37 minutes)
+#  retry up to SUBMIT_RETRY_MAX_DELAY (5 retries then cover ~12 minutes)
 SUBMIT_RETRY_DELAY = 30
 SUBMIT_RETRY_MAX_DELAY = 300
 # Seconds between two status checks of the submitted jobs
 POLL_INTERVAL = 30
+# DIRAC keeps a job `Completed` when it cannot store its output ("Pending
+#  Requests"), sometimes for days. After this time the job is handled as failed
+#  and resubmitted
+COMPLETED_TIMEOUT = timedelta(minutes=30)
 
 # Number of models (CNS jobs) packed into one grid job, per module.
 #  Chosen from grid tests on the protein-protein docking example (#1768):
@@ -97,6 +101,7 @@ class JobStatus(Enum):
     DONE = "Done"
     MATCHED = "Matched"
     COMPLETING = "Completing"
+    COMPLETED = "Completed"
     FAILED = "Failed"
     STAGED = "Staged"
 
@@ -160,6 +165,10 @@ class GridInterface(ABC):
         self.toppar_path = toppar_path
         # Indicator if this job has been packaged
         self.packaged = False
+        # Site where the job last failed, banned when it is resubmitted
+        self.banned_site = None
+        # Counter for failed output downloads
+        self.download_retries = 0
 
         # `parse_input` is an abstract compatibility method that will handle
         #  different types of input. It can be either a string, a path or
@@ -215,6 +224,8 @@ class GridInterface(ABC):
             'InputSandbox = {"job.sh", "payload.zip"};',
             "OutputSandbox = {" + f"{output_sandbox_str}" + "};",
         ]
+        if self.banned_site:
+            jdl_lines.append(f'BannedSites = {{"{self.banned_site}"}};')
 
         jdl_string = "[\n    " + "\n    ".join(jdl_lines) + "\n]\n"
         # log.debug(f"JDL for job {self.name}:\n{jdl_string}")
@@ -252,6 +263,13 @@ class GridInterface(ABC):
         elif self.status == JobStatus.DONE and JobStatus.DONE not in self.timings:
             # job is done and we have not tracked it yet, save the time
             self.timings[JobStatus.DONE] = datetime.now()
+        elif self.status == JobStatus.COMPLETED:
+            completed = self.timings.setdefault(JobStatus.COMPLETED, datetime.now())
+            if datetime.now() - completed > COMPLETED_TIMEOUT:
+                log.warning(
+                    f"> Job {self.name} is Completed for too long, failing it <"
+                )
+                self.status = JobStatus.FAILED
 
     def prepare_payload(self, cns_script_path: Path, toppar_path: Path) -> None:
         """Prepare the payload.zip file containing all necessary files."""
@@ -335,30 +353,33 @@ class GridInterface(ABC):
         # Update the status
         self.update_status()
 
-    def retrieve_output(self) -> None:
+    def retrieve_output(self) -> bool:
         """Retrieve the output files from DIRAC.
 
         The `dirac-wms-job-get-output` command downloads the output sandbox, this means that
          anything that was specified in the `OutputSandbox` section of the JDL file will be
          put in the current working directory following the pattern: `working_dir/job_id/`
+
+        Returns False if the download failed.
         """
-        try:
-            subprocess.run(
-                ["dirac-wms-job-get-output", str(self.id)],
-                shell=False,
-                capture_output=True,
-                text=True,
-                cwd=self.loc,
-            )
-        except subprocess.CalledProcessError as e:
-            log.error(
-                f"Retrieving output failed: {e}\nStdout: {e.stdout}\nStderr: {e.stderr}"
-            )
-            raise
+        result = subprocess.run(
+            ["dirac-wms-job-get-output", str(self.id)],
+            shell=False,
+            capture_output=True,
+            text=True,
+            cwd=self.loc,
+        )
 
         # NOTE: This is the output of the `job.sh`
         self.stdout_f = Path(f"{self.loc}/{self.id}/job.out")
         self.stderr_f = Path(f"{self.loc}/{self.id}/job.err")
+
+        # The sandbox always has `job.out`, without it the download failed.
+        #  Remove a partial sandbox so that the next download starts clean
+        if result.returncode != 0 or not self.stdout_f.exists():
+            log.debug(f"Download of job {self.name} failed: {result.stdout.strip()}")
+            shutil.rmtree(self.loc / str(self.id), ignore_errors=True)
+            return False
 
         # If the job failed for some reason, save the output
         if self.stderr_f.exists():
@@ -378,6 +399,7 @@ class GridInterface(ABC):
                 continue
             dst = Path(self.wd / f"{output_f}")
             shutil.copy(src, dst)
+        return True
 
     def clean_timings(self) -> None:
         """Clean the timings dictionary."""
@@ -696,6 +718,24 @@ class GRIDScheduler:
          are here. If you are adding new functionality, consider if it should be here or in the
          sequential part of the code.
         """
+        if job.status == JobStatus.DONE:
+            log.debug(f"Job {job.name} is done, retrieving output...")
+            if job.retrieve_output():
+                log.debug(f"job {job.name} at {job.loc}")
+                job.clean()
+            elif job.download_retries < MAX_RETRIES:
+                # Keep the job: DIRAC reports it `Done` again in the next
+                #  status check, and the download is tried again
+                job.download_retries += 1
+                log.warning(
+                    f"> Downloading the output of job {job.name} failed, trying again in the next round - {job.download_retries}/{MAX_RETRIES} <"
+                )
+                job.status = JobStatus.UNKNOWN
+            else:
+                # Handle the job as failed so that it is resubmitted below
+                job.download_retries = 0
+                job.status = JobStatus.FAILED
+
         if job.status == JobStatus.FAILED:
             # Jobs on the grid can fail for many reasons outside our control
             #  So if the job is failed, resubmit it up to MAX_RETRIES times
@@ -706,14 +746,12 @@ class GRIDScheduler:
                     f"> Job {job.name} ({expected_output_str}) failed on {job.site}, re-submitting - {job.retries}/{MAX_RETRIES} <"
                 )
                 log.debug(f"job {job.name} at {job.loc}")
+                # Only ban the last failing site, so a job never bans all sites
+                if job.site not in (None, "Unknown", "ANY"):
+                    job.banned_site = job.site
+                    job.create_jdl()
                 job.submit()
             else:
                 # TODO: Add some sort of fallback mechanism here
                 log.error(f"> Job {job.name} failed {MAX_RETRIES} times, giving up <")
                 job.clean()
-
-        if job.status == JobStatus.DONE:
-            log.debug(f"Job {job.name} is done, retrieving output...")
-            job.retrieve_output()
-            log.debug(f"job {job.name} at {job.loc}")
-            job.clean()

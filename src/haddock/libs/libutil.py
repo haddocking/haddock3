@@ -558,8 +558,8 @@ def count_heavy_atoms(path: FilePath) -> int:
 
     Mirrors the filtering done by
     ``haddock.modules.analysis.contactmap.contmap.extract_pdb_dt()``, which
-    skips hydrogens, so that the count matches the number of coordinates that
-    actually end up in the distance matrix.
+    skips hydrogens and shape beads, so that the count matches the number of
+    coordinates that actually end up in the distance matrix.
 
     Parameters
     ----------
@@ -572,12 +572,14 @@ def count_heavy_atoms(path: FilePath) -> int:
         Number of heavy (non-hydrogen) ATOM/HETATM records.
     """
     # imported here because `libpdb` imports from this module
-    from haddock.libs.libpdb import slc_name
+    from haddock.libs.libpdb import slc_name, slc_resname
 
     heavy_atoms = 0
     with open(path, "r") as fhandler:
         for line in fhandler:
             if not line.startswith(("ATOM", "HETATM")):
+                continue
+            if line[slc_resname] == "SHA":
                 continue
             atname = line[slc_name].strip()
             if not atname or atname[0] == "H":

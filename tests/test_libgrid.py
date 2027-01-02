@@ -1,5 +1,6 @@
 import subprocess
 import zipfile
+from datetime import timedelta
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -76,6 +77,17 @@ def test_jobstatus_from_string():
     assert JobStatus.from_string("Running") == JobStatus.RUNNING
     assert JobStatus.from_string("unknown") == JobStatus.UNKNOWN
     assert JobStatus.from_string("Stalled") == JobStatus.FAILED
+
+
+def test_job_completed_for_too_long_fails(dummy_paths):
+    toppar, module = dummy_paths
+    job = GridJob(input="input", toppar_path=toppar, module_path=module)
+    job.set_status({"Status": "Completed"})
+    assert job.status == JobStatus.COMPLETED
+    job.timings[JobStatus.COMPLETED] -= timedelta(hours=2)
+    job.set_status({"Status": "Completed"})
+    assert job.status == JobStatus.FAILED
+    job.clean()
 
 
 def test_parse_output():
@@ -212,9 +224,28 @@ def test_retrieve_output_skips_missing_cns_log(tmp_path, monkeypatch, dummy_path
     sandbox = job.loc / "123"
     sandbox.mkdir()
     (sandbox / "model_1.pdb").write_text("ATOM")
-    with patch("haddock.libs.libgrid.subprocess.run"):
-        job.retrieve_output()
+    (sandbox / "job.out").write_text("")
+    ok = subprocess.CompletedProcess([], 0, stdout="")
+    with patch("haddock.libs.libgrid.subprocess.run", return_value=ok):
+        assert job.retrieve_output()
     assert (tmp_path / "model_1.pdb").read_text() == "ATOM"
+    job.clean()
+
+
+def test_failed_download_is_retried_then_resubmitted(dummy_paths):
+    toppar, module = dummy_paths
+    job = GridJob(input="input", toppar_path=toppar, module_path=module)
+    job.id = 123
+    failed = subprocess.CompletedProcess([], 1, stdout="Connection refused")
+    with (
+        patch("haddock.libs.libgrid.subprocess.run", return_value=failed),
+        patch.object(GridJob, "submit") as submit,
+    ):
+        for _ in range(MAX_RETRIES + 1):
+            job.status = JobStatus.DONE
+            GRIDScheduler.process_job(job)
+    assert job.loc.exists()
+    submit.assert_called_once()
     job.clean()
 
 
@@ -236,6 +267,20 @@ def test_given_up_job_is_cleaned(dummy_paths):
             unsubmitted.submit()
     assert not failed.loc.exists()
     assert not unsubmitted.loc.exists()
+
+
+def test_resubmission_bans_only_last_failing_site(dummy_paths):
+    toppar, module = dummy_paths
+    job = GridJob(input="input", toppar_path=toppar, module_path=module)
+    job.packaged = True
+    with patch.object(GridJob, "submit"):
+        for site in ("EGI.SARA.nl", "EGI.RAL.uk"):
+            job.status, job.site = JobStatus.FAILED, site
+            GRIDScheduler.process_job(job)
+    jdl = job.jdl.read_text()
+    assert 'BannedSites = {"EGI.RAL.uk"};' in jdl
+    assert "EGI.SARA.nl" not in jdl
+    job.clean()
 
 
 def test_wait_for_completion_checks_all_jobs_at_once(dummy_paths):

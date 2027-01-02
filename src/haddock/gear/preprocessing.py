@@ -29,6 +29,7 @@ The following actions are perfomed sequentially over all PDBs:
 #. from ``pdb-tools``: ``pdb_selaltloc``
 #. from ``pdb-tools``: ``pdb_pdb_occ`` with ``occupancy=1.00``
 #. replace ``MSE`` to ``MET``
+#. replace ``TPO`` to ``TOP``
 #. replace ``HSD`` to ``HIS``
 #. replace ``HSE`` to ``HIS``
 #. replace ``HID`` to ``HIS``
@@ -83,6 +84,7 @@ preprocessing module, visit:
 
 https://github.com/haddocking/haddock3/projects/16
 """
+
 import io
 import itertools as it
 import re
@@ -376,6 +378,7 @@ def process_pdbs(
         wrep_pdb_selaltloc,
         partial(wrep_pdb_occ, occupancy=1.00),
         replace_MSE_to_MET,
+        replace_TPO_to_TOP,
         replace_HSD_to_HIS,
         replace_HSE_to_HIS,
         replace_HID_to_HIS,
@@ -391,9 +394,7 @@ def process_pdbs(
         convert_HETATM_to_ATOM,
         partial(wrep_pdb_fixinsert, option_list=[]),
         #####
-        partial(
-            remove_unsupported_hetatm, user_defined=user_supported_residues
-        ),  # noqa: E501
+        partial(remove_unsupported_hetatm, user_defined=user_supported_residues),  # noqa: E501
         partial(remove_unsupported_atom),
         ####
         # partial(wrep_pdb_shiftres, shifting_factor=0),
@@ -453,9 +454,7 @@ wrep_pdb_segxchain = _report("pdb_segxchain")(pdb_segxchain.run)
 wrep_pdb_selaltloc = _report("pdb_selaltloc")(pdb_selaltloc.run)
 wrep_pdb_tidy = _report("pdb_tidy")(pdb_tidy.run)
 wrep_pdb_tidy_strict = _report("pdb_tidy")(partial(pdb_tidy.run, strict=True))
-wrep_rstrip = _report("str.rstrip")(
-    partial(map, lambda x: x.rstrip(linesep))
-)  # noqa: E501
+wrep_rstrip = _report("str.rstrip")(partial(map, lambda x: x.rstrip(linesep)))  # noqa: E501
 
 
 @_report("Replacing HETATM to ATOM for residue {!r}")
@@ -525,6 +524,15 @@ def replace_residue(
 replace_MSE_to_MET = partial(replace_residue, resin="MSE", resout="MET")
 """
 Replace ``MSE`` to ``MET``.
+
+See Also
+--------
+* :py:func:`replace_residue`
+"""
+
+replace_TPO_to_TOP = partial(replace_residue, resin="TPO", resout="TOP")
+"""
+Replace ``TPO`` to ``TOP`` (phosphothreonine).
 
 See Also
 --------
@@ -681,6 +689,8 @@ def add_charges_to_ions(fhandler: Iterable[str]) -> Generator[str, None, None]:
     2. Check if charge is correctly defined in atom name.
     3. Create charge from element. This might need manual edit in case
        the atom as an unconventional charge.
+    4. Map a bare ion, as in PDB entries (for example ``ZN``), to its
+       HADDOCK3 residue (``ZN2``). See :py:func:`_process_ion_case_bare`.
 
     Parameters
     ----------
@@ -700,10 +710,14 @@ def add_charges_to_ions(fhandler: Iterable[str]) -> Generator[str, None, None]:
         _process_ion_case_atom,
         _process_ion_case_resname,
         _process_ion_case_element_charge,
+        _process_ion_case_bare,
     ]
 
     for line in fhandler:
         if line.startswith(("ATOM", "ANISOU", "HETATM")):
+            # the functions below do not keep the end of line
+            eol = line[len(line.rstrip("\r\n")) :]
+            line = line[: len(line) - len(eol)]
             # get values
             atom = line[slc_name].strip()  # max 4 chars
             resname = line[slc_resname].strip()  # max 3 chars
@@ -711,7 +725,7 @@ def add_charges_to_ions(fhandler: Iterable[str]) -> Generator[str, None, None]:
             charge = line[slc_charge].strip()  # max 2 chars
 
             if resname in supported_non_ions:
-                yield line
+                yield line + eol
                 continue
 
             # Which of the above fields has information on the charge?
@@ -726,7 +740,12 @@ def add_charges_to_ions(fhandler: Iterable[str]) -> Generator[str, None, None]:
                 func_to_apply = _process_ion_case_element_charge  # type: ignore
 
             if func_to_apply:
-                yield func_to_apply(line)  # type: ignore
+                # a line that only looks like an ion (e.g. atom `C1` of an
+                #  unknown ligand) is kept unchanged
+                try:
+                    yield func_to_apply(line) + eol  # type: ignore
+                except (KeyError, ValueError):
+                    yield line + eol
 
             # in case none of the fields has information on the charge,
             # applies the process functions by giving preference to the
@@ -734,14 +753,14 @@ def add_charges_to_ions(fhandler: Iterable[str]) -> Generator[str, None, None]:
             else:
                 for func in ion_correction_cases:
                     try:
-                        yield func(line)
+                        yield func(line) + eol
                     except Exception:
                         # test the next function
                         continue
                     else:
                         break  # done
                 else:
-                    yield line  # lines that do not concern to ions
+                    yield line + eol  # lines that do not concern to ions
 
         else:
             yield line  # lines that are not atoms
@@ -827,6 +846,42 @@ def _process_ion_case_element_charge(line: str) -> str:
     )
 
     return new_line
+
+
+# Formal charge of the PDB Chemical Component Dictionary (CCD) codes of single
+#  atom ions. `U` and `I` are not here: in the PDB they are nucleotides
+CCD_ION_CHARGES = {
+    "ZN": "+2", "MG": "+2", "CA": "+2", "NI": "+2", "CD": "+2", "PB": "+2",
+    "PT": "+2", "SR": "+2", "MN": "+2", "CU": "+2", "CO": "+2", "HG": "+2",
+    "NA": "+1", "K": "+1", "LI": "+1", "CS": "+1", "AG": "+1", "AU": "+1",
+    "CL": "-1", "BR": "-1", "F": "-1",
+    "AL": "+3", "FE": "+3", "CR": "+3", "V": "+3", "YB": "+3", "OS": "+3",
+    "IR": "+4",
+}  # fmt: skip
+
+
+def _process_ion_case_bare(line: str) -> str:
+    """
+    Process a bare ion, as in PDB entries (``ZN`` with atom ``ZN``).
+
+    case 4: the atom name, residue name and element are the same. The
+    charge comes from the charge column, in the PDB (``2+``) or HADDOCK
+    (``+2``) format, or else from :py:data:`CCD_ION_CHARGES`. Raises
+    ``KeyError`` if HADDOCK3 has no residue for this charge.
+    """
+    atom = line[slc_name].strip()
+    resname = line[slc_resname].strip()
+    element = line[slc_element].strip()
+    if not atom == resname == element:
+        raise ValueError("Not a bare ion.")
+
+    charge = line[slc_charge].strip()
+    if charge[:1].isdigit():
+        charge = charge[::-1]  # `2+` to `+2`
+    charge = charge or CCD_ION_CHARGES[resname]
+    return _process_ion_case_element_charge(
+        line[:76].ljust(76) + element.rjust(2) + charge
+    )
 
 
 @_report("Convert record: {!r} to {!r}.")

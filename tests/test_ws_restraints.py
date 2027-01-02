@@ -119,6 +119,7 @@ PREPROCESS_HETATM_PDB = dedent(
     """\
     ATOM      1  N   ALA A   1      11.104  13.207  10.000  1.00  0.00           N
     HETATM    2 SE   MSE A   2      12.000  14.000  10.000  1.00  0.00          SE
+    HETATM    3  P   TPO A   3      13.000  15.000  10.000  1.00  0.00           P
     HETATM    3  O   HOH A 100      20.000  20.000  20.000  1.00  0.00           O
     HETATM    4 ZN    ZN A 200      30.000  30.000  30.000  1.00  0.00          ZN
     HETATM    5  C1  NAG A 300      40.000  40.000  40.000  1.00  0.00           C
@@ -140,14 +141,24 @@ def test_preprocess_pdb_keep_hetatm(client: TestClient):
     body = {"structure": structure, "from_chain": "A", "to_chain": "A"}
     response = client.post("/preprocess_pdb", json=body)
     assert response.status_code == 200
-    # MSE -> ATOM MET; water and bare ion dropped; supported NAG and unknown
-    # ligand G39 kept as HETATM (G39 goes to PRODRG)
+    # MSE -> ATOM MET, TPO -> ATOM TOP; bare ZN -> ZN2; water dropped; supported
+    # NAG and unknown ligand G39 kept as HETATM (G39 goes to PRODRG)
     assert _records(response.text) == [
         ("ATOM", "ALA"),
         ("ATOM", "MET"),
+        ("ATOM", "TOP"),
+        ("HETATM", "ZN2"),
         ("HETATM", "NAG"),
         ("HETATM", "G39"),
     ]
+
+
+def test_preprocess_pdb_keep_waters(client: TestClient):
+    structure = b64encode(gzip.compress(PREPROCESS_HETATM_PDB.encode())).decode()
+    body = {"structure": structure, "from_chain": "A", "to_chain": "A"}
+    response = client.post("/preprocess_pdb", json=body | {"keep_waters": True})
+    assert response.status_code == 200
+    assert ("HETATM", "HOH") in _records(response.text)
 
 
 def test_preprocess_pdb_drop_hetatm(client: TestClient):
@@ -160,8 +171,12 @@ def test_preprocess_pdb_drop_hetatm(client: TestClient):
     }
     response = client.post("/preprocess_pdb", json=body)
     assert response.status_code == 200
-    # keep_hetatm=false drops every HETATM; modified residue kept as ATOM MET
-    assert _records(response.text) == [("ATOM", "ALA"), ("ATOM", "MET")]
+    # keep_hetatm=false drops every HETATM; modified residues kept as ATOM
+    assert _records(response.text) == [
+        ("ATOM", "ALA"),
+        ("ATOM", "MET"),
+        ("ATOM", "TOP"),
+    ]
 
 
 RESTRAIN_LIGAND_PDB = dedent(

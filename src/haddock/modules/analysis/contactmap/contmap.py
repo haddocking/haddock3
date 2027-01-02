@@ -674,6 +674,9 @@ def extract_pdb_dt(path: Path) -> dict:
 
             # Extract residue name
             resname = _[slc_resname]
+            # Skip shape beads, they are not part of the complex
+            if resname == "SHA":
+                continue
             # Extract chain id
             chainid = _[slc_chainid]
             # Extract resid

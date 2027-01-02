@@ -17,7 +17,7 @@ from haddock.clis.cli_analyse import (
 from haddock.gear.yaml2cfg import read_from_yaml_config
 from haddock.modules.analysis.caprieval import DEFAULT_CONFIG as caprieval_params
 
-from . import golden_data
+from . import broken_pdb, golden_data
 
 
 @pytest.fixture
@@ -38,7 +38,7 @@ def example_capri_ss():
     return Path(golden_data, "capri_ss_example.tsv")
 
 
-def test_update_capri_dict(default_capri):
+def test_update_capri_dict(default_capri, tmp_path):
     """Test update_capri_dict."""
     ext_params = {"reference_fname": "example.pdb"}
     wrong_ext_params = {"wrong_parameter_name": 32}
@@ -47,6 +47,12 @@ def test_update_capri_dict(default_capri):
     # when an invalid parameter is provided, it should exit
     with pytest.raises(SystemExit):
         update_capri_dict(default_capri, wrong_ext_params)
+    # a reference with an insertion code stops the analysis
+    with pytest.raises(SystemExit, match=r"broken.pdb: ALA \(chain A, residue 27A\)"):
+        update_capri_dict(default_capri, {"reference_fname": broken_pdb})
+    # a directory given as reference stops the analysis
+    with pytest.raises(SystemExit, match="is a directory"):
+        update_capri_dict(default_capri, {"reference_fname": tmp_path})
 
 
 def test_get_cluster_ranking(example_capri_clt):

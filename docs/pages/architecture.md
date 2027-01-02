@@ -209,7 +209,8 @@ modules/
 ├── topology/            # topoaa, topocg
 ├── sampling/            # rigidbody, lightdock
 ├── refinement/          # flexref, emref, mdref, cgtoaa, openmm
-├── scoring/             # emscoring, mdscoring, prodigyprotein, prodigyligand, sasascore, deeprank
+├── scoring/             # emscoring, mdscoring, prodigyprotein, prodigyligand, sasascore, deeprank,
+│                        #   deeprankab
 ├── analysis/            # caprieval, clustfcc, clustrmsd, rmsdmatrix, ilrmsdmatrix,
 │                        #   seletop, seletopclusts, alascan, contactmap, filter
 ├── extras/              # exit

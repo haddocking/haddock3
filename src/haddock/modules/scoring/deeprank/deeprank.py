@@ -3,6 +3,8 @@
 import csv
 from pathlib import Path
 
+from haddock.libs.libdeeprank import scores_per_model
+
 
 def deeprank_is_available() -> bool:
     """Check whether deeprank-gnn-esm's requirements are met."""
@@ -72,21 +74,12 @@ class DeeprankWrapper:
             pair = None
             csv_name, column = self.SUMMARY_CSV, f"{self.score_type}_fnat"
 
-        with open(Path(directory, csv_name)) as f:
+        csv_path = Path(directory, csv_name)
+        with open(csv_path) as f:
             fnat_by_pdb_id = {
                 row["pdb_id"]: row[column]
                 for row in csv.DictReader(f)
                 if pair is None or (row["chain_i"], row["chain_j"]) == pair
             }
 
-        scores = {}
-        for model in self.models:
-            pdb_id = Path(model).stem
-            if pdb_id not in fnat_by_pdb_id:
-                raise ValueError(
-                    f"Chains {self.chain_i} and {self.chain_j} not found "
-                    f"in model {model}."
-                )
-            fnat = fnat_by_pdb_id[pdb_id]
-            scores[str(model)] = 0.0 if fnat == "NA" else float(fnat)
-        return scores
+        return scores_per_model(self.models, fnat_by_pdb_id, csv_path)
